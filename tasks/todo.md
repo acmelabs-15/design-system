@@ -1,6 +1,6 @@
 # Tasks: shorter CI runs
 
-Status: in progress. The [plan](plan.md) owns decisions and risks. Current execution state belongs in [STATUS](../docs/STATUS.md).
+Status: complete. The [plan](plan.md) owns decisions and risks. Current execution state belongs in [STATUS](../docs/STATUS.md).
 
 ## Checklist
 
@@ -8,7 +8,7 @@ Status: in progress. The [plan](plan.md) owns decisions and risks. Current execu
 - [x] 2. Library build cache
 - [x] 3. Shared checks without a second and a third build
 - [x] 4. Build and type check with Bun 1.5
-- [ ] 5. A tag reuses the results of its commit
+- [x] 5. A tag reuses the results of its commit
 - [x] 6. Reuse of job results with unchanged inputs
 
 ## Task 1: Parallel jobs after one build
@@ -56,7 +56,7 @@ Status: in progress. The [plan](plan.md) owns decisions and risks. Current execu
 - [x] A GitHub release does not start the publication a second time.
 - [x] The complete run passes in GitHub Actions: 3 min 37 s.
 - [x] Peter approves the merge.
-- [ ] The next release confirms it, and its duration is recorded.
+- [x] The next release confirms it: the checks of the tag v0.3.5 took [1 min 31 s](../docs/releases/0.3.5.md#verification).
 
 **Verification:** `bun test scripts/__tests__/reuse.test.ts scripts/__tests__/release-workflows.test.ts`; a complete quality run; the publish run of the next release.
 

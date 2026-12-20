@@ -1,6 +1,6 @@
 # Checkbox Card and Radio Card: content alignment and state outlines
 
-Status: ready-for-agent
+Status: resolved
 Type: task
 Owner: agent implementation; Peter selected the target behavior on 2026-11-19
 
@@ -117,7 +117,7 @@ The checks are the `checkbox-card` suite of the [component browser checks](../..
 ACME_COMPONENT_SUITES=checkbox-card ACME_COMPONENT_ENGINES=chromium bun scripts/component-browser-checks.ts
 ```
 
-The [complete run in GitHub Actions](https://github.com/acmelabs-15/design-system/actions/runs/50591851701) passes in 4 min 8 s, with all 8 checks in Chromium and in WebKit. [Decision 0117](../../../docs/decisions/0117-browser-engines.md) removed the checks in Firefox. The check of forced colors runs only in Chromium. The first two open questions stay open.
+The [complete run in GitHub Actions](https://github.com/acmelabs-15/design-system/actions/runs/50591851701) passes in 4 min 8 s, with all 8 checks in Chromium and in WebKit. [Decision 0117](../../../docs/decisions/0117-browser-engines.md) removed the checks in Firefox. The check of forced colors runs only in Chromium. The first two open questions stay open. [Release 0.3.5](../../../docs/releases/0.3.5.md) published the fixes.
 
 ## Comments
 

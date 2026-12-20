@@ -1,6 +1,6 @@
 # Implementation plan: shorter CI runs
 
-Status: in progress. On 2026-12-19 Peter asked to start with the browser tests and to add build caching. His selections of 2026-10-27 in [research 22](../docs/research/22-ci-duration.md) set the direction. Current execution state belongs in [STATUS](../docs/STATUS.md). Task state belongs in [todo.md](todo.md).
+Status: complete. On 2026-12-19 Peter asked to start with the browser tests and to add build caching. His selections of 2026-10-27 in [research 22](../docs/research/22-ci-duration.md) set the direction. Current execution state belongs in [STATUS](../docs/STATUS.md). Task state belongs in [todo.md](todo.md).
 
 ## Outcome
 

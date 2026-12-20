@@ -19,7 +19,7 @@ The examples of the site name the version of the packages. A release merges its 
 
 - Other changes that land on main during a publication wait for it, then deploy with it.
 - When a publication fails, the site keeps its old version until a later publish run passes.
-- `ACME_PAGES_ENABLED` has no use any more. To stop all deployments, disable the workflow in GitHub.
+- `ACME_PAGES_ENABLED` had no use any more and is deleted. To stop all deployments, disable the workflow in GitHub.
 - The Pages workflow runs only the code of main after a publication, never the code of the tag.
 
 ## Rejected
