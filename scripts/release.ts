@@ -19,7 +19,7 @@ import {
   type ReleaseRecord,
 } from "./release-policy";
 import { npmCommand, verifyNpmCli } from "./release-npm";
-import { waitForPublishedArchive } from "./release-registry";
+import { publishInDependencyOrder, uploadAccepted, waitForPublishedArchive } from "./release-registry";
 import { assertArchiveFileBudget } from "./package-contents";
 
 export async function archiveManifest(file: string): Promise<ReleasePackage> {
@@ -108,42 +108,41 @@ export async function publishRelease(directory: string): Promise<void> {
     throw new Error("Reviewed release commit does not match this workflow");
   }
   await verifyNpmCli();
+  const names = new Set(record.packages.map((archive) => archive.name));
+  const packages: { archive: ArchiveRecord; requires: string[] }[] = [];
   for (const archive of record.packages) {
-    const file = path.join(directory, "archives", archive.filename),
-      manifest = await archiveManifest(file),
+    const manifest = await archiveManifest(path.join(directory, "archives", archive.filename)),
       blockers = publicationBlockers(manifest);
     if (blockers.length) {
       throw new Error(archive.name + ": " + blockers.join("; "));
     }
+    packages.push({ archive, requires: Object.keys({ ...manifest.dependencies, ...manifest.peerDependencies }).filter((name) => names.has(name)) });
   }
   // Validate the whole set first. A retry may skip only byte-identical published archives.
-  const pending: ArchiveRecord[] = [],
-    existing: ArchiveRecord[] = [];
+  const published = new Set<string>();
   for (const archive of record.packages) {
     const response = await fetch("https://registry.npmjs.org/" + encodeURIComponent(archive.name) + "/" + record.version, { redirect: "error" });
     const metadata = response.status === 200 ? await response.json() : undefined;
-    if (registryVersionState(response.status, metadata?.dist?.integrity, archive.sha512) === "missing") {
-      pending.push(archive);
-    } else {
-      existing.push(archive);
+    if (registryVersionState(response.status, metadata?.dist?.integrity, archive.sha512) === "identical") {
+      published.add(archive.name);
     }
   }
-  for (const archive of existing) {
-    await waitForPublishedArchive(archive);
-  }
-  for (const archive of pending) {
-    const result = await npmCommand(
-      ["publish", path.join(directory, "archives", archive.filename), "--access=public", "--provenance", "--ignore-scripts", "--loglevel=warn", "--registry=https://registry.npmjs.org"],
-      {
-        env: publicationEnvironment(process.env),
-      },
-    );
-    if (result.status !== 0) {
-      throw new Error("Publication failed: " + result.stderr);
-    }
-    await waitForPublishedArchive(archive);
-    console.log(archive.name + "@" + record.version + " published; registry metadata verified");
-  }
+  await publishInDependencyOrder(packages, published, {
+    upload: async (archive) => {
+      const result = await npmCommand(
+        ["publish", path.join(directory, "archives", archive.filename), "--access=public", "--provenance", "--ignore-scripts", "--loglevel=warn", "--registry=https://registry.npmjs.org"],
+        { env: publicationEnvironment(process.env) },
+      );
+      if (!uploadAccepted(result)) {
+        throw new Error("Publication failed: " + result.stderr);
+      }
+      console.log(`${archive.name}@${archive.version} uploaded; npm reviews it`);
+    },
+    confirm: async (archive) => {
+      await waitForPublishedArchive(archive);
+      console.log(`${archive.name}@${archive.version} published; registry metadata verified`);
+    },
+  });
 }
 if (import.meta.main) {
   requireReleaseRuntime();
