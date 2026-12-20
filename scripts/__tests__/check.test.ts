@@ -181,6 +181,7 @@ const shardRecord = (name: string): BrowserRecord => ({
   complete: true,
   results: browserShard(name).checks.map((id) => ({ id, file: id + ".ts", args: [], passed: true, exitCode: 0, seconds: 1 })),
 });
+const reviewed = { version: release.version, archives: shardRecord("react").archives };
 const allRecords = () => browserShards.map((shard) => shardRecord(shard.name));
 
 test("the browser jobs together run the whole plan, each check once", () => {
@@ -205,21 +206,26 @@ test("each part of a split check writes its own results", () => {
 });
 
 test("the records of every job prove the complete browser gate", () => {
-  expect(() => verifyBrowserRecords(allRecords(), ids, release)).not.toThrow();
+  expect(() => verifyBrowserRecords(allRecords(), ids, reviewed)).not.toThrow();
+});
+
+test("a record of an earlier commit counts when it checked the same archives", () => {
+  const records = allRecords();
+  records[0].commit = "b".repeat(40);
+  expect(() => verifyBrowserRecords(records, ids, reviewed)).not.toThrow();
 });
 
 test("a missing, repeated, failed, unfinished or foreign browser record fails the gate", () => {
   const change = (edit: (records: BrowserRecord[]) => void) => {
     const records = allRecords();
     edit(records);
-    return () => verifyBrowserRecords(records, ids, release);
+    return () => verifyBrowserRecords(records, ids, reviewed);
   };
   expect(change((records) => records.pop())).toThrow("worker-consumer did not run");
   expect(change((records) => records.push(shardRecord("react")))).toThrow("tabs ran 2 times");
   expect(change((records) => (records[0].results[0].passed = false))).toThrow("docs-pages:chromium-1 failed in chromium-1");
   expect(change((records) => (records[0].complete = false))).toThrow("chromium-1 did not finish");
-  expect(change((records) => (records[0].commit = "b".repeat(40)))).toThrow("chromium-1 checked another release");
   expect(change((records) => (records[0].archives["@acmelabs/design-system"] = "b".repeat(128)))).toThrow("chromium-1 checked another release");
   expect(change((records) => (records[0].results[0].id = "unknown"))).toThrow("unknown is not in the plan");
-  expect(() => verifyBrowserRecords([], [], release)).toThrow("the plan is empty");
+  expect(() => verifyBrowserRecords([], [], reviewed)).toThrow("the plan is empty");
 });

@@ -8,6 +8,8 @@ on:
 
 permissions:
   contents: read
+  # Finds and reads the results of earlier runs.
+  actions: read
 
 concurrency:
   group: quality-${{ github.workflow }}-${{ github.ref }}
@@ -46,6 +48,13 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    outputs:
+      plan: ${{ steps.plan.outputs.plan }}
+      keys: ${{ steps.plan.outputs.keys }}
+      browser: ${{ steps.plan.outputs.browser }}
+      types: ${{ steps.plan.outputs.types }}
+      unit: ${{ steps.plan.outputs.unit }}
+      build: ${{ steps.plan.outputs.build }}
     env:
       # A release builds its packages from source, never from a cache.
       ACME_BUILD_CACHE: ${{ startsWith(github.ref, 'refs/tags/') && '0' || '1' }}
@@ -58,30 +67,41 @@ jobs:
           bun-version: 1.5.0
       - name: Frozen installation without dependency scripts
         run: bun install --frozen-lockfile --ignore-scripts
+      - name: Find the jobs that already passed with the same inputs
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # A release and a manual run check everything again.
+          ACME_REUSE_RESULTS: ${{ (startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch') && '0' || '1' }}
+        run: bun scripts/reuse.ts plan
       - name: Compute the library cache key
         id: library
-        if: env.ACME_BUILD_CACHE == '1'
+        if: steps.plan.outputs.build == 'true' && env.ACME_BUILD_CACHE == '1'
         run: echo "key=$(bun scripts/build-cache.ts)" >> "$GITHUB_OUTPUT"
       - name: Restore the library of an earlier build from the same inputs
         id: cache
-        if: env.ACME_BUILD_CACHE == '1'
+        if: steps.plan.outputs.build == 'true' && env.ACME_BUILD_CACHE == '1'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .artifacts/build-cache/
           key: library-${{ steps.library.outputs.key }}
       - name: Build reviewed source and verify generated inputs
+        if: steps.plan.outputs.build == 'true'
         run: bun scripts/check.ts build
       - name: Save the library for later builds
-        if: env.ACME_BUILD_CACHE == '1' && steps.cache.outputs.cache-hit != 'true'
+        if: steps.plan.outputs.build == 'true' && env.ACME_BUILD_CACHE == '1' && steps.cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .artifacts/build-cache/
           key: library-${{ steps.library.outputs.key }}
       - name: Prepare and validate coordinated archives
+        if: steps.plan.outputs.build == 'true'
         run: bun scripts/check.ts packages
       - name: Pack the build for the jobs that check it
+        if: steps.plan.outputs.build == 'true'
         run: bun scripts/check.ts save-build
       - name: Save the build for the jobs that check it
+        if: steps.plan.outputs.build == 'true'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: build-${{ github.sha }}
@@ -91,6 +111,7 @@ jobs:
           retention-days: 1
           if-no-files-found: error
       - name: Save reviewed release archives
+        if: steps.plan.outputs.build == 'true'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: release-${{ github.sha }}
@@ -100,12 +121,14 @@ jobs:
             .artifacts/release/release.json
           if-no-files-found: error
       - name: Save reviewed documentation output
+        if: steps.plan.outputs.build == 'true'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           name: pages-${{ github.sha }}
           path: _site/
   strict-types:
     needs: build
+    if: needs.build.outputs.types == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -122,12 +145,24 @@ jobs:
           name: build-${{ github.sha }}
           path: .artifacts/transfer/
           digest-mismatch: error
+      - name: Remove the files that are not an input of this job
+        run: bun scripts/reuse.ts isolate strict-types
       - name: Load the build
         run: bun scripts/check.ts load-build
       - name: Strict types
         run: bun scripts/check.ts types
+      - name: Save the result for later runs with the same inputs
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: passed-strict-types-${{ fromJSON(needs.build.outputs.keys)['strict-types'] }}
+          include-hidden-files: true
+          path: .artifacts/passed.json
+          retention-days: 14
+          overwrite: true
+          if-no-files-found: error
   unit:
     needs: build
+    if: needs.build.outputs.unit == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -144,28 +179,31 @@ jobs:
           name: build-${{ github.sha }}
           path: .artifacts/transfer/
           digest-mismatch: error
+      - name: Remove the files that are not an input of this job
+        run: bun scripts/reuse.ts isolate unit
       - name: Load the build
         run: bun scripts/check.ts load-build
       - name: Unit and workspace installation regressions
         run: bun scripts/check.ts unit
+      - name: Save the result for later runs with the same inputs
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: passed-unit-${{ fromJSON(needs.build.outputs.keys).unit }}
+          include-hidden-files: true
+          path: .artifacts/passed.json
+          retention-days: 14
+          overwrite: true
+          if-no-files-found: error
   browser:
     needs: build
+    if: needs.build.outputs.browser != '[]'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
       # One failing part must not hide the result of the others.
       fail-fast: false
       matrix:
-        shard:
-          - chromium-1
-          - chromium-2
-          - webkit-1
-          - webkit-2
-          - webkit-3
-          - react
-          - documentation
-          - packages
-          - delivery
+        shard: ${{ fromJSON(needs.build.outputs.browser) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -180,12 +218,23 @@ jobs:
           name: build-${{ github.sha }}
           path: .artifacts/transfer/
           digest-mismatch: error
+      - name: Remove the files that are not an input of this job
+        run: bun scripts/reuse.ts isolate ${{ matrix.shard }}
       - name: Load the build
         run: bun scripts/check.ts load-build
       - name: Install pinned browser engines
         run: bun scripts/check.ts install-browsers --shard=${{ matrix.shard }}
       - name: Browser and clean-consumer acceptance
         run: bun scripts/check.ts browser --shard=${{ matrix.shard }}
+      - name: Save the result for later runs with the same inputs
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: passed-${{ matrix.shard }}-${{ fromJSON(needs.build.outputs.keys)[matrix.shard] }}
+          include-hidden-files: true
+          path: .artifacts/checks/browser/${{ matrix.shard }}.json
+          retention-days: 14
+          overwrite: true
+          if-no-files-found: error
       - name: Save diagnostic evidence
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -203,12 +252,6 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - name: Require every job
-        env:
-          RESULTS: ${{ join(needs.*.result, ' ') }}
-        run: |
-          echo "$RESULTS"
-          for result in $RESULTS; do [ "$result" = success ] || exit 1; done
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -217,12 +260,20 @@ jobs:
           bun-version: 1.5.0
       - name: Frozen installation without dependency scripts
         run: bun install --frozen-lockfile --ignore-scripts
+      - name: Require every job and load the results that this run reuses
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEEDS: ${{ toJSON(needs) }}
+          PLAN: ${{ needs.build.outputs.plan }}
+        run: bun scripts/reuse.ts verify
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        if: needs.build.outputs.build == 'true'
         with:
           name: release-${{ github.sha }}
           path: .artifacts/release/
           digest-mismatch: error
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        if: needs.build.outputs.browser != '[]'
         with:
           pattern: browser-*-${{ github.sha }}
           # The archive of each job starts at .artifacts/, the folder that its saved paths share.

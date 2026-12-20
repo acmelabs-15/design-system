@@ -24,6 +24,7 @@ jobs:
     uses: ./.github/workflows/quality.yml
     permissions:
       contents: read
+      actions: read
   publish:
     needs: verify
     # Explicit preparation signs archives while registry publication remains disabled.

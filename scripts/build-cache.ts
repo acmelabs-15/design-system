@@ -11,7 +11,7 @@ const unreadByBuild = [
   /(?:^|\/)__tests__\//,
   /^scripts\/verification\//,
   /^(?:AGENTS|CLAUDE|CONTEXT|CONTEXT-MAP|README)\.md$/,
-  /^scripts\/(?:check|lint|lint-[a-z-]+|component-browser-checks|dependency-audit|dev|release(?:-[a-z-]+)?|package|package-contents|tooling|docs-icons|consumer-skills|workflow-migration|test-setup|test-internals)\.ts$/,
+  /^scripts\/(?:check|lint|lint-[a-z-]+|component-browser-checks|dependency-audit|dev|release(?:-[a-z-]+)?|reuse|package|package-contents|tooling|docs-icons|consumer-skills|workflow-migration|test-setup|test-internals)\.ts$/,
 ];
 export const readByBuild = (file: string): boolean => !unreadByBuild.some((pattern) => pattern.test(file));
 
@@ -23,20 +23,25 @@ function git(root: string, args: string[]): string[] {
   return result.stdout.toString().split("\0").filter(Boolean);
 }
 
-/** One key for the library build: the content of every file it can read, and the runtime that runs it. */
-export function libraryKey(root = repositoryRoot, runtime = `${Bun.version}-${process.platform}-${process.arch}`): string {
+/** Every tracked file with its mode and content hash. Only a clean checkout matches what Git has recorded. */
+export function trackedFiles(root = repositoryRoot): Map<string, string> {
   if (git(root, ["status", "--porcelain=v1", "-z", "--untracked-files=all"]).length) {
-    throw new Error("The build cache needs a clean checkout");
+    throw new Error("A content key needs a clean checkout");
   }
+  return new Map(git(root, ["ls-files", "--stage", "-z"]).map((entry) => [entry.slice(entry.indexOf("\t") + 1), entry]));
+}
+const currentRuntime = `${Bun.version}-${process.platform}-${process.arch}`;
+/** One key for the runtime and the selected files. A change of content, mode or name changes it. */
+export function contentKey(files: ReadonlyMap<string, string>, include: (file: string) => boolean, runtime = currentRuntime): string {
   const hasher = new Bun.CryptoHasher("sha256").update(runtime);
-  // Each entry is "mode object stage<TAB>path", so a content, mode or name change alters the key.
-  for (const entry of git(root, ["ls-files", "--stage", "-z"])) {
-    if (readByBuild(entry.slice(entry.indexOf("\t") + 1))) {
+  for (const [file, entry] of files) {
+    if (include(file)) {
       hasher.update("\0" + entry);
     }
   }
   return hasher.digest("hex");
 }
+export const libraryKey = (root = repositoryRoot, runtime = currentRuntime): string => contentKey(trackedFiles(root), readByBuild, runtime);
 
 /** Generated files that Git ignores, without dependencies and scratch output. */
 export function buildOutputs(root = repositoryRoot): string[] {

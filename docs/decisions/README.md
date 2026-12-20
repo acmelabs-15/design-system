@@ -124,3 +124,4 @@ Read the [current status](../STATUS.md) and [active tasks](../../tasks/todo.md) 
 | [0116](0116-mcp-dependency-ranges.md) | Declare MCP runtime dependencies as caret ranges |
 | [0117](0117-browser-engines.md) | Verify in Chromium and WebKit |
 | [0118](0118-bun-build.md) | Build and type check with Bun 1.5 |
+| [0119](0119-reuse-job-results.md) | Reuse the result of a CI job |

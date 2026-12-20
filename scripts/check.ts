@@ -75,16 +75,19 @@ export type BrowserRecord = {
   results: BrowserCheckResult[];
 };
 const archiveDigests = (release: ReleaseRecord) => Object.fromEntries(release.packages.map((pkg) => [pkg.name, pkg.sha512]));
-/** Parallel jobs count as the complete gate only when their records cover the whole plan, once, for one release. */
-export function verifyBrowserRecords(records: readonly BrowserRecord[], plan: readonly string[], release: ReleaseRecord): void {
+/**
+ * Parallel jobs count as the complete gate only when their records cover the whole plan, once, for the same archives.
+ * The digests identify the archives, so a record of an earlier commit counts when its archives have the same bytes.
+ */
+export function verifyBrowserRecords(records: readonly BrowserRecord[], plan: readonly string[], release: Pick<BrowserRecord, "version" | "archives">): void {
   const problems: string[] = [];
   if (!plan.length) {
     problems.push("the plan is empty");
   }
-  const expected = JSON.stringify(Object.entries(archiveDigests(release)).sort());
+  const expected = JSON.stringify(Object.entries(release.archives).sort());
   const runs = new Map<string, number>();
   for (const record of records) {
-    if (record.commit !== release.commit || record.version !== release.version || JSON.stringify(Object.entries(record.archives).sort()) !== expected) {
+    if (record.version !== release.version || JSON.stringify(Object.entries(record.archives).sort()) !== expected) {
       problems.push(record.shard + " checked another release");
     }
     if (!record.complete) {
@@ -253,7 +256,7 @@ function browserRuntime() {
   return runtime;
 }
 const releaseDirectory = path.join(repositoryRoot, ".artifacts/release");
-const browserRecords = path.join(repositoryRoot, ".artifacts/checks/browser");
+export const browserRecords = path.join(repositoryRoot, ".artifacts/checks/browser");
 /** Build the library, or restore the output of an earlier build from the same inputs. */
 async function buildLibrary(key: string | undefined) {
   const archive = key && libraryArchive(key);
@@ -401,14 +404,18 @@ export async function checkStage(stage: CheckStage, shard?: BrowserShard) {
       fs.rmSync(consumer, { recursive: true, force: true });
     }
   } else if (stage === "browser-report") {
-    const release = await validateRelease(releaseDirectory);
     const records = await Promise.all([...new Bun.Glob("*.json").scanSync(browserRecords)].map((file) => Bun.file(path.join(browserRecords, file)).json() as Promise<BrowserRecord>));
-    const plan = browserCheckPlan(release, "", "").map((check) => check.id);
-    verifyBrowserRecords(records, plan, release);
-    for (const record of records) {
-      console.log(record.shard, Math.round(record.results.reduce((total, result) => total + result.seconds, 0)) + " s");
+    if (!records.length) {
+      throw new Error("No browser job left a record");
     }
-    console.log(`${plan.length} browser checks passed, each once, for ${release.commit}`);
+    // A run that reuses every record builds nothing. Its records must then agree with each other.
+    const built = fs.existsSync(path.join(releaseDirectory, "release.json")) ? await validateRelease(releaseDirectory) : undefined;
+    const plan = browserShards.flatMap((shard) => [...shard.checks]);
+    verifyBrowserRecords(records, plan, built ? { version: built.version, archives: archiveDigests(built) } : records[0]);
+    for (const record of records) {
+      console.log(record.shard, Math.round(record.results.reduce((total, result) => total + result.seconds, 0)) + " s", record.commit.slice(0, 9));
+    }
+    console.log(`${plan.length} browser checks passed, each once, for version ${records[0].version}`);
   } else if (stage === "release") {
     await command(["scripts/release-smoke.ts"]);
     await command(["scripts/release-trust.ts"]);
