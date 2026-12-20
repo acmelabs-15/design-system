@@ -1,6 +1,7 @@
 import type * as Playwright from "playwright";
 import type { Nav } from "../../../site/site";
 import assert from "node:assert/strict";
+import { takePart } from "../check-part";
 
 const runtime = process.env.ACME_BROWSER_RUNTIME;
 if (!runtime) {
@@ -10,7 +11,10 @@ process.env.PLAYWRIGHT_BROWSERS_PATH = runtime + "/browsers";
 const pw: typeof Playwright = await import(runtime + "/node_modules/playwright/index.mjs");
 type NavigationWindow = typeof window & { __docsNav: Nav };
 const results = [];
-for (const engine of ["chromium", "firefox", "webkit"] as const) {
+const selected = process.env.ACME_PAGES_ENGINE;
+const engines = (["chromium", "firefox", "webkit"] as const).filter((engine) => !selected || engine === selected);
+assert.ok(engines.length > 0, "Unknown engine: " + selected);
+for (const engine of engines) {
   const launch = () => pw[engine].launch({ headless: true, ...(engine === "chromium" && process.env.ACME_CHROMIUM_PATH ? { executablePath: process.env.ACME_CHROMIUM_PATH } : {}) });
   const isolated = engine === "firefox";
   let browser = await launch();
@@ -24,7 +28,7 @@ for (const engine of ["chromium", "firefox", "webkit"] as const) {
   await prepare();
   await page.goto("http://localhost:4180/", { waitUntil: "domcontentloaded" });
   await page.locator("main h1").waitFor();
-  const routes = await page.evaluate(() => (window as NavigationWindow).__docsNav.flatMap((group) => group.items).map((item) => item.href));
+  const routes = takePart(await page.evaluate(() => (window as NavigationWindow).__docsNav.flatMap((group) => group.items).map((item) => item.href)), process.env.ACME_CHECK_PART);
   assert.ok(routes.length > 0);
   if (isolated) {
     await browser.close();
@@ -66,7 +70,7 @@ for (const engine of ["chromium", "firefox", "webkit"] as const) {
     await browser.close();
   }
 }
-await Bun.write(".artifacts/m23-docs/fullsite-results.json", JSON.stringify(results, null, 2));
+await Bun.write(process.env.ACME_PAGES_RESULTS ?? ".artifacts/m23-docs/fullsite-results.json", JSON.stringify(results, null, 2));
 if (results.some((result) => !result.pass)) {
   process.exitCode = 1;
 }

@@ -6,6 +6,7 @@ import type { Browser, Page, BrowserContextOptions } from "playwright";
 import type { BunPlugin } from "bun";
 import { browserAssetPlugin } from "./browser-assets";
 import { repositoryRoot } from "./core-package";
+import { takePart } from "./verification/check-part";
 
 interface ComponentSuite {
   name: string;
@@ -120,8 +121,13 @@ export async function componentBrowserChecks(root = repositoryRoot): Promise<voi
       throw new Error("Unknown component browser suite: " + name);
     }
   }
-  const suites = all.filter((suite) => !filter || filter.includes(suite.name));
-  const special = specialNames.filter((name) => !filter || filter.includes(name));
+  const selected = takePart(
+    [...all.map((suite) => suite.name), ...specialNames].filter((name) => !filter || filter.includes(name)),
+    process.env.ACME_CHECK_PART,
+  );
+  const suites = all.filter((suite) => selected.includes(suite.name));
+  const special = specialNames.filter((name) => selected.includes(name));
+  const resultsPath = process.env.ACME_COMPONENT_RESULTS ?? path.join(output, "results.json");
   const entries = [...suites.map((suite) => suite.fixture), ...special.map((name) => `src/components/${name}/__tests__/${name}.browser.ts`)];
   const fixtures = new Map(entries.map((file) => [path.join(root, file), path.basename(file, ".browser.ts")]));
   const plugin: BunPlugin = {
@@ -290,7 +296,7 @@ export async function componentBrowserChecks(root = repositoryRoot): Promise<voi
           }
           reports.push({ engine, suite: name, results, errors });
           console.log(engine, name, `${results.filter((result) => result.pass).length}/${results.length}`, errors.length ? "page errors" : "");
-          await Bun.write(path.join(output, "results.json"), JSON.stringify(reports, null, 2) + "\n");
+          await Bun.write(resultsPath, JSON.stringify(reports, null, 2) + "\n");
         }
       } finally {
         await browser.close();
@@ -300,7 +306,7 @@ export async function componentBrowserChecks(root = repositoryRoot): Promise<voi
     server.stop(true);
   }
   if (reports.some((report) => report.errors.length || !report.results.length || report.results.some((result) => !result.pass))) {
-    throw new Error("Component browser acceptance failed; see .artifacts/checks/components/results.json");
+    throw new Error("Component browser acceptance failed; see " + path.relative(root, resultsPath));
   }
 }
 

@@ -2,14 +2,33 @@ import { expect, test } from "bun:test";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { browserCheckPlan, browserChecks, CheckCommandError, checkEnvironment, executeBrowserChecks, generatedChanges } from "../check";
+import {
+  type BrowserRecord,
+  browserCheckPlan,
+  browserChecks,
+  browserShard,
+  browserShards,
+  CheckCommandError,
+  checkEnvironment,
+  executeBrowserChecks,
+  generatedChanges,
+  verifyBrowserRecords,
+} from "../check";
 import { archiveFilename, releasePackageNames, type ReleaseRecord } from "../release-policy";
 import { releaseSource } from "../release";
 
+const release: ReleaseRecord = {
+  schemaVersion: 2,
+  version: "0.3.0",
+  commit: "a".repeat(40),
+  sourceTree: "clean",
+  packages: releasePackageNames.map((name) => ({ name, version: "0.3.0", filename: archiveFilename({ name, version: "0.3.0" }), sha512: "a".repeat(128), blockers: [] })),
+};
+
 test("every browser gate runs and records failure before the aggregate verdict", async () => {
-  const plan = ["first.ts", "second.ts", "third.ts"].map((file) => ({ file, args: [], environment: {} }));
+  const plan = ["first", "second", "third"].map((id) => ({ id, file: id + ".ts", args: [], environment: {} }));
   const ran: string[] = [];
-  const writes: { complete: boolean; results: { file: string; passed: boolean; exitCode: number | null }[] }[] = [];
+  const writes: { complete: boolean; results: { id: string; passed: boolean; exitCode: number | null }[] }[] = [];
   await expect(
     executeBrowserChecks(
       plan,
@@ -93,13 +112,6 @@ test("generated verification rejects tracked, staged and untracked output change
 });
 
 test("browser gates consume the reviewed package set and both scoped delivery paths", () => {
-  const release: ReleaseRecord = {
-    schemaVersion: 2,
-    version: "0.3.0",
-    commit: "a".repeat(40),
-    sourceTree: "clean",
-    packages: releasePackageNames.map((name) => ({ name, version: "0.3.0", filename: archiveFilename({ name, version: "0.3.0" }), sha512: "a".repeat(128), blockers: [] })),
-  };
   const root = path.join(os.tmpdir(), "check-plan-root"),
     consumer = path.join(root, "consumer"),
     runtime = path.join(root, "runtime");
@@ -122,21 +134,15 @@ test("browser gates consume the reviewed package set and both scoped delivery pa
     expect(check.environment.ACME_BROWSER_RUNTIME).toBe(runtime);
     expect(check.environment.ACME_AUDIT_SOURCE).toBe("0");
     expect(check.environment.ACME_SCOPED_SOURCE).toBe("0");
-    const inherited = checkEnvironment({ ACME_COMPONENT_SUITES: "dialog", ACME_COMPONENT_ENGINES: "webkit", ...check.environment });
+    const inherited = checkEnvironment({ ACME_COMPONENT_SUITES: "dialog", ACME_COMPONENT_ENGINES: "webkit", ACME_CHECK_PART: "1/9", ...check.environment });
     expect(inherited.ACME_COMPONENT_SUITES).toBeUndefined();
-    expect(inherited.ACME_COMPONENT_ENGINES).toBeUndefined();
+    expect(inherited.ACME_COMPONENT_ENGINES).toBe(check.environment.ACME_COMPONENT_ENGINES);
+    expect(inherited.ACME_CHECK_PART).toBe(check.environment.ACME_CHECK_PART);
   }
   expect(() => browserCheckPlan({ ...release, packages: [] }, consumer, runtime, root)).toThrow("Missing reviewed archive");
 });
 
 test("renamed browser checks preserve every invocation and output destination", () => {
-  const release: ReleaseRecord = {
-    schemaVersion: 2,
-    version: "0.3.0",
-    commit: "a".repeat(40),
-    sourceTree: "clean",
-    packages: releasePackageNames.map((name) => ({ name, version: "0.3.0", filename: archiveFilename({ name, version: "0.3.0" }), sha512: "a".repeat(128), blockers: [] })),
-  };
   const root = path.join(os.tmpdir(), "check-plan-renamed"),
     consumer = path.join(root, "consumer"),
     runtime = path.join(root, "runtime");
@@ -145,7 +151,7 @@ test("renamed browser checks preserve every invocation and output destination", 
   const files = new Map<string, string>(browserChecks.map((entry, index) => [entry.file, renamed[index].file]));
   const after = browserCheckPlan(release, consumer, runtime, root, renamed);
   expect(after).toEqual(before.map((check) => ({ ...check, file: files.get(check.file)! })));
-  expect(after).toHaveLength(24);
+  expect(after).toHaveLength(36);
 });
 
 test("browser overrides cannot replace the pinned Bun executable search path", () => {
@@ -161,4 +167,60 @@ test("browser overrides cannot replace the pinned Bun executable search path", (
   const received = JSON.parse(child.stdout.toString());
   expect(received.path.split(path.delimiter)[0]).toBe(path.dirname(process.execPath));
   expect(received).not.toHaveProperty("consumer");
+});
+
+const planned = browserCheckPlan(release, "consumer", "runtime", "/root");
+const ids = planned.map((check) => check.id);
+const shardRecord = (name: string): BrowserRecord => ({
+  shard: name,
+  date: "2026-12-19T00:00:00.000Z",
+  commit: release.commit,
+  version: release.version,
+  archives: Object.fromEntries(release.packages.map((pkg) => [pkg.name, pkg.sha512])),
+  planned: [...browserShard(name).checks],
+  complete: true,
+  results: browserShard(name).checks.map((id) => ({ id, file: id + ".ts", args: [], passed: true, exitCode: 0, seconds: 1 })),
+});
+const allRecords = () => browserShards.map((shard) => shardRecord(shard.name));
+
+test("the browser jobs together run the whole plan, each check once", () => {
+  expect(new Set(ids).size).toBe(ids.length);
+  expect(browserShards.flatMap((shard) => [...shard.checks]).sort()).toEqual([...ids].sort());
+  expect(() => browserShard("firefox-9")).toThrow("Unknown browser shard");
+});
+
+test("a job installs the engine of each part that it runs", () => {
+  for (const shard of browserShards) {
+    for (const check of planned.filter((entry) => shard.checks.includes(entry.id))) {
+      const engine = check.environment.ACME_PAGES_ENGINE ?? check.environment.ACME_COMPONENT_ENGINES;
+      expect(engine ? shard.engines.map(String) : [engine]).toContain(engine);
+    }
+    expect(shard.officialFirefox).toBe(shard.checks.includes("official-firefox"));
+  }
+});
+
+test("each part of a split check writes its own results", () => {
+  const results = planned.flatMap((check) => check.environment.ACME_PAGES_RESULTS ?? check.environment.ACME_COMPONENT_RESULTS ?? []);
+  expect(results).toHaveLength(14);
+  expect(new Set(results).size).toBe(14);
+});
+
+test("the records of every job prove the complete browser gate", () => {
+  expect(() => verifyBrowserRecords(allRecords(), ids, release)).not.toThrow();
+});
+
+test("a missing, repeated, failed, unfinished or foreign browser record fails the gate", () => {
+  const change = (edit: (records: BrowserRecord[]) => void) => {
+    const records = allRecords();
+    edit(records);
+    return () => verifyBrowserRecords(records, ids, release);
+  };
+  expect(change((records) => records.pop())).toThrow("worker-consumer did not run");
+  expect(change((records) => records.push(shardRecord("official-firefox")))).toThrow("official-firefox ran 2 times");
+  expect(change((records) => (records[0].results[0].passed = false))).toThrow("docs-pages:chromium-1 failed in chromium-1");
+  expect(change((records) => (records[0].complete = false))).toThrow("chromium-1 did not finish");
+  expect(change((records) => (records[0].commit = "b".repeat(40)))).toThrow("chromium-1 checked another release");
+  expect(change((records) => (records[0].archives["@acmelabs/design-system"] = "b".repeat(128)))).toThrow("chromium-1 checked another release");
+  expect(change((records) => (records[0].results[0].id = "unknown"))).toThrow("unknown is not in the plan");
+  expect(() => verifyBrowserRecords([], [], release)).toThrow("the plan is empty");
 });
