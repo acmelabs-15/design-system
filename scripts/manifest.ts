@@ -1,4 +1,4 @@
-import { collectComponents } from "./entries";
+import { collectComponents, generatedIcon } from "./entries";
 import { readCorePackage } from "./core-package";
 import fs from "node:fs";
 import path from "node:path";
@@ -310,9 +310,24 @@ export async function analyzeManifest(root = ROOT): Promise<{ manifest: Package;
       console.log(`manifest ${stage}: ${((performance.now() - profileStart) / 1000).toFixed(2)}s`);
     }
   };
-  const files = [...new Bun.Glob("src/**/*.ts").scanSync(root)]
+  let files = [...new Bun.Glob("src/**/*.ts").scanSync(root)]
     .filter((file) => !file.includes("/__tests__/") && (!file.startsWith("src/generated/") || file.startsWith("src/generated/icons/classes/")) && !file.endsWith(".d.ts"))
     .sort();
+  const sources = new Map(await Promise.all(files.map(async (file) => [file, await Bun.file(path.join(root, file)).text()] as const)));
+  // Generated icons differ only by name. Analyze one, and copy its modules for every icon that no authored module uses.
+  const iconModules = (name: string) => [`src/generated/icons/classes/${name}.ts`, `src/define/${name}.ts`, `src/register/${name}.ts`];
+  const icons = new Map([...sources].flatMap(([file, source]) => generatedIcon(file, source) ?? []).map((icon) => [icon.name, icon]));
+  const usedIcons = new Set(
+    [...sources].flatMap(([file, source]) =>
+      icons.has(path.basename(file, ".ts")) ? [] : [...source.matchAll(/generated\/icons\/classes\/([a-z0-9-]+)["']|\/([a-z0-9-]+-icon)["']/g)].map((match) => match[1] ?? match[2]),
+    ),
+  );
+  const modelIcon = [...icons.values()].find((icon) => !usedIcons.has(icon.name));
+  const copiedIcons = modelIcon ? [...icons.values()].filter((icon) => icon !== modelIcon && !usedIcons.has(icon.name)) : [];
+  for (const file of copiedIcons.flatMap((icon) => iconModules(icon.name))) {
+    sources.delete(file);
+  }
+  files = [...sources.keys()];
   const program = ts.createProgram(
     files.map((file) => path.join(root, file)),
     {
@@ -405,76 +420,10 @@ export async function analyzeManifest(root = ROOT): Promise<{ manifest: Package;
         .filter((member) => member.privacy !== "private" && member.privacy !== "protected");
     },
   };
-  const modules = await Promise.all(files.map(async (file) => analyzerTs.createSourceFile(file, await Bun.file(path.join(root, file)).text(), analyzerTs.ScriptTarget.Latest, true)));
+  const modules = files.map((file) => analyzerTs.createSourceFile(file, sources.get(file)!, analyzerTs.ScriptTarget.Latest, true));
   profile("parsed modules");
-  const byFile = new Map(modules.map((module) => [module.fileName, module]));
-  const icons = modules.filter((module) => module.fileName.startsWith("src/generated/icons/classes/"));
-  const iconFiles = (file: string) => [file, "src/define/" + path.basename(file), "src/register/" + path.basename(file)].filter((name) => byFile.has(name));
-  const iconPaths = new Set(icons.flatMap((module) => iconFiles(module.fileName)));
-  const checker = program.getTypeChecker();
-  const ancestry = (input: Iterable<string>): Set<string> => {
-    const result = new Set(input);
-    const visit = (file: string): void => {
-      const source = program.getSourceFile(path.join(root, file));
-      for (const declaration of source?.statements ?? []) {
-        if (!ts.isClassDeclaration(declaration)) {
-          continue;
-        }
-        for (const clause of declaration.heritageClauses ?? []) {
-          if (clause.token !== ts.SyntaxKind.ExtendsKeyword) {
-            continue;
-          }
-          for (const parent of clause.types) {
-            let symbol = checker.getSymbolAtLocation(parent.expression);
-            if (symbol && symbol.flags & ts.SymbolFlags.Alias) {
-              symbol = checker.getAliasedSymbol(symbol);
-            }
-            const base = symbol?.declarations?.find(ts.isClassDeclaration);
-            if (!base) {
-              continue;
-            }
-            const name = forward(path.relative(root, base.getSourceFile().fileName));
-            if (byFile.has(name) && !result.has(name)) {
-              result.add(name);
-              visit(name);
-            }
-          }
-        }
-      }
-    };
-    for (const file of [...result]) {
-      visit(file);
-    }
-    return result;
-  };
-  // Generated icon classes are independent leaves. Bound the standard analyzer's
-  // repeated inheritance scans while retaining every leaf and its real ancestors.
-  const analyze = (paths: Iterable<string>) => create({ modules: [...paths].map((file) => byFile.get(file)!), plugins: [...litPlugin(), plugin] });
-  const corePaths = ancestry(modules.filter((module) => !iconPaths.has(module.fileName)).map((module) => module.fileName));
-  for (const file of [...corePaths]) {
-    if (file.startsWith("src/generated/icons/classes/")) {
-      for (const name of iconFiles(file)) {
-        corePaths.add(name);
-      }
-    }
-  }
-  const analyzed = analyze(corePaths);
-  const output = new Map(analyzed.modules.map((module) => [module.path, module]));
-  for (let offset = 0; offset < icons.length; offset += 128) {
-    const paths = icons.slice(offset, offset + 128).flatMap((module) => iconFiles(module.fileName));
-    const part = analyze(ancestry(paths));
-    for (const module of part.modules) {
-      if (!paths.includes(module.path)) {
-        continue;
-      }
-      const previous = output.get(module.path);
-      if (previous && JSON.stringify(previous) !== JSON.stringify(module)) {
-        throw new Error("Inconsistent icon manifest partition: " + module.path);
-      }
-      output.set(module.path, module);
-    }
-  }
-  analyzed.modules = [...output.values()].filter((module) => !module.path.startsWith("src/internal/")).sort((a, b) => a.path.localeCompare(b.path, "en"));
+  const analyzed = create({ modules, plugins: [...litPlugin(), plugin] });
+  analyzed.modules = analyzed.modules.filter((module) => !module.path.startsWith("src/internal/")).sort((a, b) => a.path.localeCompare(b.path, "en"));
   for (const component of registrations.values()) {
     const definition = analyzed.modules.find((module) => module.path === "src/define/" + component.name + ".ts");
     if (definition) {
@@ -551,6 +500,15 @@ export async function analyzeManifest(root = ROOT): Promise<{ manifest: Package;
         }
       }
     }
+  }
+  if (modelIcon) {
+    const modelSources = new Set(iconModules(modelIcon.name));
+    const sourceOf = (module: object) => (module as Record<string, unknown>)["x-acme-source"] as string;
+    const model = JSON.stringify(manifest.modules.filter((module) => modelSources.has(sourceOf(module))));
+    for (const icon of copiedIcons) {
+      manifest.modules.push(...(JSON.parse(model.replaceAll(modelIcon.className, icon.className).replaceAll(modelIcon.name, icon.name)) as Package["modules"]));
+    }
+    manifest.modules.sort((a, b) => sourceOf(a).localeCompare(sourceOf(b), "en"));
   }
   profile("normalized modules");
   (manifest as unknown as Record<string, unknown>)["x-acme-version"] = readCorePackage(root).version;

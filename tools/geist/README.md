@@ -25,7 +25,7 @@ The file column is relative to this directory. Commands and output paths use the
 
 ## Working with a mapped comparison
 
-Run the commands below from the repository root with pinned Bun 1.4.2. Check the manifest's producer before selecting a map: authored CSS and reference-only maps have different roles. The generator skips reference-only maps and removes their stale generated style output.
+Run the commands below from the repository root with pinned Bun 1.5.0. Check the manifest's producer before selecting a map: authored CSS and reference-only maps have different roles. The generator skips reference-only maps and removes their stale generated style output.
 
 Consumer documentation follows the [approved page and example contract](../../spec/SPEC-documentation-tooling.md#standard-page-layout), not an exact copy of reference sections. A comparison-only state can still use an `Example` with `census: true`. It renders on `http://localhost:4180/census/<id>`, not the ordinary documentation or Markdown page. Keep paired roots in the mirror's order: page examples first, sketches after. The existing renderer includes every example on that census page. Put measurement-only setup, such as opening an overlay or setting scroll position, in the config's `prepare` script. `__census` runs it before freezing transitions. Ordinary examples retain their actual supported interactions.
 

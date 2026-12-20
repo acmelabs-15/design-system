@@ -66,7 +66,7 @@ for (const entry of Object.values(manifest.entries)) {
   }
 }
 
-// Compiler ASTs and analyzer projects live only for this stage.
+// Compiler ASTs and analyzer projects live only for these stages.
 async function runStage(script: string) {
   const child = Bun.spawn([process.execPath, path.join(ROOT, "scripts", script)], { cwd: ROOT, stdout: "inherit", stderr: "inherit" });
   const status = await child.exited;
@@ -74,7 +74,8 @@ async function runStage(script: string) {
     throw new Error(script + " failed with exit " + status);
   }
 }
-await runStage("build-modules.ts");
+// The manifest reads only the source, so it runs beside the modules and the declarations.
+await Promise.all([runStage("build-modules.ts"), runStage("manifest.ts")]);
 await writeDateRuntime(ROOT, DIST);
 writeFlowAssets(ROOT, DIST);
 

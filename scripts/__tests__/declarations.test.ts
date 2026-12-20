@@ -6,7 +6,9 @@ import ts from "typescript";
 import { emitPackageDeclarations } from "../declarations";
 import { writeEntries, writePackageExports } from "../entries";
 
-test("declaration output is independent of root file order", () => {
+const projectOptions = { strict: true, target: "ES2022", module: "ESNext", moduleResolution: "bundler", skipLibCheck: true, types: [] };
+
+test("declaration output is independent of root file order", async () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "acme-declaration-order-"));
   const source = path.join(root, "src");
   fs.mkdirSync(source);
@@ -16,23 +18,14 @@ test("declaration output is independent of root file order", () => {
     fs.writeFileSync(path.join(source, "c.ts"), 'export function choose(x: boolean) { return x ? "alpha" : "beta"; }');
     const files = ["b.ts", "a.ts", "c.ts"].map((name) => path.join(source, name));
     const original = [...files];
-    const options: ts.CompilerOptions = {
-      strict: true,
-      target: ts.ScriptTarget.ES2022,
-      module: ts.ModuleKind.ESNext,
-      moduleResolution: ts.ModuleResolutionKind.Bundler,
-      skipLibCheck: true,
-      types: [],
-      lib: ["lib.es2022.d.ts"],
-    };
-    const output = (inputs: string[], directory: string) => {
+    fs.writeFileSync(path.join(root, "tsconfig.json"), JSON.stringify({ compilerOptions: { ...projectOptions, lib: ["ES2022"] } }));
+    const output = async (inputs: string[], directory: string) => {
       const dist = path.join(root, directory);
-      const diagnostics = emitPackageDeclarations(inputs, source, dist, options);
-      expect(diagnostics.map((diagnostic) => ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n"))).toEqual([]);
+      await emitPackageDeclarations(inputs, source, dist);
       return ["a.d.ts", "b.d.ts", "c.d.ts"].map((name) => fs.readFileSync(path.join(dist, name), "utf8"));
     };
-    const forward = output(files, "forward");
-    const reversed = output([...files].reverse(), "reversed");
+    const forward = await output(files, "forward");
+    const reversed = await output([...files].reverse(), "reversed");
     expect(forward[2]).toContain("choose(x: boolean)");
     expect(forward[2]).toContain('"alpha"');
     expect(forward[2]).toContain('"beta"');
@@ -43,7 +36,27 @@ test("declaration output is independent of root file order", () => {
   }
 });
 
-test("packed declaration interfaces preserve native tags and valid artwork while rejecting unknown exports", () => {
+test("a type error and a new interface of a generated module stop the declarations", async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "acme-declaration-errors-"));
+  const source = path.join(root, "src");
+  const emit = (file: string, text: string) => {
+    fs.mkdirSync(path.dirname(path.join(source, file)), { recursive: true });
+    fs.writeFileSync(path.join(source, file), text);
+    return emitPackageDeclarations([path.join(source, file)], source, path.join(root, "dist"));
+  };
+  try {
+    fs.writeFileSync(path.join(root, "tsconfig.json"), JSON.stringify({ compilerOptions: { ...projectOptions, lib: ["ES2022", "DOM"] } }));
+    await expect(emit("a.ts", 'export const a: number = "text";')).rejects.toThrow("TS2322");
+    await expect(emit("define/button.ts", "export const extra = 1;")).rejects.toThrow("Definition has a new public interface");
+    await expect(emit("register/button.ts", "export function register(registry: CustomElementRegistry, extra: string): void {}")).rejects.toThrow("Registration has a new public interface");
+    await expect(emit("generated/icons/artwork/sharp/filled/home.ts", 'export { artwork } from "../../../records/search";')).rejects.toThrow("Artwork has a new public interface");
+    await expect(emit("all.ts", "export type Extra = string;")).rejects.toThrow("Aggregation has a new public interface");
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("packed declaration interfaces preserve native tags and valid artwork while rejecting unknown exports", async () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "acme-declarations-"));
   const write = (file: string, text: string) => {
     fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
@@ -83,8 +96,8 @@ test("packed declaration interfaces preserve native tags and valid artwork while
       types: [],
       lib: ["lib.es2022.d.ts", "lib.dom.d.ts"],
     };
-    const diagnostics = emitPackageDeclarations(files, path.join(root, "src"), path.join(root, "packages/core/dist"), options);
-    expect(diagnostics.map((diagnostic) => ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n"))).toEqual([]);
+    write("tsconfig.json", JSON.stringify({ compilerOptions: { ...projectOptions, lib: ["ES2022", "DOM"] } }));
+    await emitPackageDeclarations(files, path.join(root, "src"), path.join(root, "packages/core/dist"));
     expect([...new Bun.Glob("**/*.d.ts.map").scanSync({ cwd: path.join(root, "packages/core/dist") })]).toEqual([]);
     expect(fs.existsSync(path.join(root, "packages/core/dist/generated/icons/artwork/outlined/filled/home.d.ts"))).toBe(false);
     expect(fs.existsSync(path.join(root, "packages/core/dist/generated/icons/records/home.d.ts"))).toBe(true);

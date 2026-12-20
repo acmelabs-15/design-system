@@ -64,7 +64,7 @@ test("publishing stays disabled outside explicit verified release context", () =
   expect(() => requirePublishEnvironment(env, "darwin", "0.3.0")).toThrow();
   expect(() => requirePublishEnvironment({ ...env, GITHUB_REPOSITORY: "other/repo" }, "linux", "0.3.0")).toThrow();
   expect(() => requireReleaseRuntime("1.4.0")).toThrow();
-  expect(() => requireReleaseRuntime("1.4.2")).not.toThrow();
+  expect(() => requireReleaseRuntime("1.5.0")).not.toThrow();
 });
 test("signing can verify a release context while package publication remains disabled", () => {
   const env = { GITHUB_ACTIONS: "true", RUNNER_ENVIRONMENT: "github-hosted", GITHUB_REPOSITORY: "acmelabs-15/design-system", GITHUB_REF: "refs/tags/v0.3.0" };

@@ -265,7 +265,7 @@ export const recipes: readonly RecipeRecord[] = [
     purpose: "Keep expensive Table processing in an application-owned worker with visible pending, failure and recovery states.",
     applicationInputs: [
       "Rows, worker features, matching worker columns and application recovery policy.",
-      "Copy all supplied files preserving paths, including main.ts and index.html. Use Bun 1.4.2 and run bun init -y in the application directory.",
+      "Copy all supplied files preserving paths, including main.ts and index.html. Use Bun 1.5.0 and run bun init -y in the application directory.",
       `Lit install: bun add --exact @acmelabs/design-system@${releaseVersion} lit@3.3.3 @tanstack/lit-table@9.2.4 @tanstack/lit-store@0.13.2 @tanstack/table-core@9.2.4 @tanstack/store@0.11.1`,
       `React install: bun add --exact @acmelabs/design-system@${releaseVersion} @acmelabs/design-system-react@${releaseVersion} react@19.3.0 react-dom@19.3.0 @tanstack/react-table@9.2.4 @tanstack/react-store@0.11.1 @tanstack/table-core@9.2.4 @tanstack/store@0.11.1`,
       "For Table 9.2.4 with custom features in the same application, run bun examples/table/setup.ts once. It verifies the exact version and declaration hashes, then persists the two-line correction using Bun patch. Keep the application patch, package.json and bun.lock together.",

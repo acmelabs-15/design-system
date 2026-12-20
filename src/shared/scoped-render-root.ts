@@ -1,11 +1,13 @@
 import type { RenderOptions } from "lit";
 
+// The browser types declare the registry on every element, but older browsers do not have it. Each `in` check therefore
+// tests a plain object: the types would otherwise rule the fallback out.
 type RegistryNode = Node & { customElementRegistry?: CustomElementRegistry | null; customElements?: CustomElementRegistry };
 type PolyfilledRoot = ShadowRoot & { importNode?: (node: Node, deep?: boolean) => Node };
 
 /** Keep owned rendering in the host's registry and current document. */
 export function scopedRenderRoot(host: HTMLElement, options: ShadowRootInit): { root: ShadowRoot; creationScope: NonNullable<RenderOptions["creationScope"]> } {
-  const native = "customElementRegistry" in host;
+  const native = "customElementRegistry" in (host as object);
   const registry = native ? (host as RegistryNode).customElementRegistry : (host.getRootNode() as RegistryNode).customElements;
   const root = host.shadowRoot ?? host.attachShadow({ ...options, ...(registry ? (native ? { customElementRegistry: registry } : { customElements: registry }) : {}) });
   const polyfilled = root as PolyfilledRoot;
@@ -24,7 +26,7 @@ export function scopedRenderRoot(host: HTMLElement, options: ShadowRootInit): { 
 /** Create owned custom content in the same registry as the component. */
 export function createScopedElement<K extends keyof HTMLElementTagNameMap>(host: HTMLElement, name: K): HTMLElementTagNameMap[K] {
   const owner = host.ownerDocument;
-  if ("customElementRegistry" in host) {
+  if ("customElementRegistry" in (host as object)) {
     const registry = (host as RegistryNode).customElementRegistry;
     if (registry) {
       const inert = owner.createElement("template").content.ownerDocument.createElement(name);

@@ -6,8 +6,8 @@ Status: in progress. The [plan](plan.md) owns decisions and risks. Current execu
 
 - [x] 1. Parallel jobs after one build, with proof of the complete plan
 - [x] 2. Library build cache
-- [ ] 3. Shared checks without a second and a third build
-- [ ] 4. Independent build phases at the same time
+- [x] 3. Shared checks without a second and a third build
+- [ ] 4. Build and type check with Bun 1.5
 - [ ] 5. Verification of a tag reuses the run of its commit
 
 ## Task 1: Parallel jobs after one build
@@ -31,17 +31,21 @@ Status: in progress. The [plan](plan.md) owns decisions and risks. Current execu
 ## Task 3: Shared checks without extra builds
 
 **Acceptance criteria:**
-- [ ] The shared workflow skips a check that `sharedChecks` leaves to a workflow of the repository.
-- [ ] A ruleset requires `verify` for main.
-- [ ] A pull request runs the types and the tests once.
+- [x] The shared workflow skips a check that `sharedChecks` leaves to a workflow of the repository.
+- [x] A ruleset requires `verify` for main.
+- [x] A pull request runs the types and the tests once.
 
 **Dependencies:** the ruleset comes before the merge of the `sharedChecks` field.
 
-## Task 4: Independent build phases at the same time
+## Task 4: Build and type check with Bun 1.5
 
 **Acceptance criteria:**
-- [ ] Modules, declarations and the manifest build in parallel on a runner with enough memory.
-- [ ] The output has the same bytes as before.
+- [x] The manifest has the same bytes as before.
+- [x] The unit tests pass, and a TypeScript 5.9 consumer accepts the new declarations.
+- [ ] The complete run passes in GitHub Actions.
+- [ ] Peter approves the merge.
+
+**Verification:** `bun run build`; `bun scripts/check.ts types`; `bun test`; a complete quality run.
 
 ## Task 5: Verification of a tag reuses the run of its commit
 

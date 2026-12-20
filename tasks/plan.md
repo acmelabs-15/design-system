@@ -32,6 +32,5 @@ The complete verification of a code change takes about 5 minutes, and it checks 
 
 Each needs its own pull request.
 
-1. Run the three independent build phases at the same time.
+1. Build and type check with Bun 1.5 ([decision 0118](../docs/decisions/0118-bun-build.md)).
 2. Let a tag reuse the verification of its commit, then rebuild the archives and compare their bytes.
-3. Move to Bun 1.5: its type checker, transpiler and declaration output replace most of the TypeScript compiler in the build.

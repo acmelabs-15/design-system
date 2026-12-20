@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import ts from "typescript";
+import { buildDeclarations } from "./declarations";
 
 const ROOT = path.resolve(import.meta.dir, "..");
 type Declaration = {
@@ -75,28 +75,17 @@ export async function buildReact(root = ROOT) {
     fs.writeFileSync(path.join(source, "components", d.tagName.slice(5) + ".ts"), reactModule(d));
   }
   fs.writeFileSync(path.join(source, "index.ts"), declarations.map((d) => `export * from "./components/${d.tagName.slice(5)}.js";`).join("\n") + "\n");
-  const files = [path.join(source, "index.ts")];
-  const program = ts.createProgram(files, {
-    target: ts.ScriptTarget.ES2022,
-    module: ts.ModuleKind.ESNext,
-    moduleResolution: ts.ModuleResolutionKind.Bundler,
-    strict: true,
-    skipLibCheck: true,
-    declaration: true,
-    rootDir: source,
-    outDir: out,
-    lib: ["lib.es2022.d.ts", "lib.dom.d.ts", "lib.dom.iterable.d.ts"],
-  });
-  const diagnostics = ts.getPreEmitDiagnostics(program).filter((d) => d.category === ts.DiagnosticCategory.Error);
-  if (diagnostics.length) {
-    throw new Error(
-      ts.formatDiagnosticsWithColorAndContext(diagnostics.slice(0, 25), { getCanonicalFileName: (f) => f, getCurrentDirectory: () => root, getNewLine: () => "\n" }) + `\n${diagnostics.length} errors`,
-    );
-  }
+  const declarationFiles = await buildDeclarations([path.join(source, "index.ts")], source);
+  const transpiler = new Bun.Transpiler({ loader: "ts", target: "browser" });
   fs.rmSync(out, { recursive: true, force: true });
-  const result = program.emit();
-  if (result.emitSkipped) {
-    throw new Error("React emit skipped");
+  fs.mkdirSync(path.join(out, "components"), { recursive: true });
+  for (const file of new Bun.Glob("**/*.ts").scanSync(source)) {
+    const declaration = declarationFiles.get(file.split(path.sep).join("/").replace(/\.ts$/, ".d.ts"));
+    if (declaration === undefined) {
+      throw new Error("No declaration for the React module " + file);
+    }
+    fs.writeFileSync(path.join(out, file.replace(/\.ts$/, ".js")), transpiler.transformSync(fs.readFileSync(path.join(source, file), "utf8")));
+    fs.writeFileSync(path.join(out, file.replace(/\.ts$/, ".d.ts")), declaration);
   }
   console.log(`React: ${declarations.length} typed wrappers emitted`);
 }

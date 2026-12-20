@@ -4,7 +4,7 @@ Read this guide before selecting checks or reusing earlier evidence. It owns rep
 
 ## Runtime and commands
 
-Use **Bun 1.4.2**, as enforced by the [runtime policy](../../scripts/release-policy.ts), [.bun-version](../../.bun-version) and [package manifest](../../package.json). Put the selected Bun executable's directory on `PATH` so nested commands use it too. Run repository commands from the repository root. This is a Bun project; Node-compatible imports do not select a Node runtime.
+Use **Bun 1.5.0**, as enforced by the [runtime policy](../../scripts/release-policy.ts), [.bun-version](../../.bun-version) and [package manifest](../../package.json). Put the selected Bun executable's directory on `PATH` so nested commands use it too. Run repository commands from the repository root. This is a Bun project; Node-compatible imports do not select a Node runtime.
 
 Tests use `bun:test` and live beside their source:
 
@@ -31,7 +31,7 @@ bun run build:tooling
 |---|---|---|
 | Static checks | `bun run check:static` | Oxlint/Ultracite, Stylelint and Oxfmt checks |
 | Build | `bun run check:build` | The four producers above, in order, then generated source for drift |
-| Types | `bun run check:types` | Root strict TypeScript and the check runner's runtime/verification script program |
+| Types | `bun run check:types` | Root strict types and the check runner's runtime/verification script program |
 | Types from a clean checkout | `bun run typecheck` | Build, then types |
 | Unit tests from a clean checkout | `bun run test` | Build, then `bun test` |
 | Required browsers | `bun run test:browser` | Built site and validated coordinated packages; requires prepared archives and browser installation |
