@@ -8,7 +8,7 @@ Peter asked on 2026-12-19 for much faster CI. The [plan](../tasks/plan.md) and [
 
 ## Next step
 
-Publish [release 0.3.5](releases/0.3.5.md) after Peter's approval; the record holds the steps in order. It brings the fixes of Checkbox Card and Radio Card ([issue 010](../.scratch/maintenance/issues/010-selection-card-alignment-and-state-outlines.md)) and of the disabled description text to consumers. It must also confirm task 5 (a tag reuses the results of its commit) and [issue 007](../.scratch/maintenance/issues/007-publication-confirmation-wait.md).
+[Release 0.3.5](releases/0.3.5.md) is on main ([pull request 26](https://github.com/acmelabs-15/design-system/pull/26)); Peter publishes it with the tag v0.3.5, and the record holds the steps in order. The site then deploys by itself ([decision 0120](decisions/0120-site-follows-npm.md)), once its pull request is merged. It brings the fixes of Checkbox Card and Radio Card ([issue 010](../.scratch/maintenance/issues/010-selection-card-alignment-and-state-outlines.md)) and of the disabled description text to consumers. It must also confirm task 5 (a tag reuses the results of its commit) and [issue 007](../.scratch/maintenance/issues/007-publication-confirmation-wait.md).
 
 ## Red checks
 
@@ -48,7 +48,7 @@ The verified local browser runtime is:
 
 These paths are machine-specific. Verify them before use. The [verification guide](agents/verification.md) owns check policy and dependency order.
 
-Peter's 2026-10-27 approvals covered release 0.3.3 only: its local work, the held-Pages publication order and the final records PR. They grant nothing for any other publication. On 2026-12-19 he approved the CI work of tasks 1 to 4 and task 6. On 2026-12-19 he also approved release 0.3.4 and pull request 21. That approval covers no other publication. On 2026-12-19 he approved the preparation of release 0.3.5, not its publication. On 2026-12-19 he approved the fix of the audit findings as a pull request; it changes no package and needs no release.
+Peter's 2026-10-27 approvals covered release 0.3.3 only: its local work, the held-Pages publication order and the final records PR. They grant nothing for any other publication. On 2026-12-19 he approved the CI work of tasks 1 to 4 and task 6. On 2026-12-19 he also approved release 0.3.4 and pull request 21. That approval covers no other publication. On 2026-12-19 he approved the preparation of release 0.3.5, the merge of its pull requests and a workflow change that ends the manual pause of the site. On 2026-12-19 he approved the fix of the audit findings as a pull request; it changes no package and needs no release.
 
 ## Product checkpoint
 
