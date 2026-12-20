@@ -14,6 +14,7 @@ const contents: Record<string, string> = {
   "scripts/verification/flow/browser-check.ts": "1",
   ".github/workflows/quality.yml": "1",
   "README.md": "1",
+  "scripts/migration.ts": 'const example = "docs/STATUS.md";',
 };
 const keysWith = (changes: Record<string, string> = {}) => {
   const changed = { ...contents, ...changes };
@@ -27,7 +28,7 @@ const rerun = (changes: Record<string, string>) => {
 const everyBrowserJob: string[] = browserShards.map((shard) => shard.name);
 const everyJob = ["strict-types", "unit", ...everyBrowserJob];
 
-test("a record that nothing names reruns no job", () => {
+test("a record that neither the site nor a browser check names reruns no job", () => {
   expect(rerun({ "docs/STATUS.md": "2", "spec/other.md": "2" })).toEqual([]);
 });
 test("source, a workflow, the README and a record that code names rerun every job", () => {

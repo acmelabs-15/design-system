@@ -11,13 +11,13 @@ import { repositoryRoot } from "./core-package";
  */
 const records = /^(?:docs|tasks|\.scratch|spec|\.claude|\.codex|\.vscode)\/|^(?:AGENTS|CLAUDE|CONTEXT|CONTEXT-MAP)\.md$/;
 const recordNames = /(?:docs|spec|tasks|\.scratch)\/[A-Za-z0-9_./-]+\.[a-z]+/g;
-const unnamed = /^(?:assets|src\/(?:generated|define|register|internal))\//;
+const readsRecords = /^(?:site|scripts\/verification)\/.*\.tsx?$/;
 
-/** Records that code, data or a test names. Their content or their existence can change a result. */
+/** Records that the site or a browser check names. Their content or their existence can change a result. */
 export function namedRecords(files: Iterable<string>, read: (file: string) => string): Set<string> {
   const named = new Set<string>();
   for (const file of files) {
-    if (!records.test(file) && !unnamed.test(file) && /\.(?:[cm]?[jt]sx?|json)$/.test(file)) {
+    if (readsRecords.test(file)) {
       for (const [name] of read(file).matchAll(recordNames)) {
         named.add(name);
       }

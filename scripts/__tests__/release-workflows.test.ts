@@ -1,3 +1,4 @@
+/* oxlint-disable no-template-curly-in-string -- GitHub expressions use the same characters. */
 import { expect, test } from "bun:test";
 import fs from "node:fs";
 import path from "node:path";
