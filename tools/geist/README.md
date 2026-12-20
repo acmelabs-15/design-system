@@ -86,7 +86,7 @@ These observations describe the saved parity fixtures. Recheck their conditions 
 
 Scoped registration is implemented. Class and explicit-registration imports are inert; `register(registry)` includes owned public and private dependencies. Component rendering carries the registry and destination document through the shared Lit creation scope. React wrappers register globally.
 
-The implementation uses native registry APIs and public polyfill interfaces, not a requirement to adopt the earlier proposed Lit mixin. The library does not install a global polyfill. The tested Firefox compatibility path uses `@webcomponents/scoped-custom-element-registry@0.0.10`; define elements before cross-document adoption because late definition after adoption fails in that mode.
+The implementation uses native registry APIs and public polyfill interfaces, not a requirement to adopt the earlier proposed Lit mixin. The library does not install a global polyfill. The tested compatibility path for engines without native scoped registries uses `@webcomponents/scoped-custom-element-registry@0.0.10`; define elements before cross-document adoption because late definition after adoption fails in that mode.
 
 See the [consumer registration guide](../../README.md#scoped-registration) and [scoped-delivery evidence](../../docs/verification/systematization/m26-scoped/README.md). Source, build and installed-archive results have separate identities. Same-origin active-document checks do not certify inert documents, cross-origin frames or every component lifecycle.
 

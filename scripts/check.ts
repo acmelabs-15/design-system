@@ -1,9 +1,12 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { parseArgs } from "node:util";
+import { buildOutputs, libraryArchive, libraryKey, loadFiles, saveFiles } from "./build-cache";
 import { repositoryRoot } from "./core-package";
 import { prepareRelease, validateRelease } from "./release";
 import { requireReleaseRuntime, type ReleaseRecord } from "./release-policy";
+import { type BrowserEngine, browserEngines } from "./verification/engines";
 
 export const browserChecks = [
   { id: "react", file: "scripts/verification/react/browser-check.ts" },
@@ -28,11 +31,84 @@ export const browserChecks = [
   { id: "bundle", file: "scripts/verification/bundling/browser-check.ts" },
   { id: "worker-consumer", file: "scripts/verification/table/worker-consumer.browser-check.ts" },
   { id: "component-browsers", file: "scripts/component-browser-checks.ts" },
-  { id: "official-firefox", file: "scripts/official-firefox-checks.ts" },
 ] as const;
 export type BrowserCheckEntry = { id: (typeof browserChecks)[number]["id"]; file: string };
-export type BrowserCheck = { file: string; args: string[]; environment: Record<string, string | undefined> };
-export type BrowserCheckResult = { file: string; args: string[]; passed: boolean; exitCode: number | null; error?: string };
+export type BrowserCheck = { id: string; file: string; args: string[]; environment: Record<string, string | undefined> };
+export type BrowserCheckResult = { id: string; file: string; args: string[]; passed: boolean; exitCode: number | null; seconds: number; error?: string };
+/** The two longest checks run once per engine, in this many parts, so that parallel jobs take a similar time. */
+export const engineParts: Record<BrowserEngine, number> = { chromium: 2, webkit: 3 };
+const enginePartList = browserEngines.flatMap((engine) => Array.from({ length: engineParts[engine] }, (_, index) => ({ engine, part: `${index + 1}/${engineParts[engine]}`, number: index + 1 })));
+const enginePartId = (id: string, engine: BrowserEngine, number: number) => `${id}:${engine}-${number}`;
+/** One parallel job: the browsers it installs and the checks it runs. */
+export type BrowserShard = { name: string; engines: readonly BrowserEngine[]; checks: readonly string[] };
+export const browserShards: readonly BrowserShard[] = [
+  ...enginePartList.map(({ engine, number }) => ({
+    name: `${engine}-${number}`,
+    engines: [engine],
+    checks: [enginePartId("docs-pages", engine, number), enginePartId("component-browsers", engine, number)],
+  })),
+  { name: "react", engines: browserEngines, checks: ["react", "react-defaults", "docs-copied", "tabs", "managed-forms"] },
+  { name: "documentation", engines: browserEngines, checks: ["docs-navigation", "docs-recipes", "docs-recipe-accessibility", "docs-video"] },
+  {
+    name: "packages",
+    engines: browserEngines,
+    checks: ["docs-icons", "packed-consumer", "package-tools", "native-history", "removals", "table-patch", "defaults"],
+  },
+  { name: "delivery", engines: browserEngines, checks: ["scoped:module", "scoped:cdn", "flow-distributions", "bundle", "worker-consumer"] },
+];
+export function browserShard(name: string): BrowserShard {
+  const shard = browserShards.find((entry) => entry.name === name);
+  if (!shard) {
+    throw new Error("Unknown browser shard: " + name);
+  }
+  return shard;
+}
+/** What one job ran, against which archives. */
+export type BrowserRecord = {
+  shard: string;
+  date: string;
+  commit: string;
+  version: string;
+  archives: Record<string, string>;
+  planned: string[];
+  complete: boolean;
+  results: BrowserCheckResult[];
+};
+const archiveDigests = (release: ReleaseRecord) => Object.fromEntries(release.packages.map((pkg) => [pkg.name, pkg.sha512]));
+/** Parallel jobs count as the complete gate only when their records cover the whole plan, once, for one release. */
+export function verifyBrowserRecords(records: readonly BrowserRecord[], plan: readonly string[], release: ReleaseRecord): void {
+  const problems: string[] = [];
+  if (!plan.length) {
+    problems.push("the plan is empty");
+  }
+  const expected = JSON.stringify(Object.entries(archiveDigests(release)).sort());
+  const runs = new Map<string, number>();
+  for (const record of records) {
+    if (record.commit !== release.commit || record.version !== release.version || JSON.stringify(Object.entries(record.archives).sort()) !== expected) {
+      problems.push(record.shard + " checked another release");
+    }
+    if (!record.complete) {
+      problems.push(record.shard + " did not finish");
+    }
+    for (const result of record.results) {
+      runs.set(result.id, (runs.get(result.id) ?? 0) + 1);
+      if (!result.passed) {
+        problems.push(`${result.id} failed in ${record.shard}`);
+      }
+    }
+  }
+  for (const id of plan) {
+    const count = runs.get(id) ?? 0;
+    if (count !== 1) {
+      problems.push(count ? `${id} ran ${count} times` : id + " did not run");
+    }
+    runs.delete(id);
+  }
+  problems.push(...[...runs.keys()].map((id) => id + " is not in the plan"));
+  if (problems.length) {
+    throw new Error("The browser gate is incomplete:\n" + problems.join("\n"));
+  }
+}
 export class CheckCommandError extends Error {
   constructor(
     args: string[],
@@ -52,11 +128,14 @@ export async function executeBrowserChecks(
   }
   const results: BrowserCheckResult[] = [];
   for (const check of plan) {
+    const started = performance.now();
+    const record = (outcome: Pick<BrowserCheckResult, "passed" | "exitCode" | "error">) =>
+      results.push({ id: check.id, file: check.file, args: check.args, seconds: Math.round((performance.now() - started) / 100) / 10, ...outcome });
     try {
       await execute(check);
-      results.push({ file: check.file, args: check.args, passed: true, exitCode: 0 });
+      record({ passed: true, exitCode: 0 });
     } catch (error) {
-      results.push({ file: check.file, args: check.args, passed: false, exitCode: error instanceof CheckCommandError ? error.exitCode : null, error: String(error) });
+      record({ passed: false, exitCode: error instanceof CheckCommandError ? error.exitCode : null, error: String(error) });
     }
     await save(results, false);
   }
@@ -64,7 +143,7 @@ export async function executeBrowserChecks(
   const failures = results.filter((result) => !result.passed);
   if (failures.length) {
     throw new AggregateError(
-      failures.map((result) => new Error(result.file + ": " + result.error)),
+      failures.map((result) => new Error(result.id + ": " + result.error)),
       `${failures.length}/${plan.length} browser checks failed`,
     );
   }
@@ -88,6 +167,10 @@ export function browserCheckPlan(release: ReleaseRecord, consumer: string, runti
     ACME_REACT_CONSUMER: consumer,
     ACME_COMPONENT_SUITES: undefined,
     ACME_COMPONENT_ENGINES: undefined,
+    ACME_COMPONENT_RESULTS: undefined,
+    ACME_PAGES_ENGINE: undefined,
+    ACME_PAGES_RESULTS: undefined,
+    ACME_CHECK_PART: undefined,
     ACME_AUDIT_SOURCE: "0",
     ACME_SCOPED_SOURCE: "0",
     ACME_SCOPED_RED_IMPERATIVE: "0",
@@ -107,16 +190,31 @@ export function browserCheckPlan(release: ReleaseRecord, consumer: string, runti
   return entries.flatMap(({ id, file }): BrowserCheck[] => {
     if (id === "scoped") {
       return ["module", "cdn"].map((mode) => ({
+        id: "scoped:" + mode,
         file,
         args: [],
         environment: { ...environment, ACME_SCOPED_CDN: mode === "cdn" ? "1" : "0", ACME_SCOPED_RESULTS: path.join(results, "scoped-" + mode + ".json") },
       }));
     }
+    if (id === "docs-pages" || id === "component-browsers") {
+      return enginePartList.map(({ engine, part, number }) => ({
+        id: enginePartId(id, engine, number),
+        file,
+        args: [],
+        environment: {
+          ...environment,
+          ACME_CHECK_PART: part,
+          ...(id === "docs-pages"
+            ? { ACME_PAGES_ENGINE: engine, ACME_PAGES_RESULTS: path.join(results, `docs-pages-${engine}-${number}.json`) }
+            : { ACME_COMPONENT_ENGINES: engine, ACME_COMPONENT_RESULTS: path.join(results, `components/results-${engine}-${number}.json`) }),
+        },
+      }));
+    }
     const audit = id === "defaults" || id === "removals" || id === "table-patch" ? id : undefined;
-    return [{ file, args: id === "worker-consumer" ? [core, react] : [], environment: { ...environment, ...(audit ? { ACME_AUDIT_RESULTS: path.join(results, audit + ".json") } : {}) } }];
+    return [{ id, file, args: id === "worker-consumer" ? [core, react] : [], environment: { ...environment, ...(audit ? { ACME_AUDIT_RESULTS: path.join(results, audit + ".json") } : {}) } }];
   });
 }
-export const checkStages = ["static", "build", "types", "unit", "audit", "packages", "install-browsers", "browser", "release"] as const;
+export const checkStages = ["static", "build", "types", "unit", "audit", "packages", "install-browsers", "browser", "browser-report", "release"] as const;
 export type CheckStage = (typeof checkStages)[number];
 const generatedPaths = ["src/generated", "src/define", "src/internal/define", "src/register", "src/internal/register", "src/all.ts", "packages/core/package.json"];
 export function generatedChanges(root = repositoryRoot): string[] {
@@ -154,15 +252,32 @@ function browserRuntime() {
   }
   return runtime;
 }
-export async function checkStage(stage: CheckStage) {
+const releaseDirectory = path.join(repositoryRoot, ".artifacts/release");
+const browserRecords = path.join(repositoryRoot, ".artifacts/checks/browser");
+/** Build the library, or restore the output of an earlier build from the same inputs. */
+async function buildLibrary(key: string | undefined) {
+  const archive = key && libraryArchive(key);
+  if (archive && fs.existsSync(archive)) {
+    await loadFiles(archive);
+    console.log("library: restored from the build cache " + key);
+    return;
+  }
+  await command(["run", "build"]);
+  if (archive) {
+    await saveFiles(archive, buildOutputs());
+  }
+}
+export async function checkStage(stage: CheckStage, shard?: BrowserShard) {
   requireReleaseRuntime();
   if (stage === "static") {
     await command(["scripts/lint.ts", "check"]);
     await command(["scripts/lint.ts", "format"]);
   } else if (stage === "build") {
-    for (const script of ["split", "build", "docs", "build:tooling"]) {
-      await command(["run", script]);
-    }
+    const key = process.env.ACME_BUILD_CACHE === "1" ? libraryKey() : undefined;
+    await command(["run", "split"]);
+    await buildLibrary(key);
+    await command(["run", "docs"]);
+    await command(["run", "build:tooling"]);
     const changes = generatedChanges();
     if (changes.length) {
       throw new Error("Generated source is stale; review and commit regenerated output:\n" + changes.join("\n"));
@@ -200,18 +315,17 @@ export async function checkStage(stage: CheckStage) {
     await command(["scripts/dependency-audit.ts"]);
   } else if (stage === "packages") {
     await prepareRelease();
-    await validateRelease(path.join(repositoryRoot, ".artifacts/release"));
+    await validateRelease(releaseDirectory);
   } else if (stage === "install-browsers") {
     const metadata = JSON.parse(fs.readFileSync(path.join(repositoryRoot, "node_modules/playwright/package.json"), "utf8"));
     if (metadata.version !== "1.63.0") {
       throw new Error("Unexpected Playwright version");
     }
-    await command(["node_modules/playwright/cli.js", "install", ...(process.platform === "linux" ? ["--with-deps"] : []), "chromium", "firefox", "webkit"], repositoryRoot, {
+    await command(["node_modules/playwright/cli.js", "install", ...(process.platform === "linux" ? ["--with-deps"] : []), ...(shard?.engines ?? browserEngines)], repositoryRoot, {
       PLAYWRIGHT_BROWSERS_PATH: path.join(browserRuntime(), "browsers"),
     });
-    await command(["scripts/official-firefox-checks.ts", "install"], repositoryRoot, { ACME_BROWSER_RUNTIME: browserRuntime() });
   } else if (stage === "browser") {
-    const release = await validateRelease(path.join(repositoryRoot, ".artifacts/release"));
+    const release = await validateRelease(releaseDirectory);
     const consumer = fs.mkdtempSync(path.join(os.tmpdir(), "acme-ci-consumer-"));
     const runtime = process.env.ACME_BROWSER_RUNTIME ?? browserRuntime();
     const dependencies = Object.fromEntries(release.packages.map((pkg) => [pkg.name, "file:" + path.join(repositoryRoot, ".artifacts/release/archives", pkg.filename)]));
@@ -250,17 +364,29 @@ export async function checkStage(stage: CheckStage) {
         },
       });
       await command(["install", "--ignore-scripts"], consumer);
-      const plan = browserCheckPlan(release, consumer, runtime);
-      const report = path.join(repositoryRoot, ".artifacts/checks/browser.json");
-      fs.mkdirSync(path.dirname(report), { recursive: true });
+      const plan = browserCheckPlan(release, consumer, runtime).filter((check) => !shard || shard.checks.includes(check.id));
+      const name = shard?.name ?? "all";
+      const report = path.join(browserRecords, name + ".json");
+      // A whole local run replaces earlier records; parallel jobs each write their own.
+      if (!shard) {
+        fs.rmSync(browserRecords, { recursive: true, force: true });
+      }
+      fs.mkdirSync(browserRecords, { recursive: true });
       await executeBrowserChecks(
         plan,
         (check) => command([check.file, ...check.args], repositoryRoot, check.environment),
         async (results, complete) => {
-          await Bun.write(
-            report + ".tmp",
-            JSON.stringify({ date: new Date().toISOString(), version: release.version, planned: plan.length, completed: results.length, complete, results }, null, 2) + "\n",
-          );
+          const record: BrowserRecord = {
+            shard: name,
+            date: new Date().toISOString(),
+            commit: release.commit,
+            version: release.version,
+            archives: archiveDigests(release),
+            planned: plan.map((check) => check.id),
+            complete,
+            results: [...results],
+          };
+          await Bun.write(report + ".tmp", JSON.stringify(record, null, 2) + "\n");
           fs.renameSync(report + ".tmp", report);
         },
       );
@@ -273,22 +399,42 @@ export async function checkStage(stage: CheckStage) {
       }
       fs.rmSync(consumer, { recursive: true, force: true });
     }
+  } else if (stage === "browser-report") {
+    const release = await validateRelease(releaseDirectory);
+    const records = await Promise.all([...new Bun.Glob("*.json").scanSync(browserRecords)].map((file) => Bun.file(path.join(browserRecords, file)).json() as Promise<BrowserRecord>));
+    const plan = browserCheckPlan(release, "", "").map((check) => check.id);
+    verifyBrowserRecords(records, plan, release);
+    for (const record of records) {
+      console.log(record.shard, Math.round(record.results.reduce((total, result) => total + result.seconds, 0)) + " s");
+    }
+    console.log(`${plan.length} browser checks passed, each once, for ${release.commit}`);
   } else if (stage === "release") {
     await command(["scripts/release-smoke.ts"]);
     await command(["scripts/release-trust.ts"]);
   }
 }
+/** The build job hands its output to the jobs that run after it. */
+const transferArchive = path.join(repositoryRoot, ".artifacts/transfer/build.tar.zst");
 if (import.meta.main) {
-  const stage = process.argv[2];
-  if (stage === "--list") {
+  const { positionals, values } = parseArgs({ args: process.argv.slice(2), allowPositionals: true, options: { shard: { type: "string" }, list: { type: "boolean" } } });
+  const stage = positionals[0];
+  const shard = values.shard === undefined ? undefined : browserShard(values.shard);
+  if (shard && stage !== "browser" && stage !== "install-browsers") {
+    throw new Error("Only the browser stages take a shard");
+  }
+  if (values.list) {
     console.log(checkStages.join("\n"));
+  } else if (stage === "save-build") {
+    await saveFiles(transferArchive, [...buildOutputs(), ".artifacts/release/archives", ".artifacts/release/release.json"]);
+  } else if (stage === "load-build") {
+    await loadFiles(transferArchive);
   } else if (stage === "all") {
     for (const item of checkStages) {
       await checkStage(item);
     }
   } else if ((checkStages as readonly string[]).includes(stage)) {
-    await checkStage(stage as CheckStage);
+    await checkStage(stage as CheckStage, shard);
   } else {
-    throw new Error("Choose a check stage: " + checkStages.join(", "));
+    throw new Error("Choose a check stage: " + [...checkStages, "save-build", "load-build"].join(", "));
   }
 }

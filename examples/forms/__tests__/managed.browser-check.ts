@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { managedFormConsumer } from "./consumer";
+import { browserEngines } from "../../../scripts/verification/engines";
 
 const runtime = process.env.ACME_BROWSER_RUNTIME;
 if (!runtime) {
@@ -12,7 +13,7 @@ const browsers = await import(path.join(runtime, "node_modules/playwright/index.
 const results: { engine: string; framework: string; checks: string[]; errors: string[]; error?: string }[] = [];
 const consumer = await managedFormConsumer();
 try {
-  for (const engine of ["chromium", "firefox", "webkit"]) {
+  for (const engine of browserEngines) {
     const browser = await browsers[engine].launch({ headless: true, ...(engine === "chromium" && process.env.ACME_CHROMIUM_PATH ? { executablePath: process.env.ACME_CHROMIUM_PATH } : {}) });
     try {
       for (const [framework, tag] of [

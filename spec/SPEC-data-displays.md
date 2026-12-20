@@ -44,7 +44,7 @@ Applications connect TanStack Virtual to getScrollElement() and native measureme
 
 Vertical, horizontal and combined virtualization need finite layout sizes, row/column counts, aria-rowindex/colindex and focus restoration for offscreen logical cells. Native table versus CSS grid geometry is an explicit consumer layout recipe using the same semantic nodes; browser/assistive-tech checks must establish that CSS changes preserve meaning. Do not claim cell spans/pinned rows work merely because a minimal virtual list passed.
 
-**Required combination tests:** ordering+visibility+grouped headers; resizing+pinning+RTL; selection+pagination+filtering; expansion+virtualization+dynamic heights; spanning+pinned/virtual columns; custom feature+sorting/filtering; worker pending/error+manual data. All in Chromium/Firefox/WebKit, Lit/React, packaged imports. [Research checklist](../docs/research/06-codebase-systematization.md#capability-checklist-for-later-acceptance).
+**Required combination tests:** ordering+visibility+grouped headers; resizing+pinning+RTL; selection+pagination+filtering; expansion+virtualization+dynamic heights; spanning+pinned/virtual columns; custom feature+sorting/filtering; worker pending/error+manual data. All in Chromium and WebKit, Lit/React, packaged imports. [Research checklist](../docs/research/06-codebase-systematization.md#capability-checklist-for-later-acceptance).
 
 ## D-02 Results Pagination
 

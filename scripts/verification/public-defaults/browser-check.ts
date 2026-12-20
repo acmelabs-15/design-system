@@ -1,6 +1,7 @@
 import path from "node:path";
 import fs from "node:fs";
 import os from "node:os";
+import { browserEngines } from "../engines";
 
 const root = path.resolve(import.meta.dir, "../../..");
 const runtime = process.env.ACME_BROWSER_RUNTIME;
@@ -54,7 +55,7 @@ const server = Bun.serve({
 });
 const reports = [];
 try {
-  for (const engine of ["chromium", "firefox", "webkit"] as const) {
+  for (const engine of browserEngines) {
     const browser = await pw[engine].launch(
       engine === "chromium" ? { ...(process.env.ACME_CHROMIUM_PATH ? { executablePath: process.env.ACME_CHROMIUM_PATH } : {}), headless: true } : { headless: true },
     );
@@ -119,6 +120,6 @@ await Bun.write(
   process.env.ACME_AUDIT_RESULTS ?? path.join(root, ".artifacts/checks", source ? "defaults-source.json" : "defaults.json"),
   JSON.stringify({ date: new Date().toISOString(), version: (await Bun.file(path.join(root, "packages/core/package.json")).json()).version, source, reports }, null, 2) + "\n",
 );
-if (reports.length !== 3 || reports.some((report) => !report.defaults.length || !report.aria.length || [...report.defaults, ...report.aria].some((check) => !check.pass))) {
+if (reports.length !== browserEngines.length || reports.some((report) => !report.defaults.length || !report.aria.length || [...report.defaults, ...report.aria].some((check) => !check.pass))) {
   process.exitCode = 1;
 }

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import path from "node:path";
 import { mkdir } from "node:fs/promises";
+import { browserEngines } from "../engines";
 
 const root = path.resolve(import.meta.dir, "../../.."),
   out = path.join(root, ".artifacts/checks/devtools");
@@ -38,7 +39,7 @@ process.env.PLAYWRIGHT_BROWSERS_PATH = runtime + "/browsers";
 const playwright = await import(runtime + "/node_modules/playwright/index.mjs");
 const results = [];
 try {
-  for (const engine of ["chromium", "firefox", "webkit"]) {
+  for (const engine of browserEngines) {
     const browser = await playwright[engine].launch({
       headless: true,
       ...(engine === "chromium" && process.env.ACME_CHROMIUM_PATH ? { executablePath: process.env.ACME_CHROMIUM_PATH } : {}),

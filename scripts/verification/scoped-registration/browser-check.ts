@@ -3,6 +3,7 @@ import path from "node:path";
 import ts from "typescript";
 import assert from "node:assert/strict";
 import { browserDistribution } from "../browser-distribution";
+import { browserEngines } from "../engines";
 
 const here = import.meta.dir;
 const work = process.env.ACME_SCOPED_WORK ?? path.resolve(here, "../../../.artifacts/checks/scoped-registration/work");
@@ -12,7 +13,7 @@ if (!packageRoot) {
 }
 const runtime = process.env.ACME_BROWSER_RUNTIME ?? "/Users/peterkloss/Library/Caches/acme-design-system/browser-checks";
 process.env.PLAYWRIGHT_BROWSERS_PATH = path.join(runtime, "browsers");
-const { chromium, firefox, webkit } = await import(path.join(runtime, "node_modules/playwright/index.mjs"));
+const playwright = await import(path.join(runtime, "node_modules/playwright/index.mjs"));
 const manifest = await Bun.file(path.join(packageRoot, "package.json")).json();
 const source = process.env.ACME_SCOPED_SOURCE === "1";
 const cdn = process.env.ACME_SCOPED_CDN === "1";
@@ -119,12 +120,8 @@ const report: any = {
   engines: [],
 };
 try {
-  for (const [name, engine] of [
-    ["chromium", chromium],
-    ["firefox", firefox],
-    ["webkit", webkit],
-  ] as const) {
-    const browser = await engine.launch({ headless: true, ...(name === "chromium" && process.env.ACME_CHROMIUM_PATH ? { executablePath: process.env.ACME_CHROMIUM_PATH } : {}) });
+  for (const name of browserEngines) {
+    const browser = await playwright[name].launch({ headless: true, ...(name === "chromium" && process.env.ACME_CHROMIUM_PATH ? { executablePath: process.env.ACME_CHROMIUM_PATH } : {}) });
     try {
       const page = await browser.newPage();
       const errors: string[] = [];
@@ -150,7 +147,7 @@ const resultName = imperativeRed ? "imperative-red.json" : source ? "source-resu
 await Bun.write(process.env.ACME_SCOPED_RESULTS ?? path.resolve(here, "../../../.artifacts/checks/scoped-registration", resultName), JSON.stringify(report, null, 2));
 console.log(JSON.stringify(report, null, 2));
 if (
-  report.engines.length !== 3 ||
+  report.engines.length !== browserEngines.length ||
   report.engines.some((engine: any) => engine.error || engine.errors.length || !Array.isArray(engine.results) || !engine.results.length || engine.results.some((result: any) => result.pass !== true))
 ) {
   process.exitCode = 1;

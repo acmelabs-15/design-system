@@ -13,6 +13,7 @@ declare const window: Window &
     refCounts: () => { attached: number; cleaned: number };
   };
 import assert from "node:assert/strict";
+import { browserEngines } from "../engines";
 
 const root = new URL("../../../", import.meta.url).pathname,
   dir = root + "/.artifacts/checks/react/runtime";
@@ -58,7 +59,7 @@ process.env.PLAYWRIGHT_BROWSERS_PATH = runtime + "/browsers";
 const pw: typeof Playwright = await import(runtime + "/node_modules/playwright/index.mjs");
 const reports = [];
 try {
-  for (const engine of ["chromium", "firefox", "webkit"] as const) {
+  for (const engine of browserEngines) {
     const browser = await pw[engine].launch({
       headless: true,
       ...(engine === "chromium" && process.env.ACME_CHROMIUM_PATH ? { executablePath: process.env.ACME_CHROMIUM_PATH } : {}),

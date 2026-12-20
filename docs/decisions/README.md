@@ -16,7 +16,7 @@ Read the [current status](../STATUS.md) and [active tasks](../../tasks/todo.md) 
 | [0008](0008-blue-accent.md) | Make blue the default accent for relevant controls |
 | [0009](0009-box-primitive.md) | Add Box to the planned primitives |
 | [0010](0010-browser-distribution-package.md) | Separate package modules from browser delivery |
-| [0011](0011-browser-verification.md) | Require verification across three browser engines |
+| [0011](0011-browser-verification.md) | Superseded by 0117: require verification across three browser engines |
 | [0012](0012-canonical-card.md) | Use one flexible Card for related-content surfaces |
 | [0013](0013-combobox-long-labels.md) | Wrap complete names in multi-line ComboBox options |
 | [0014](0014-component-language.md) | Use component names directly |
@@ -122,3 +122,4 @@ Read the [current status](../STATUS.md) and [active tasks](../../tasks/todo.md) 
 | [0114](0114-zag-behaviour-ports.md) | Port behaviour into Lit with TanStack Store |
 | [0115](0115-zag-lit-integration.md) | Superseded: Zag behaviour packages through a Lit adapter |
 | [0116](0116-mcp-dependency-ranges.md) | Declare MCP runtime dependencies as caret ranges |
+| [0117](0117-browser-engines.md) | Verify in Chromium and WebKit |

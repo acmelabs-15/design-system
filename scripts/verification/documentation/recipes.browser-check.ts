@@ -2,6 +2,7 @@ import type * as Playwright from "playwright";
 import assert from "node:assert/strict";
 import path from "node:path";
 import { docStates, recipes } from "../../../site/recipes";
+import { type BrowserEngine, browserEngines } from "../engines";
 
 const root = path.resolve(import.meta.dir, "../../..");
 const runtime = process.env.ACME_BROWSER_RUNTIME;
@@ -33,7 +34,7 @@ async function until(read: () => Promise<unknown>, expected: unknown) {
   assert.deepEqual(actual, expected);
 }
 
-for (const engine of (process.env.ACME_BROWSER_ENGINES ?? "chromium,firefox,webkit").split(",") as ("chromium" | "firefox" | "webkit")[]) {
+for (const engine of (process.env.ACME_BROWSER_ENGINES?.split(",") ?? browserEngines) as readonly BrowserEngine[]) {
   const browser = await pw[engine].launch({
     headless: true,
     ...(engine === "chromium" && process.env.ACME_CHROMIUM_PATH ? { executablePath: process.env.ACME_CHROMIUM_PATH } : {}),

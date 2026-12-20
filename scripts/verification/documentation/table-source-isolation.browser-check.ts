@@ -5,6 +5,7 @@ import path from "node:path";
 import { doc as table } from "../../../site/pages/components/table";
 import { recipes } from "../../../site/recipes";
 import { exampleSources } from "../../../site/example-source";
+import { browserEngines } from "../engines";
 
 const root = path.resolve(import.meta.dir, "../../.."),
   output = path.join(root, ".artifacts/checks/documentation-table-source-isolation");
@@ -84,7 +85,7 @@ const server = Bun.serve({
 });
 const browsers = [];
 try {
-  for (const engine of ["chromium", "firefox", "webkit"] as const) {
+  for (const engine of browserEngines) {
     const browser = await playwright[engine].launch({ headless: true, ...(engine === "chromium" && process.env.ACME_CHROMIUM_PATH ? { executablePath: process.env.ACME_CHROMIUM_PATH } : {}) });
     const checks = [];
     try {

@@ -1,4 +1,5 @@
 import type { DefaultsResult } from "./fixtures/defaults";
+import { browserEngines } from "../engines";
 
 const dir = process.env.ACME_REACT_CONSUMER;
 if (!dir) {
@@ -28,7 +29,7 @@ process.env.PLAYWRIGHT_BROWSERS_PATH = runtime + "/browsers";
 const pw = await import(runtime + "/node_modules/playwright/index.mjs");
 const results = [];
 try {
-  for (const engine of ["chromium", "firefox", "webkit"]) {
+  for (const engine of browserEngines) {
     const browser = await pw[engine].launch({ headless: true, ...(engine === "chromium" && process.env.ACME_CHROMIUM_PATH ? { executablePath: process.env.ACME_CHROMIUM_PATH } : {}) });
     const page = await browser.newPage(),
       errors: string[] = [];

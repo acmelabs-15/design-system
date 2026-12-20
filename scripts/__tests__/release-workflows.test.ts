@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import fs from "node:fs";
 import path from "node:path";
-import { browserChecks, checkStages } from "../check";
+import { browserChecks, browserShards, checkStages } from "../check";
 
 type Workflow = {
   permissions: Record<string, string>;
@@ -10,7 +10,9 @@ type Workflow = {
     {
       if?: string;
       permissions?: Record<string, string>;
-      needs?: string;
+      needs?: string | string[];
+      env?: Record<string, string>;
+      strategy?: { "fail-fast": boolean; matrix: { shard: string[] } };
       uses?: string;
       steps?: { uses?: string; run?: string; if?: string; with?: Record<string, string> }[];
     }
@@ -18,15 +20,18 @@ type Workflow = {
 };
 const root = path.resolve(import.meta.dir, "../..");
 const workflow = (name: string) => Bun.YAML.parse(fs.readFileSync(path.join(root, ".github/workflows", name + ".yml"), "utf8")) as Workflow;
+const allSteps = (file: Workflow) => Object.values(file.jobs).flatMap((job) => job.steps ?? []);
 test("quality workflow runs every defined gate under the pinned Bun runtime", () => {
   const quality = workflow("quality"),
-    steps = quality.jobs.verify.steps!;
+    steps = allSteps(quality);
   expect(quality.permissions).toEqual({ contents: "read" });
   for (const stage of checkStages) {
-    expect(steps.some((step) => step.run === `bun scripts/check.ts ${stage}`)).toBe(true);
+    expect(steps.some((step) => step.run?.split(" --shard=")[0] === `bun scripts/check.ts ${stage}`)).toBe(true);
   }
-  expect(steps.some((step) => step.run === "bun install --frozen-lockfile --ignore-scripts")).toBe(true);
-  expect(steps.find((step) => step.uses?.startsWith("oven-sh/setup-bun@"))?.with?.["bun-version"]).toBe("1.4.2");
+  for (const job of Object.values(quality.jobs)) {
+    expect(job.steps?.some((step) => step.run === "bun install --frozen-lockfile --ignore-scripts")).toBe(true);
+    expect(job.steps?.find((step) => step.uses?.startsWith("oven-sh/setup-bun@"))?.with?.["bun-version"]).toBe("1.4.2");
+  }
   for (const step of steps) {
     if (step.uses) {
       expect(step.uses).toMatch(/@[a-f0-9]{40}$/);
@@ -35,6 +40,31 @@ test("quality workflow runs every defined gate under the pinned Bun runtime", ()
   expect(steps.some((step) => /\b(?:node|npx|npm)\s/.test(step.run ?? ""))).toBe(false);
   for (const { file } of browserChecks) {
     expect(fs.existsSync(path.join(root, file))).toBe(true);
+  }
+});
+test("the verify job fails unless every other job passes, and every browser job runs to its end", () => {
+  const { verify, ...others } = workflow("quality").jobs;
+  expect([verify.needs].flat().sort()).toEqual(Object.keys(others).sort());
+  expect(verify.if).toBe("always()");
+  expect(verify.steps?.[0].run).toContain('[ "$result" = success ] || exit 1');
+  // The record of a job is saved and loaded at the same folder; another one hides every record from the last check.
+  expect(verify.steps?.find((step) => step.with?.pattern)?.with).toMatchObject({ path: ".artifacts/" });
+  expect(others.browser.strategy).toEqual({ "fail-fast": false, matrix: { shard: browserShards.map((shard) => shard.name) } });
+});
+test("the checks that the shared workflow leaves to this repository run in the quality workflow", async () => {
+  const { sharedChecks } = await Bun.file(path.join(root, "package.json")).json();
+  expect(sharedChecks).toEqual({ types: "quality.yml", tests: "quality.yml" });
+  const { jobs } = workflow("quality");
+  expect(jobs["strict-types"].steps?.at(-1)?.run).toBe("bun scripts/check.ts types");
+  expect(jobs.unit.steps?.at(-1)?.run).toBe("bun scripts/check.ts unit");
+});
+test("a release never uses the build cache", () => {
+  const { build } = workflow("quality").jobs;
+  expect(build.env?.ACME_BUILD_CACHE).toContain("startsWith(github.ref, 'refs/tags/') && '0' || '1'");
+  const cacheSteps = build.steps!.filter((step) => step.uses?.startsWith("actions/cache/"));
+  expect(cacheSteps).toHaveLength(2);
+  for (const step of cacheSteps) {
+    expect(step.if).toContain("env.ACME_BUILD_CACHE == '1'");
   }
 });
 test("publication and Pages deployment remain explicitly gated after verification", () => {

@@ -1,6 +1,6 @@
 # Research 22: CI duration and how to shorten it
 
-Status: research for the next CI plan. It records measurements, sources and estimates; it selects nothing. Recorded 2026-10-27.
+Status: research of 2026-10-27, with measurements, sources and estimates. The [CI plan](../../tasks/plan.md) uses it since 2026-12-19; [its measurements](../verification/ci-duration/parallel-jobs.md) replace the estimates for the parallel jobs.
 
 ## Scope
 

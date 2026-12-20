@@ -10,7 +10,7 @@ open=false is intended state; visibility during exit is derived. Native modal re
 
 Events: acme-open-change { open, reason } for a user-triggered state change; cancelable acme-request { action:"close", reason } before dismissing; acme-after-open/close { reason } on completed transitions. Programmatic open writes follow shared notification rules without fabricated user gestures. reason: trigger|escape|outside|close-control|selection|programmatic. Methods show(), hide(), focus() where meaningful.
 
-Opening/closing in one task is deterministic; a child's unrelated animation cannot prolong modality. Each family explicitly defines Escape/outside/focus behavior below. All require accessible name, actual focus-target handling, nested-surface coordination, reduced motion and three-engine verification. An animation Promise is not by itself proof that native isolation is retained.
+Opening/closing in one task is deterministic; a child's unrelated animation cannot prolong modality. Each family explicitly defines Escape/outside/focus behavior below. All require accessible name, actual focus-target handling, nested-surface coordination, reduced motion and verification in both engines. An animation Promise is not by itself proof that native isolation is retained.
 
 ## O-01 Dialog
 

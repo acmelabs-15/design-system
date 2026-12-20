@@ -34,7 +34,7 @@ The six core layout entries remain below. Each other family has one owning speci
 
 Consumers include Dialog, Alert Dialog, Drawer, Menu, Select/ComboBox and the relevant help surfaces. Their exact contracts are defined in their component entries; a shared lifetime does not make all of these behave like dialogs.
 
-**Acceptance:** nested overlays, close/reopen interruption, obsolete placement results, removed openers, reduced motion, unrelated child animations, disconnect/reconnect and exactly-once cleanup. Test the affected implementations in Chromium, Firefox and WebKit.
+**Acceptance:** nested overlays, close/reopen interruption, obsolete placement results, removed openers, reduced motion, unrelated child animations, disconnect/reconnect and exactly-once cleanup. Test the affected implementations in Chromium and WebKit.
 
 Controller integration and per-family native modes follow the [overlay/help contract](SPEC-overlays-help.md) and [shared-lifecycle evidence](../docs/verification/systematization/m06-shared-lifetimes-2026-09-21.json). [Decision](../docs/decisions/0075-overlay-architecture.md).
 
@@ -42,7 +42,7 @@ Controller integration and per-family native modes follow the [overlay/help cont
 
 **Contract:** public state properties read and write canonical TanStack state. Lit owns property metadata, attributes and rendering. The existing state integration retains one canonical state owner; rendering and non-render consequences have separate lifecycle responsibilities.
 
-**Acceptance:** every supported write path keeps public and derived state current; reflected attributes and named changes agree; defaults, upgrade, inheritance, equality, batching and reconnect retain their specified behaviour. Validate the actual compiler, CEM output, React wrapper and all three engines against the actual supported distributions.
+**Acceptance:** every supported write path keeps public and derived state current; reflected attributes and named changes agree; defaults, upgrade, inheritance, equality, batching and reconnect retain their specified behaviour. Validate the actual compiler, CEM output, React wrapper and both engines against the actual supported distributions.
 
 The [foundations contract](SPEC-foundations.md) and [state-bridge decision](../docs/decisions/0080-public-state-bridge.md) own the public-state rules. Authoring rules, including decorator constraints, must remain explicit. The original candidate's counts and proof limits are in the inventory review history.
 
@@ -50,7 +50,7 @@ The [foundations contract](SPEC-foundations.md) and [state-bridge decision](../d
 
 **Contract:** one shared native-form module owns association, submission, reset, effective disabled state, validity reporting and restoration. Controls supply serialization and validation rules. Composite controls submit one value. Field owns label/help/error associations. Optional TanStack Form binds the same value contract.
 
-**Acceptance:** immediate submission/validity, reset, own versus inherited disabled state, first-legend exceptions, external form ownership, restoration, one composite value, validity focus, Field associations and managed-form integration. Cover relevant control families and all three engines. Calling a restoration callback directly is not browser-history or autofill verification.
+**Acceptance:** immediate submission/validity, reset, own versus inherited disabled state, first-legend exceptions, external form ownership, restoration, one composite value, validity focus, Field associations and managed-form integration. Cover relevant control families and both engines. Calling a restoration callback directly is not browser-history or autofill verification.
 
 The [inputs/forms contract](SPEC-inputs-forms.md) supplies per-control mappings and validation/events. [Native-form decision](../docs/decisions/0068-native-form-architecture.md) and [shared-lifecycle evidence](../docs/verification/systematization/m06-shared-lifetimes-2026-09-21.json).
 
@@ -66,7 +66,7 @@ The [foundations contract](SPEC-foundations.md) defines scope authoring and Java
 
 **Contract:** compiled CSS feeds generated Lit style modules. Document tokens, global/recipe styles, registrations and metadata have explicit outputs. Do not reverse-parse generated Lit modules to produce other assets.
 
-**Acceptance:** representative generated styles must cover escaping, scope conversion, registration defaults/inheritance/conflicts, deterministic output, invalid-input failures, selective imports and useful source maps. Rendered outcomes require Chromium, Firefox and WebKit checks.
+**Acceptance:** representative generated styles must cover escaping, scope conversion, registration defaults/inheritance/conflicts, deterministic output, invalid-input failures, selective imports and useful source maps. Rendered outcomes require Chromium and WebKit checks.
 
 The full implemented pipeline and affected components also require complete build-order, generated-output, escaping/minification, selective-delivery, registration and source-map checks. Representative probes do not replace full acceptance.
 

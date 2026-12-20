@@ -2,6 +2,7 @@ import type { AcmeInput } from "@acmelabs/design-system/components/input";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { browserDistribution } from "../browser-distribution";
+import { browserEngines } from "../engines";
 
 const root = path.resolve(import.meta.dir, "../../..");
 const distribution = browserDistribution(root, process.env.ACME_BROWSER_PACKAGE, process.env.ACME_RELEASE_CONSUMER);
@@ -39,7 +40,7 @@ const server = Bun.serve({
 });
 const results = [];
 try {
-  for (const engine of ["chromium", "firefox", "webkit"] as const) {
+  for (const engine of browserEngines) {
     const browser = await pw[engine].launch({ headless: true, ...(engine === "chromium" && process.env.ACME_CHROMIUM_PATH ? { executablePath: process.env.ACME_CHROMIUM_PATH } : {}) });
     try {
       const page = await browser.newPage();
@@ -104,6 +105,6 @@ await Bun.write(
     2,
   ) + "\n",
 );
-if (results.length !== 3 || results.some((result) => !result.pass)) {
+if (results.length !== browserEngines.length || results.some((result) => !result.pass)) {
   process.exitCode = 1;
 }

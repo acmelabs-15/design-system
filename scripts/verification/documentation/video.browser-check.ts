@@ -4,6 +4,7 @@ import { loadDocs } from "../../../site/pages/components/index";
 import { exampleSources, exampleId } from "../../../site/example-source";
 import assert from "node:assert/strict";
 import { browserDistribution } from "../browser-distribution";
+import { browserEngines } from "../engines";
 
 const root = path.resolve(import.meta.dir, "../../..");
 const distribution = browserDistribution(root, process.env.ACME_BROWSER_PACKAGE, process.env.ACME_RELEASE_CONSUMER);
@@ -49,7 +50,7 @@ process.env.PLAYWRIGHT_BROWSERS_PATH = runtime + "/browsers";
 const pw: typeof Playwright = await import(runtime + "/node_modules/playwright/index.mjs");
 const results = [];
 try {
-  for (const engine of ["chromium", "firefox", "webkit"] as const) {
+  for (const engine of browserEngines) {
     const browser = await pw[engine].launch({ headless: true, ...(engine === "chromium" ? { executablePath: process.env.ACME_CHROMIUM_PATH } : {}) });
     const page = await browser.newPage();
     await page.route("https://fonts.googleapis.com/**", (route) => route.abort());
