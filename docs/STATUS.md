@@ -8,7 +8,7 @@ Peter asked on 2026-12-19 for much faster CI. The [plan](../tasks/plan.md) and [
 
 ## Next step
 
-Task 5: let a tag reuse the verification of its commit.
+Task 5 is in a pull request: a tag reuses the results of its commit. After the merge, the next release must confirm it, together with [issue 007](../.scratch/maintenance/issues/007-publication-confirmation-wait.md).
 
 ## Red checks
 

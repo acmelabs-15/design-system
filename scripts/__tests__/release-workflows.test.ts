@@ -5,6 +5,7 @@ import path from "node:path";
 import { browserChecks, checkStages } from "../check";
 
 type Workflow = {
+  on: Record<string, unknown>;
   permissions: Record<string, string>;
   jobs: Record<
     string,
@@ -69,9 +70,9 @@ test("a job saves a reusable result only after it passed without the files that 
     expect(steps[saved].if).toBeUndefined();
   }
 });
-test("a release and a manual run reuse no result", () => {
-  const plan = workflow("quality").jobs.build.steps!.find((step) => step.run === "bun scripts/reuse.ts plan");
-  expect(plan?.env?.ACME_REUSE_RESULTS).toBe("${{ (startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch') && '0' || '1' }}");
+test("a tag starts the publication once", () => {
+  // A GitHub release for an existing tag must not check and publish the same version again.
+  expect(Object.keys(workflow("publish-package").on).sort()).toEqual(["push", "workflow_dispatch"]);
 });
 test("the checks that the shared workflow leaves to this repository run in the quality workflow", async () => {
   const { sharedChecks } = await Bun.file(path.join(root, "package.json")).json();

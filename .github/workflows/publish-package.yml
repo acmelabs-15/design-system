@@ -3,8 +3,6 @@ name: publish-package
 on:
   push:
     tags: ["v*"]
-  release:
-    types: [published]
   workflow_dispatch:
     inputs:
       prepare_only:

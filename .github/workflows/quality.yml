@@ -71,8 +71,6 @@ jobs:
         id: plan
         env:
           GH_TOKEN: ${{ github.token }}
-          # A release and a manual run check everything again.
-          ACME_REUSE_RESULTS: ${{ (startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch') && '0' || '1' }}
         run: bun scripts/reuse.ts plan
       - name: Compute the library cache key
         id: library

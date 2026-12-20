@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import path from "node:path";
 import { browserChecks, browserShards } from "../check";
-import { jobInputs, jobKeys, planJobs, reusableArtifact, verifyJobs } from "../reuse";
+import { jobInputs, jobKeys, mayReuse, planJobs, reusableArtifact, verifyJobs } from "../reuse";
 
 const contents: Record<string, string> = {
   "src/button.ts": "export {};",
@@ -84,6 +84,22 @@ test("an expired result, one from a fork and one with another name do not count"
   expect(reusableArtifact([{ ...artifact, expired: true }], "passed-unit-key")).toBeUndefined();
   expect(reusableArtifact([{ ...artifact, workflow_run: { id: 9, repository_id: 1, head_repository_id: 2 } }], "passed-unit-key")).toBeUndefined();
   expect(reusableArtifact([artifact], "passed-unit-other")).toBeUndefined();
+});
+
+test("a tag reuses results only when its commit is on main", async () => {
+  const run = (event: string, ref: string, status?: string) => mayReuse({ event, ref }, async () => status ?? Promise.reject(new Error("GitHub was asked")));
+  expect(await run("push", "refs/tags/v0.4.0", "identical")).toBe(true);
+  expect(await run("push", "refs/tags/v0.4.0", "behind")).toBe(true);
+  expect(await run("push", "refs/tags/v0.4.0", "ahead")).toBe(false);
+  expect(await run("push", "refs/tags/v0.4.0", "diverged")).toBe(false);
+  expect(await run("push", "refs/tags/v0.4.0")).toBe(false);
+});
+test("main and pull requests reuse results, a manual run never does", async () => {
+  const compare = () => Promise.reject(new Error("GitHub was asked"));
+  expect(await mayReuse({ event: "push", ref: "refs/heads/main" }, compare)).toBe(true);
+  expect(await mayReuse({ event: "pull_request", ref: "refs/pull/1/merge" }, compare)).toBe(true);
+  expect(await mayReuse({ event: "workflow_dispatch", ref: "refs/heads/main" }, compare)).toBe(false);
+  expect(await mayReuse({ event: "workflow_dispatch", ref: "refs/tags/v0.4.0" }, async () => "identical")).toBe(false);
 });
 
 test("the step that deletes files refuses to run outside CI", () => {
