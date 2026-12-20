@@ -5,6 +5,10 @@
   "workspaces": [
     "packages/*"
   ],
+  "sharedChecks": {
+    "types": "quality.yml",
+    "tests": "quality.yml"
+  },
   "scripts": {
     "split": "bun scripts/split-css.ts",
     "build": "bun scripts/build.ts",

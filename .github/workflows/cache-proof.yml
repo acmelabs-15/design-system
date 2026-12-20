@@ -1,0 +1,26 @@
+name: cache-proof
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.2
+      - name: Build from every file, then from the files of the key only
+        run: |
+          set -euo pipefail
+          key="$RUNNER_TEMP/key"; mkdir "$key"
+          bun -e 'import { readByBuild } from "./scripts/build-cache.ts"; const files = (await Bun.$`git ls-files -z`.quiet().text()).split("\0").filter(Boolean); const used = files.filter(readByBuild); console.error(`${used.length} of ${files.length} files`); console.error("left out:", [...new Set(files.filter((file) => !readByBuild(file)).map((file) => file.split("/").slice(0, file.startsWith("scripts/") ? 2 : 1).join("/")))].join(" ")); await Bun.write(process.env.RUNNER_TEMP + "/used", used.join("\n") + "\n");'
+          tar cf - -T "$RUNNER_TEMP/used" | tar xf - -C "$key"
+          sums() { { find dist packages src -type f -not -path '*/node_modules/*' -not -path '*/__tests__/*' -print0 | sort -z | xargs -0 sha256sum; find dist packages src -type l -not -path '*/node_modules/*' -printf '%p -> %l\n' | sort; } > "$1"; wc -l "$1"; }
+          for tree in "$GITHUB_WORKSPACE" "$key"; do
+            cd "$tree"; bun install --frozen-lockfile --ignore-scripts >/dev/null; bun run build; sums "$RUNNER_TEMP/$(basename "$tree").sums"
+          done
+          cmp "$RUNNER_TEMP/$(basename "$GITHUB_WORKSPACE").sums" "$RUNNER_TEMP/key.sums" && echo IDENTICAL

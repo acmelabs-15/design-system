@@ -51,6 +51,13 @@ test("the verify job fails unless every other job passes, and every browser job 
   expect(verify.steps?.find((step) => step.with?.pattern)?.with).toMatchObject({ path: ".artifacts/" });
   expect(others.browser.strategy).toEqual({ "fail-fast": false, matrix: { shard: browserShards.map((shard) => shard.name) } });
 });
+test("the checks that the shared workflow leaves to this repository run in the quality workflow", async () => {
+  const { sharedChecks } = await Bun.file(path.join(root, "package.json")).json();
+  expect(sharedChecks).toEqual({ types: "quality.yml", tests: "quality.yml" });
+  const { jobs } = workflow("quality");
+  expect(jobs["strict-types"].steps?.at(-1)?.run).toBe("bun scripts/check.ts types");
+  expect(jobs.unit.steps?.at(-1)?.run).toBe("bun scripts/check.ts unit");
+});
 test("a release never uses the build cache", () => {
   const { build } = workflow("quality").jobs;
   expect(build.env?.ACME_BUILD_CACHE).toContain("startsWith(github.ref, 'refs/tags/') && '0' || '1'");
