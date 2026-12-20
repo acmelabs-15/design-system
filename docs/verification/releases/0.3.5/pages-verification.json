@@ -1,0 +1,79 @@
+{
+  "checkedAt": "2026-12-20T07:53:12.218Z",
+  "origin": "https://acmelabs-15.github.io/design-system/",
+  "run": "https://github.com/acmelabs-15/design-system/actions/runs/50598547995",
+  "cdn": "https://cdn.jsdelivr.net/npm/@acmelabs/design-system-browser@0.3.5/",
+  "files": [
+    {
+      "path": "index.html",
+      "sha256": "2711a802cbf5d4ad65ea26fbff47ceb9fdc1a5a50aeceb3367d8f95c4089da3f",
+      "equal": true
+    },
+    {
+      "path": "404.html",
+      "sha256": "2711a802cbf5d4ad65ea26fbff47ceb9fdc1a5a50aeceb3367d8f95c4089da3f",
+      "equal": true
+    },
+    {
+      "path": "app.js",
+      "sha256": "b828b560ef2f3f1ddff064d9c4be84d7234b0cae028d5dd02857fecdfdd2afc3",
+      "equal": true
+    },
+    {
+      "path": "styles/tokens.css",
+      "sha256": "58bf2c1ff97cfa75333c007132d21686daf40e5a0ee46aefc4f7f1bad6f94e70",
+      "equal": true
+    },
+    {
+      "path": "styles/dashboard.css",
+      "sha256": "4d4cc9aeee0c95875d154508c2f4974d2b214e90d873d1d23e3faa4a90f3a17e",
+      "equal": true
+    },
+    {
+      "path": "styles/docs.css",
+      "sha256": "52feeb01fce266964044f3669688d8826c2581e141bfba9042ff01c349f17536",
+      "equal": true
+    },
+    {
+      "path": "index.md",
+      "sha256": "50f731a3a214cb6ad16b5920c69f989c3aae2f1f80397503a248af8b9870cae0",
+      "equal": true
+    },
+    {
+      "path": "components/button.md",
+      "sha256": "abb53837ad9183a3be28dee91463f8d8573194aa377df17c8bf57fe03cf5f8f5",
+      "equal": true
+    },
+    {
+      "path": "components/checkbox.md",
+      "sha256": "1bcc96d36531c9284626bfa7c6b902ff7d322c87545f2ea0994fe27f83a90586",
+      "equal": true
+    }
+  ],
+  "cdnFiles": [
+    {
+      "path": "styles/tokens.css",
+      "sha256": "58bf2c1ff97cfa75333c007132d21686daf40e5a0ee46aefc4f7f1bad6f94e70",
+      "equal": true
+    },
+    {
+      "path": "dist/define/button.js",
+      "sha256": "cff32aea3bfe629910f4eb91fdb48cee869478eeb44ca3a972fc61e8806be46c",
+      "equal": true
+    },
+    {
+      "path": "dist/define/checkbox-card.js",
+      "sha256": "82abd435f12495de80c27644af4836d952b4fa5572c960f44e43812ecb990527",
+      "equal": true
+    },
+    {
+      "path": "dist/standalone.js",
+      "sha256": "0583b1e7f1f70987747aab493dd763bf54d8bf1eadf2791438200dfd29f0aa96",
+      "equal": true
+    }
+  ],
+  "limits": [
+    "Entry files only; not a crawl of the site",
+    "No browser opened the deployed site"
+  ]
+}
