@@ -7,8 +7,9 @@ Status: in progress. The [plan](plan.md) owns decisions and risks. Current execu
 - [x] 1. Parallel jobs after one build, with proof of the complete plan
 - [x] 2. Library build cache
 - [x] 3. Shared checks without a second and a third build
-- [ ] 4. Build and type check with Bun 1.5
+- [x] 4. Build and type check with Bun 1.5
 - [ ] 5. Verification of a tag reuses the run of its commit
+- [ ] 6. Reuse of job results with unchanged inputs
 
 ## Task 1: Parallel jobs after one build
 
@@ -42,8 +43,8 @@ Status: in progress. The [plan](plan.md) owns decisions and risks. Current execu
 **Acceptance criteria:**
 - [x] The manifest has the same bytes as before.
 - [x] The unit tests pass, and a TypeScript 5.9 consumer accepts the new declarations.
-- [ ] The complete run passes in GitHub Actions.
-- [ ] Peter approves the merge.
+- [x] The complete run passes in GitHub Actions: 4 min 45 s without the build cache.
+- [x] Peter approves the merge.
 
 **Verification:** `bun run build`; `bun scripts/check.ts types`; `bun test`; a complete quality run.
 
@@ -51,3 +52,15 @@ Status: in progress. The [plan](plan.md) owns decisions and risks. Current execu
 
 **Acceptance criteria:**
 - [ ] A tag finds the passed run of its commit, rebuilds the archives and compares their bytes before it publishes.
+
+## Task 6: Reuse of job results with unchanged inputs
+
+**Acceptance criteria:**
+- [x] Every job has a key from the files that it can read, and it runs without all other files.
+- [x] `verify` accepts a skipped job only when the plan reuses its result, and it still proves the complete browser plan.
+- [x] A release and a manual run reuse nothing.
+- [ ] The complete run passes in GitHub Actions.
+- [ ] A change of documentation alone reuses every result, and its duration is recorded.
+- [ ] Peter approves the merge.
+
+**Verification:** `bun test scripts/__tests__/reuse.test.ts scripts/__tests__/check.test.ts scripts/__tests__/release-workflows.test.ts`; two quality runs, the second with only a changed record.

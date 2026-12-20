@@ -52,6 +52,12 @@ CI restores the output of `bun run build` when an earlier run built the same inp
 
 A new file counts as a build input until that list names it. Before you add a name to the list, build once without the excluded files and compare the output with a full build: every byte must match. The [cache proof](../verification/ci-duration/build-cache.md) records the first comparison.
 
+## Reused results in CI
+
+CI skips the types, the unit tests and each browser job when an earlier run passed with the same inputs ([decision 0119](../decisions/0119-reuse-job-results.md)). The [reuse module](../../scripts/reuse.ts) owns the inputs of each job. The log of the `build` job names the run that each result comes from. A release reuses nothing. Start the quality workflow by hand to check everything again.
+
+Each job runs without the files that its key leaves out. A job that fails on such a file needs a change of the rules in that module. A new folder below `scripts/verification/` needs its check in `checkDirectories`.
+
 ## Evidence and browser requirements
 
 Reuse evidence only when revision, relevant inputs and scope still match. An earlier green release does not make a changed checkout green. A partial or failed run remains partial or failed.
@@ -67,7 +73,7 @@ Unit fixtures use Happy DOM and test shims. Browser checks must establish the ac
 
 Use the runner's complete browser plan for the full gate. It includes component engines, packed consumers, React, native forms, documentation, scoped module/CDN modes, Flow distributions and bundle identity. The current plan expands to 31 checks. Do not reduce it through diagnostic suite or engine filters when claiming the complete gate.
 
-CI splits that plan over parallel jobs. `browserShards` in the [check runner](../../scripts/check.ts) names the checks of each job, and the matrix of the [quality workflow](../../.github/workflows/quality.yml) runs the same list. One job alone never proves the gate: the `browser-report` stage reads the record of every job and fails when a check is missing, repeated, failed, or ran against other archives. Run one job locally with its name:
+CI splits that plan over parallel jobs. `browserShards` in the [check runner](../../scripts/check.ts) names the checks of each job, and the [quality workflow](../../.github/workflows/quality.yml) runs the jobs of that list that have no reusable result. One job alone never proves the gate: the `browser-report` stage reads the record of every job and fails when a check is missing, repeated, failed, or ran against other archives. A reused record counts when its archives have the same digests. Run one job locally with its name:
 
 ```sh
 bun scripts/check.ts install-browsers --shard=webkit-1

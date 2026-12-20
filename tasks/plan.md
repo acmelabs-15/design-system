@@ -18,6 +18,7 @@ The complete verification of a code change takes about 5 minutes, and it checks 
 | The cache key lists what the build does not read | A forgotten file then causes a needless build, never an outdated one. |
 | A tagged release never uses the cache | Its archives must come from the source of the tag alone. |
 | The shared checks of the organization leave the types and the tests to `quality` | Each of them built the library again to repeat the same check. Peter approved this on 2026-12-19. `verify` becomes required for main in exchange. |
+| A job with unchanged inputs reuses its earlier result | [Decision 0119](../docs/decisions/0119-reuse-job-results.md). A change then costs only the jobs that it can affect. |
 | `quality` does not run on a push to main | `documentation-pages` runs the same verification for that commit. |
 
 ## Risks
@@ -26,11 +27,11 @@ The complete verification of a code change takes about 5 minutes, and it checks 
 |---|---|
 | A check leaves the plan without notice | Unit tests compare the plan, the jobs and the workflow matrix; `verify` compares the records with the plan. |
 | A hidden build input makes the cache outdated | The key includes every file that the list does not name. The [cache proof](../docs/verification/ci-duration/build-cache.md) compares both builds. |
+| A reused result hides a failure | Each job runs without the files that its key leaves out, so an input that is not declared fails the job. |
 | More jobs mean more chances for a slow browser start | One failed job can run again alone; the others keep their result. |
 
 ## Later parts
 
 Each needs its own pull request.
 
-1. Build and type check with Bun 1.5 ([decision 0118](../docs/decisions/0118-bun-build.md)).
-2. Let a tag reuse the verification of its commit, then rebuild the archives and compare their bytes.
+1. Let a tag reuse the verification of its commit, then rebuild the archives and compare their bytes.
