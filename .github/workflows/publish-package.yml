@@ -30,7 +30,8 @@ jobs:
     # Explicit preparation signs archives while registry publication remains disabled.
     if: (vars.ACME_RELEASE_ENABLED == 'true' || inputs.prepare_only == true) && startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    # Most of this time is the review of npm: core first, then the packages that require it.
+    timeout-minutes: 130
     environment: publish-package
     permissions:
       contents: read
