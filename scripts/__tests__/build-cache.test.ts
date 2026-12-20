@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { verifyStyleManifest } from "../styles";
 import { buildOutputs, libraryKey, loadFiles, readByBuild, saveFiles } from "../build-cache";
 
 function repository(files: Record<string, string>) {
@@ -94,4 +95,10 @@ test("the files that run a library build are part of its key", () => {
   ]) {
     expect(readByBuild(file)).toBe(true);
   }
+});
+
+test("every recorded source of a generated style is part of the library key", () => {
+  const inputs = Object.values(verifyStyleManifest().entries).flatMap((entry) => Object.keys(entry.inputs));
+  expect(inputs.length).toBeGreaterThan(0);
+  expect(inputs.filter((file) => !readByBuild(file))).toEqual([]);
 });

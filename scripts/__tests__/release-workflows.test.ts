@@ -47,6 +47,8 @@ test("the verify job fails unless every other job passes, and every browser job 
   expect([verify.needs].flat().sort()).toEqual(Object.keys(others).sort());
   expect(verify.if).toBe("always()");
   expect(verify.steps?.[0].run).toContain('[ "$result" = success ] || exit 1');
+  // The record of a job is saved and loaded at the same folder; another one hides every record from the last check.
+  expect(verify.steps?.find((step) => step.with?.pattern)?.with).toMatchObject({ path: ".artifacts/" });
   expect(others.browser.strategy).toEqual({ "fail-fast": false, matrix: { shard: browserShards.map((shard) => shard.name) } });
 });
 test("a release never uses the build cache", () => {

@@ -156,7 +156,23 @@ jobs:
       # One failing part must not hide the result of the others.
       fail-fast: false
       matrix:
-        shard: [chromium-1, firefox-1, firefox-2, firefox-3, firefox-4, webkit-1, webkit-2, official-firefox, documentation, packages, delivery]
+        shard:
+          - chromium-1
+          - chromium-2
+          - firefox-1
+          - firefox-2
+          - firefox-3
+          - firefox-4
+          - firefox-5
+          - firefox-6
+          - webkit-1
+          - webkit-2
+          - webkit-3
+          - official-firefox
+          - react
+          - documentation
+          - packages
+          - delivery
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -216,7 +232,8 @@ jobs:
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           pattern: browser-*-${{ github.sha }}
-          path: .artifacts/checks/
+          # The archive of each job starts at .artifacts/, the folder that its saved paths share.
+          path: .artifacts/
           merge-multiple: true
           digest-mismatch: error
       - name: Prove that the whole browser plan ran once against one release

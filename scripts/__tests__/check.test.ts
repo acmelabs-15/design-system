@@ -151,7 +151,7 @@ test("renamed browser checks preserve every invocation and output destination", 
   const files = new Map<string, string>(browserChecks.map((entry, index) => [entry.file, renamed[index].file]));
   const after = browserCheckPlan(release, consumer, runtime, root, renamed);
   expect(after).toEqual(before.map((check) => ({ ...check, file: files.get(check.file)! })));
-  expect(after).toHaveLength(36);
+  expect(after).toHaveLength(44);
 });
 
 test("browser overrides cannot replace the pinned Bun executable search path", () => {
@@ -201,8 +201,8 @@ test("a job installs the engine of each part that it runs", () => {
 
 test("each part of a split check writes its own results", () => {
   const results = planned.flatMap((check) => check.environment.ACME_PAGES_RESULTS ?? check.environment.ACME_COMPONENT_RESULTS ?? []);
-  expect(results).toHaveLength(14);
-  expect(new Set(results).size).toBe(14);
+  expect(results).toHaveLength(22);
+  expect(new Set(results).size).toBe(22);
 });
 
 test("the records of every job prove the complete browser gate", () => {

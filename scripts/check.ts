@@ -38,7 +38,7 @@ export type BrowserCheckResult = { id: string; file: string; args: string[]; pas
 export const browserEngines = ["chromium", "firefox", "webkit"] as const;
 export type BrowserEngine = (typeof browserEngines)[number];
 /** The two longest checks run once per engine, in this many parts, so that parallel jobs take a similar time. */
-export const engineParts: Record<BrowserEngine, number> = { chromium: 1, firefox: 4, webkit: 2 };
+export const engineParts: Record<BrowserEngine, number> = { chromium: 2, firefox: 6, webkit: 3 };
 const enginePartList = browserEngines.flatMap((engine) => Array.from({ length: engineParts[engine] }, (_, index) => ({ engine, part: `${index + 1}/${engineParts[engine]}`, number: index + 1 })));
 const enginePartId = (id: string, engine: BrowserEngine, number: number) => `${id}:${engine}-${number}`;
 /** One parallel job: the browsers it installs and the checks it runs. */
@@ -52,12 +52,8 @@ export const browserShards: readonly BrowserShard[] = [
   })),
   // Playwright installs the system libraries that the official Firefox needs too.
   { name: "official-firefox", engines: ["firefox"], officialFirefox: true, checks: ["official-firefox"] },
-  {
-    name: "documentation",
-    engines: browserEngines,
-    officialFirefox: false,
-    checks: ["react", "react-defaults", "docs-navigation", "docs-recipes", "docs-recipe-accessibility", "docs-video", "docs-copied", "tabs", "managed-forms"],
-  },
+  { name: "react", engines: browserEngines, officialFirefox: false, checks: ["react", "react-defaults", "docs-copied", "tabs", "managed-forms"] },
+  { name: "documentation", engines: browserEngines, officialFirefox: false, checks: ["docs-navigation", "docs-recipes", "docs-recipe-accessibility", "docs-video"] },
   {
     name: "packages",
     engines: browserEngines,
