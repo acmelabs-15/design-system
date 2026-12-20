@@ -8,7 +8,8 @@
   "scripts": {
     "split": "bun scripts/split-css.ts",
     "build": "bun scripts/build.ts",
-    "test": "bun test",
+    "test": "bun run check:build && bun test",
+    "typecheck": "bun run check:build && bun run check:types",
     "lint": "bun scripts/lint.ts check",
     "docs": "bun site/build.ts",
     "dev": "bun scripts/dev.ts",
@@ -20,6 +21,7 @@
     "format": "bun scripts/lint.ts format-write",
     "check": "bun scripts/check.ts all",
     "check:static": "bun scripts/check.ts static",
+    "check:build": "bun scripts/check.ts build",
     "check:types": "bun scripts/check.ts types",
     "test:browser": "bun scripts/check.ts browser",
     "release:prepare": "bun scripts/release.ts prepare",

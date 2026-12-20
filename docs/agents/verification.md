@@ -30,12 +30,17 @@ bun run build:tooling
 | Purpose | Command | Scope |
 |---|---|---|
 | Static checks | `bun run check:static` | Oxlint/Ultracite, Stylelint and Oxfmt checks |
+| Build | `bun run check:build` | The four producers above, in order, then generated source for drift |
 | Types | `bun run check:types` | Root strict TypeScript and the check runner's runtime/verification script program |
+| Types from a clean checkout | `bun run typecheck` | Build, then types |
+| Unit tests from a clean checkout | `bun run test` | Build, then `bun test` |
 | Required browsers | `bun run test:browser` | Built site and validated coordinated packages; requires prepared archives and browser installation |
 | Local archives | `bun run release:prepare` | Coordinated package preparation with source identity |
 | Archive validation | `bun run release:validate` | Prepared archive set, versions, metadata and contents |
 | Release checks | `bun run release:verify` | Release smoke and trust checks |
 | Complete gate | `bun run check` | Static, build, types, unit, dependency audit, packages, browser installation, browsers and release checks |
+
+The shared checks of the organization run the scripts `typecheck`, `lint`, `format:check` and `test` of the package manifest, each in a clean checkout of its own. That is why `typecheck` and `test` build first. They repeat part of the quality workflow, which stays the release gate.
 
 The [check runner](../../scripts/check.ts) owns the stage list and required browser plan. Its build stage checks generated source for tracked, staged and untracked drift. Select affected producers and packages from the [repository map](repository.md).
 

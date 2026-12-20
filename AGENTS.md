@@ -37,6 +37,6 @@ Before changing an area, read the applicable decisions and research through thei
 1. Update the task's acceptance checks and any specification whose facts change. Record research or a decision in its one owning record.
 2. Save exact verification commands, results, revision and limits. Use focused checks for each slice, then the full gate and review at the task's closure.
 3. Rewrite [status](docs/STATUS.md) with the next action, anything red and what awaits Peter. Include the exact invocation when the next step is user-started. A fresh session must resume without the conversation.
-4. Record what is committed, uncommitted, pushed or awaiting approval. Stage owned files by name. Use only the local-commit and outward-action authorization actually granted for this work. Merge approved pull requests with merge commits.
+4. Record what is committed, uncommitted, pushed or awaiting approval. Stage owned files by name. Use only the local-commit and outward-action authorization actually granted for this work. Squash merge approved pull requests; the rules of the organization refuse every other merge and a direct push to main.
 
 Historical plans and releases provide evidence. They do not restart their completed phases. The [local issue tracker](docs/agents/issue-tracker.md) owns unresolved follow-ups; its [labels](docs/agents/triage-labels.md) define their status.
