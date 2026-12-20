@@ -9,7 +9,7 @@ Status: in progress. The [plan](plan.md) owns decisions and risks. Current execu
 - [x] 3. Shared checks without a second and a third build
 - [x] 4. Build and type check with Bun 1.5
 - [ ] 5. Verification of a tag reuses the run of its commit
-- [ ] 6. Reuse of job results with unchanged inputs
+- [x] 6. Reuse of job results with unchanged inputs
 
 ## Task 1: Parallel jobs after one build
 
@@ -61,6 +61,6 @@ Status: in progress. The [plan](plan.md) owns decisions and risks. Current execu
 - [x] A release and a manual run reuse nothing.
 - [x] The complete run passes in GitHub Actions, each job without the files that its key leaves out.
 - [x] A change of documentation alone reuses every result, and [its duration](../docs/verification/ci-duration/reused-results.md) is recorded.
-- [ ] Peter approves the merge.
+- [x] Peter approves the merge.
 
 **Verification:** `bun test scripts/__tests__/reuse.test.ts scripts/__tests__/check.test.ts scripts/__tests__/release-workflows.test.ts`; two quality runs, the second with only a changed record.

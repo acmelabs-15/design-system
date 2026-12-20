@@ -4,7 +4,7 @@ description: Use the generated @acmelabs/design-system-react wrappers with React
 license: MIT
 metadata:
   library: "@acmelabs/design-system"
-  library_version: "0.3.3"
+  library_version: "0.3.4"
   type: "sub-skill"
   framework: "react"
 ---
