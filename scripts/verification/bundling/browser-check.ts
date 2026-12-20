@@ -3,6 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { archiveFilename } from "../../release-policy";
+import { browserEngines } from "../engines";
 
 const root = new URL("../../../", import.meta.url).pathname;
 const runtime = process.env.ACME_BROWSER_RUNTIME;
@@ -48,7 +49,7 @@ try {
       },
     });
     try {
-      for (const engine of ["chromium", "firefox", "webkit"]) {
+      for (const engine of browserEngines) {
         const browser = await pw[engine].launch({ headless: true, ...(engine === "chromium" && process.env.ACME_CHROMIUM_PATH ? { executablePath: process.env.ACME_CHROMIUM_PATH } : {}) });
         try {
           const page = await browser.newPage(),

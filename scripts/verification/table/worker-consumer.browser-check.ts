@@ -4,6 +4,7 @@ import path from "node:path";
 import assert from "node:assert/strict";
 import { recipes } from "../../../site/recipes";
 import { exampleSources } from "../../../site/example-source";
+import { browserEngines } from "../engines";
 
 const root = path.resolve(import.meta.dir, "../../..");
 const bun = process.env.ACME_BUN ?? process.execPath;
@@ -92,7 +93,7 @@ for (const example of record.examples) {
   });
   const engines = [];
   try {
-    for (const engine of ["chromium", "firefox", "webkit"] as const) {
+    for (const engine of browserEngines) {
       const browser = await pw[engine].launch(
         engine === "chromium" ? { ...(process.env.ACME_CHROMIUM_PATH ? { executablePath: process.env.ACME_CHROMIUM_PATH } : {}), headless: true } : { headless: true },
       );
@@ -181,7 +182,7 @@ await Bun.write(
 if (
   reports.length !== 2 ||
   new Set(reports.map((report) => report.framework)).size !== 2 ||
-  reports.some((report) => report.engines.length !== 3 || report.engines.some((engine) => !engine.pass || engine.checks.length !== 8))
+  reports.some((report) => report.engines.length !== browserEngines.length || report.engines.some((engine) => !engine.pass || engine.checks.length !== 8))
 ) {
   process.exitCode = 1;
 }

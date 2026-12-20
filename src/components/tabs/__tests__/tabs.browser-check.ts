@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import type { AcmeTabs } from "../tabs";
+import { browserEngines } from "../../../../scripts/verification/engines";
 
 const root = path.resolve(import.meta.dir, "../../../.."),
   output = path.join(root, ".artifacts/tabs-indicator");
@@ -38,7 +39,7 @@ const server = Bun.serve({
 });
 const reports = [];
 try {
-  for (const engine of ["chromium", "firefox", "webkit"]) {
+  for (const engine of browserEngines) {
     const browser = await pw[engine].launch({
       headless: true,
       ...(engine === "chromium" && process.env.ACME_CHROMIUM_PATH ? { executablePath: process.env.ACME_CHROMIUM_PATH } : {}),

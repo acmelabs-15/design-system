@@ -40,7 +40,6 @@ These maintenance issues do not become resolved merely because later checks pass
 - [Dependency disposition review](../.scratch/maintenance/issues/004-advisory-review-deadline.md): the next review is due 2027-01-20.
 - [Bun lockfile entries for bundled dependencies](../.scratch/maintenance/issues/006-bun-bundled-dependency-lock.md): Bun records versions it never installs; revisit with issue 004.
 - [Publication confirmation wait](../.scratch/maintenance/issues/007-publication-confirmation-wait.md): each release needs publish-job reruns while npm reviews uploads.
-- [Resizable collapse animation in Firefox](../.scratch/maintenance/issues/009-resizable-collapse-animation.md): the check fails sometimes; its cause is unverified.
 - [Build folder in the published manifest](../.scratch/maintenance/issues/008-build-path-in-package.md): harmless for consumers; a fix changes published bytes.
 
 ## Runtime and authorization

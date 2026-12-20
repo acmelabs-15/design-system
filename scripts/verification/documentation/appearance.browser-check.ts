@@ -1,8 +1,8 @@
 import type * as Playwright from "playwright";
 import path from "node:path";
 import { mkdir } from "node:fs/promises";
+import { type BrowserEngine, browserEngines } from "../engines";
 
-type BrowserEngine = "chromium" | "firefox" | "webkit";
 type Appearance = "light" | "dark";
 interface FontFaceSnapshot {
   family: string;
@@ -92,7 +92,7 @@ const report: AppearanceReport = {
   expectedFonts: ["Google Sans Flex", "Google Sans Code"],
   engines: [],
 };
-for (const name of ["chromium", "firefox", "webkit"] as const) {
+for (const name of browserEngines) {
   const browser = await engines[name].launch({ headless: true, ...(name === "chromium" && process.env.ACME_CHROMIUM_PATH ? { executablePath: process.env.ACME_CHROMIUM_PATH } : {}) });
   const page = await browser.newPage({ viewport: { width: 1280, height: 1000 }, reducedMotion: "reduce" });
   page.setDefaultTimeout(15000);

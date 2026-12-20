@@ -1,6 +1,6 @@
 # The Resizable collapse animation check fails sometimes in Firefox
 
-Status: needs-triage
+Status: wontfix
 Type: task
 Owner: maintainer investigation
 
@@ -13,3 +13,7 @@ The cause is unverified. The case samples an animation, so the speed of the runn
 ## Completion
 
 Completion needs a supported cause, a check that detects it, and passing browser checks in CI. Keep the assertion. A passing rerun alone does not close the issue.
+
+## Comments
+
+2026-12-19: closed. Firefox is no longer checked ([decision 0117](../../../docs/decisions/0117-browser-engines.md)). The cause stays unverified; reopen the issue if the case fails in Chromium or WebKit.

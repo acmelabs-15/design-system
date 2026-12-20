@@ -11,7 +11,7 @@ Owner: human verification
 - Genuine operating-system input methods, dictation and browser autofill.
 - Real background-window visibility and focus behavior, including Toast pause and resume.
 
-Automated Chromium, Firefox and WebKit checks cover their recorded paths. WebKit results do not certify actual Safari. Accessibility-tree checks do not certify screen-reader behavior. Direct callbacks and synthetic input do not certify operating-system input or autofill.
+Automated Chromium and WebKit checks cover their recorded paths. WebKit results do not certify actual Safari. Accessibility-tree checks do not certify screen-reader behavior. Direct callbacks and synthetic input do not certify operating-system input or autofill.
 
 The [release record](../../../docs/releases/0.3.2.md) and [final local acceptance](../../../docs/verification/systematization/m26-final/README.md) retain those limits.
 

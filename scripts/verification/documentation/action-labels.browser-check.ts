@@ -1,6 +1,7 @@
 import type * as Playwright from "playwright";
 import path from "node:path";
 import { mkdir } from "node:fs/promises";
+import { browserEngines } from "../engines";
 
 const output = path.resolve(import.meta.dir, "../../../.artifacts/checks/documentation-action-labels");
 await mkdir(output, { recursive: true });
@@ -8,7 +9,7 @@ const runtime = process.env.ACME_BROWSER_RUNTIME ?? "/Users/peterkloss/Library/C
 process.env.PLAYWRIGHT_BROWSERS_PATH = runtime + "/browsers";
 const engines: typeof Playwright = await import(runtime + "/node_modules/playwright/index.mjs");
 const results = [];
-for (const name of ["chromium", "firefox", "webkit"] as const) {
+for (const name of browserEngines) {
   const browser = await engines[name].launch({ headless: true, ...(name === "chromium" && process.env.ACME_CHROMIUM_PATH ? { executablePath: process.env.ACME_CHROMIUM_PATH } : {}) });
   try {
     const page = await browser.newPage({ viewport: { width: 320, height: 1000 }, reducedMotion: "reduce" });

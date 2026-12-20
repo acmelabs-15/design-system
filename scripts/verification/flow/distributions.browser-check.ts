@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { browserDistribution } from "../browser-distribution";
+import { browserEngines } from "../engines";
 
 const root = path.resolve(import.meta.dir, "../../..");
 const output = process.env.ACME_FLOW_DISTRIBUTIONS_RESULTS ?? path.join(root, ".artifacts/checks/flow/distribution-results.json");
@@ -34,7 +35,7 @@ const remote = Bun.serve({ port: 0, fetch: serve });
 type Result = { entry: string; cross: boolean; pass: boolean; workerAsset?: string; error?: string; errors: string[]; warnings: string[] };
 const reports: { engine: string; checks: Result[] }[] = [];
 try {
-  for (const engine of ["chromium", "firefox", "webkit"]) {
+  for (const engine of browserEngines) {
     const browser = await pw[engine].launch({ headless: true, ...(engine === "chromium" && process.env.ACME_CHROMIUM_PATH ? { executablePath: process.env.ACME_CHROMIUM_PATH } : {}) });
     const checks: Result[] = [];
     reports.push({ engine, checks });

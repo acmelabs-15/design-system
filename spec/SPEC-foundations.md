@@ -62,7 +62,7 @@ Reset restores defaultValue/defaultChecked, exposed with the corresponding contr
 
 Field owns label/help/error relationships; the control owns value/validity and actual focus. Roving focus belongs to the control collection/Toolbar, never general Group. One component owns a gesture or key. Enter/Space, arrows, Home/End, Escape and typeahead follow the assigned reference and native control type. Do not force application navigation links into menu/radio behavior.
 
-**Evidence and gates:** [native-form direction](../docs/decisions/0068-native-form-architecture.md), [timing probe](../docs/verification/systematization/native-form-mechanism-2026-09-19.json), [form/Field review](../docs/research/15-lit-practice-review.md). Required acceptance includes disabled first-legend exceptions, external form association, submit-before-render, reset, autofill/history restoration and actual accessible relationships in all three engines. Directly calling a callback is not autofill verification.
+**Evidence and gates:** [native-form direction](../docs/decisions/0068-native-form-architecture.md), [timing probe](../docs/verification/systematization/native-form-mechanism-2026-09-19.json), [form/Field review](../docs/research/15-lit-practice-review.md). Required acceptance includes disabled first-legend exceptions, external form association, submit-before-render, reset, autofill/history restoration and actual accessible relationships in both engines. Directly calling a callback is not autofill verification.
 
 ## Theme scope and customization
 
@@ -101,7 +101,7 @@ Action/selection controls support ripple?: boolean, resolving absent to false. P
 
 ## Verification and implementation boundaries
 
-Every contract requires meaningful native/HTML/Lit/React behavior checks, accessibility and all three engines. Entries identify visual references and deliberate adaptations. The reviewed Pro corpus complements the assigned reference systems. The original proposal assembly changed no source, dependency, generated output or consumer skill; that is historical scope, not a current implementation restriction.
+Every contract requires meaningful native/HTML/Lit/React behavior checks, accessibility and both engines. Entries identify visual references and deliberate adaptations. The reviewed Pro corpus complements the assigned reference systems. The original proposal assembly changed no source, dependency, generated output or consumer skill; that is historical scope, not a current implementation restriction.
 
 The pre-implementation generated-CSS gate was completed in M00, and M01–M03 implemented the compiler, paths and package delivery. Those dated checks do not replace component browser acceptance. Current work and verification status belong to [STATUS](../docs/STATUS.md); [release evidence](../docs/releases/0.3.2.md) retains the completed pass's scope and limits.
 

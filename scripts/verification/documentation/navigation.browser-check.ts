@@ -7,6 +7,7 @@ interface NavigationDrawerElement extends HTMLElement {
 
 type NavigationFixtureWindow = typeof window & { __docsNav: Nav };
 import assert from "node:assert/strict";
+import { browserEngines } from "../engines";
 
 const runtime = process.env.ACME_BROWSER_RUNTIME;
 if (!runtime) {
@@ -20,7 +21,7 @@ const reports = [];
 // Playwright's DOM-based role locator does not calculate ariaLabelledByElements.
 // Chromium's native accessibility tree verifies the dialog name; every engine
 // also verifies the live element relationship and keyboard/focus behavior.
-for (const engine of ["chromium", "firefox", "webkit"] as const) {
+for (const engine of browserEngines) {
   const browser = await pw[engine].launch({
     headless: true,
     ...(engine === "chromium" && process.env.ACME_CHROMIUM_PATH ? { executablePath: process.env.ACME_CHROMIUM_PATH } : {}),

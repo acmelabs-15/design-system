@@ -159,16 +159,9 @@ jobs:
         shard:
           - chromium-1
           - chromium-2
-          - firefox-1
-          - firefox-2
-          - firefox-3
-          - firefox-4
-          - firefox-5
-          - firefox-6
           - webkit-1
           - webkit-2
           - webkit-3
-          - official-firefox
           - react
           - documentation
           - packages
@@ -191,7 +184,7 @@ jobs:
         run: bun scripts/check.ts load-build
       - name: Install pinned browser engines
         run: bun scripts/check.ts install-browsers --shard=${{ matrix.shard }}
-      - name: Three-engine and clean-consumer acceptance
+      - name: Browser and clean-consumer acceptance
         run: bun scripts/check.ts browser --shard=${{ matrix.shard }}
       - name: Save diagnostic evidence
         if: always()

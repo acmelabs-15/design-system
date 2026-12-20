@@ -48,7 +48,7 @@ Default line is the existing 1px gray-200 rule, through generated styles. A deco
 
 **Content/parts:** panel default slot; root default interleaves panels/handles. root/panel/handle parts. Handle is a focusable separator perpendicular to the layout direction, with controls/value/min/max semantics. Collapsed content is absent from focus/accessibility but its author-owned state remains mounted. No arbitrary template cloning or moving React children.
 
-**Acceptance:** 2+ panes, min/max conflicts, pointer cancellation, arrows/Home/End/Shift-step, RTL, collapse/reopen, nested layouts, changed pane order/count, zoom, focus recovery, programmatic restoration and three engines. The recorded source orientation and collapse-path defects are corrected targets, not behaviors to copy. Fixed-pixel panel sizes and automated preference storage are not added.
+**Acceptance:** 2+ panes, min/max conflicts, pointer cancellation, arrows/Home/End/Shift-step, RTL, collapse/reopen, nested layouts, changed pane order/count, zoom, focus recovery, programmatic restoration and both engines. The recorded source orientation and collapse-path defects are corrected targets, not behaviors to copy. Fixed-pixel panel sizes and automated preference storage are not added.
 
 ## Composition examples
 

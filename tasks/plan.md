@@ -11,10 +11,10 @@ The complete verification of a code change takes about 5 minutes, and it checks 
 | Decision | Reason |
 |---|---|
 | One build job hands its output to all other jobs | Every check then tests the same bytes, and no job builds twice. |
-| The two longest browser checks split by engine, then by part | Together they take about two thirds of the browser stage. Firefox is the slowest, so it gets the most parts. |
+| The two longest browser checks split by engine, then by part | Together they take about two thirds of the browser stage. WebKit is slower than Chromium, so it gets more parts. |
 | One list of checks for local runs and for CI | The complete gate has one definition. A job runs a named part of that list. |
 | `verify` proves the complete plan from the records of all jobs | Green jobs alone do not show that a check was left out or tested other archives. |
-| The per-route Firefox isolation stays | The cause of the Firefox 155 crash is unverified. Splitting the routes gives the time without removing the workaround. |
+| Checks run in Chromium and WebKit, not in Firefox | [Decision 0117](../docs/decisions/0117-browser-engines.md). It also removes the workaround that opened a new Firefox for each page. |
 | The cache key lists what the build does not read | A forgotten file then causes a needless build, never an outdated one. |
 | A tagged release never uses the cache | Its archives must come from the source of the tag alone. |
 | The shared checks of the organization leave the types and the tests to `quality` | Each of them built the library again to repeat the same check. Peter approved this on 2026-12-19. `verify` becomes required for main in exchange. |
@@ -34,4 +34,4 @@ Each needs its own pull request.
 
 1. Run the three independent build phases at the same time.
 2. Let a tag reuse the verification of its commit, then rebuild the archives and compare their bytes.
-3. Move to Bun 1.5 for lint, formatting, types and tests.
+3. Move to Bun 1.5: its type checker, transpiler and declaration output replace most of the TypeScript compiler in the build.

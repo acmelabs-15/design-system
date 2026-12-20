@@ -11,7 +11,7 @@ const unreadByBuild = [
   /(?:^|\/)__tests__\//,
   /^scripts\/verification\//,
   /^(?:AGENTS|CLAUDE|CONTEXT|CONTEXT-MAP|README)\.md$/,
-  /^scripts\/(?:check|lint|lint-[a-z-]+|component-browser-checks|official-firefox-checks|dependency-audit|dev|release(?:-[a-z-]+)?|package|package-contents|tooling|docs-icons|consumer-skills|workflow-migration|test-setup|test-internals)\.ts$/,
+  /^scripts\/(?:check|lint|lint-[a-z-]+|component-browser-checks|dependency-audit|dev|release(?:-[a-z-]+)?|package|package-contents|tooling|docs-icons|consumer-skills|workflow-migration|test-setup|test-internals)\.ts$/,
 ];
 export const readByBuild = (file: string): boolean => !unreadByBuild.some((pattern) => pattern.test(file));
 

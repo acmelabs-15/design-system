@@ -6,6 +6,7 @@ import { buildOutputs, libraryArchive, libraryKey, loadFiles, saveFiles } from "
 import { repositoryRoot } from "./core-package";
 import { prepareRelease, validateRelease } from "./release";
 import { requireReleaseRuntime, type ReleaseRecord } from "./release-policy";
+import { type BrowserEngine, browserEngines } from "./verification/engines";
 
 export const browserChecks = [
   { id: "react", file: "scripts/verification/react/browser-check.ts" },
@@ -30,37 +31,30 @@ export const browserChecks = [
   { id: "bundle", file: "scripts/verification/bundling/browser-check.ts" },
   { id: "worker-consumer", file: "scripts/verification/table/worker-consumer.browser-check.ts" },
   { id: "component-browsers", file: "scripts/component-browser-checks.ts" },
-  { id: "official-firefox", file: "scripts/official-firefox-checks.ts" },
 ] as const;
 export type BrowserCheckEntry = { id: (typeof browserChecks)[number]["id"]; file: string };
 export type BrowserCheck = { id: string; file: string; args: string[]; environment: Record<string, string | undefined> };
 export type BrowserCheckResult = { id: string; file: string; args: string[]; passed: boolean; exitCode: number | null; seconds: number; error?: string };
-export const browserEngines = ["chromium", "firefox", "webkit"] as const;
-export type BrowserEngine = (typeof browserEngines)[number];
 /** The two longest checks run once per engine, in this many parts, so that parallel jobs take a similar time. */
-export const engineParts: Record<BrowserEngine, number> = { chromium: 2, firefox: 6, webkit: 3 };
+export const engineParts: Record<BrowserEngine, number> = { chromium: 2, webkit: 3 };
 const enginePartList = browserEngines.flatMap((engine) => Array.from({ length: engineParts[engine] }, (_, index) => ({ engine, part: `${index + 1}/${engineParts[engine]}`, number: index + 1 })));
 const enginePartId = (id: string, engine: BrowserEngine, number: number) => `${id}:${engine}-${number}`;
 /** One parallel job: the browsers it installs and the checks it runs. */
-export type BrowserShard = { name: string; engines: readonly BrowserEngine[]; officialFirefox: boolean; checks: readonly string[] };
+export type BrowserShard = { name: string; engines: readonly BrowserEngine[]; checks: readonly string[] };
 export const browserShards: readonly BrowserShard[] = [
   ...enginePartList.map(({ engine, number }) => ({
     name: `${engine}-${number}`,
     engines: [engine],
-    officialFirefox: false,
     checks: [enginePartId("docs-pages", engine, number), enginePartId("component-browsers", engine, number)],
   })),
-  // Playwright installs the system libraries that the official Firefox needs too.
-  { name: "official-firefox", engines: ["firefox"], officialFirefox: true, checks: ["official-firefox"] },
-  { name: "react", engines: browserEngines, officialFirefox: false, checks: ["react", "react-defaults", "docs-copied", "tabs", "managed-forms"] },
-  { name: "documentation", engines: browserEngines, officialFirefox: false, checks: ["docs-navigation", "docs-recipes", "docs-recipe-accessibility", "docs-video"] },
+  { name: "react", engines: browserEngines, checks: ["react", "react-defaults", "docs-copied", "tabs", "managed-forms"] },
+  { name: "documentation", engines: browserEngines, checks: ["docs-navigation", "docs-recipes", "docs-recipe-accessibility", "docs-video"] },
   {
     name: "packages",
     engines: browserEngines,
-    officialFirefox: false,
     checks: ["docs-icons", "packed-consumer", "package-tools", "native-history", "removals", "table-patch", "defaults"],
   },
-  { name: "delivery", engines: browserEngines, officialFirefox: false, checks: ["scoped:module", "scoped:cdn", "flow-distributions", "bundle", "worker-consumer"] },
+  { name: "delivery", engines: browserEngines, checks: ["scoped:module", "scoped:cdn", "flow-distributions", "bundle", "worker-consumer"] },
 ];
 export function browserShard(name: string): BrowserShard {
   const shard = browserShards.find((entry) => entry.name === name);
@@ -330,9 +324,6 @@ export async function checkStage(stage: CheckStage, shard?: BrowserShard) {
     await command(["node_modules/playwright/cli.js", "install", ...(process.platform === "linux" ? ["--with-deps"] : []), ...(shard?.engines ?? browserEngines)], repositoryRoot, {
       PLAYWRIGHT_BROWSERS_PATH: path.join(browserRuntime(), "browsers"),
     });
-    if (shard?.officialFirefox ?? true) {
-      await command(["scripts/official-firefox-checks.ts", "install"], repositoryRoot, { ACME_BROWSER_RUNTIME: browserRuntime() });
-    }
   } else if (stage === "browser") {
     const release = await validateRelease(releaseDirectory);
     const consumer = fs.mkdtempSync(path.join(os.tmpdir(), "acme-ci-consumer-"));

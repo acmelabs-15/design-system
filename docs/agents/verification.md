@@ -65,7 +65,7 @@ Each acceptance record identifies:
 
 Unit fixtures use Happy DOM and test shims. Browser checks must establish the actual outcome: a submission completes, focus moves correctly, a selected item changes, or copied code runs. Metadata equality and a screenshot alone do not prove these results.
 
-Use the runner's complete browser plan for the full gate. It includes component engines, packed consumers, React, native forms, documentation, scoped module/CDN modes, Flow distributions and bundle identity. The current plan expands to 44 checks. Do not reduce it through diagnostic suite or engine filters when claiming the complete gate.
+Use the runner's complete browser plan for the full gate. It includes component engines, packed consumers, React, native forms, documentation, scoped module/CDN modes, Flow distributions and bundle identity. The current plan expands to 31 checks. Do not reduce it through diagnostic suite or engine filters when claiming the complete gate.
 
 CI splits that plan over parallel jobs. `browserShards` in the [check runner](../../scripts/check.ts) names the checks of each job, and the matrix of the [quality workflow](../../.github/workflows/quality.yml) runs the same list. One job alone never proves the gate: the `browser-report` stage reads the record of every job and fails when a check is missing, repeated, failed, or ran against other archives. Run one job locally with its name:
 
@@ -74,7 +74,7 @@ bun scripts/check.ts install-browsers --shard=webkit-1
 bun scripts/check.ts browser --shard=webkit-1
 ```
 
-Required engine coverage includes Chromium, Firefox and WebKit. The runner uses matching Playwright browsers and separately checks official Firefox. Its verified browser runtime policy currently requires Playwright 1.63.0. Packed checks use the coordinated archives and a fresh consumer. Source-mode success does not establish package success. The runner records all outcomes and rejects an empty plan.
+Required engine coverage is Chromium and WebKit ([decision 0117](../decisions/0117-browser-engines.md)). [One module](../../scripts/verification/engines.ts) owns that list. The runner uses matching Playwright browsers. Its verified browser runtime policy currently requires Playwright 1.63.0. Packed checks use the coordinated archives and a fresh consumer. Source-mode success does not establish package success. The runner records all outcomes and rejects an empty plan.
 
 Runnable profiles live under [scripts/verification](../../scripts/verification/). Their durable summaries live under [verification evidence](../verification/systematization/). Keep manual appearance, action-label, table-isolation, inspector, workspace/install and fresh React type checks distinct from the required plan. Run them when their covered behavior changes. Write new captures to scratch output; preserve historical captures and their provenance.
 

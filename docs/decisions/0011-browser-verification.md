@@ -1,5 +1,7 @@
 # Require verification across three browser engines
 
+Superseded 2026-12-19 by [decision 0117](0117-browser-engines.md): Firefox is no longer checked.
+
 Require Chromium, Firefox and WebKit checks for the new browser verification tier. Peter selected this over requiring Chromium alone with periodic checks of the other engines. Broader coverage costs more test time and maintenance, but catches platform differences that the existing unit environment cannot exercise.
 
 Decided 2026-09-19 by Peter.

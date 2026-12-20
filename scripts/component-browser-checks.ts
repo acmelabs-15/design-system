@@ -7,6 +7,7 @@ import type { BunPlugin } from "bun";
 import { browserAssetPlugin } from "./browser-assets";
 import { repositoryRoot } from "./core-package";
 import { takePart } from "./verification/check-part";
+import { browserEngines } from "./verification/engines";
 
 interface ComponentSuite {
   name: string;
@@ -201,10 +202,11 @@ export async function componentBrowserChecks(root = repositoryRoot): Promise<voi
   });
   const reports: { engine: string; suite: string; results: Result[]; errors: string[] }[] = [];
   try {
-    for (const engine of process.env.ACME_COMPONENT_ENGINES?.split(",") ?? ["chromium", "firefox", "webkit"]) {
-      const launch = (): Promise<Browser> =>
-        playwright[engine].launch({ headless: true, ...(engine === "chromium" && process.env.ACME_CHROMIUM_PATH ? { executablePath: process.env.ACME_CHROMIUM_PATH } : {}) });
-      let browser = await launch();
+    for (const engine of process.env.ACME_COMPONENT_ENGINES?.split(",") ?? browserEngines) {
+      const browser: Browser = await playwright[engine].launch({
+        headless: true,
+        ...(engine === "chromium" && process.env.ACME_CHROMIUM_PATH ? { executablePath: process.env.ACME_CHROMIUM_PATH } : {}),
+      });
       try {
         for (const name of [...suites.map((suite) => suite.name), ...special]) {
           const suite = suites.find((candidate) => candidate.name === name);
@@ -212,7 +214,7 @@ export async function componentBrowserChecks(root = repositoryRoot): Promise<voi
           const results: Result[] = [],
             errors: string[] = [];
           const options: BrowserContextOptions = module?.options ?? { reducedMotion: "reduce", viewport: { width: 1280, height: 900 } };
-          let page = await browser.newPage(options);
+          const page = await browser.newPage(options);
           page.setDefaultTimeout(12000);
           page.on("pageerror", (error) => errors.push(String(error)));
           const keys = await tabKeys(page);
@@ -231,13 +233,8 @@ export async function componentBrowserChecks(root = repositoryRoot): Promise<voi
             },
           };
           fs.mkdirSync(context.dir, { recursive: true });
-          const execute = async (only?: number) => {
-            let ordinal = 0;
+          const execute = async () => {
             context.check = async (label, run) => {
-              const index = ordinal++;
-              if (only !== undefined && index !== only) {
-                return;
-              }
               try {
                 await module.setup(context);
                 await run();
@@ -249,19 +246,7 @@ export async function componentBrowserChecks(root = repositoryRoot): Promise<voi
             await module.run(context);
           };
           try {
-            if (name === "flow-diagram") {
-              // Preserve independent-case evidence for the older patched Firefox runtime.
-              for (let index = 0; index < suite!.caseCount; index++) {
-                await page.close();
-                await browser.close();
-                browser = await launch();
-                page = await browser.newPage(options);
-                page.setDefaultTimeout(12000);
-                page.on("pageerror", (error) => errors.push(String(error)));
-                Object.assign(context, { page, p: page, browser });
-                await execute(index);
-              }
-            } else if (module) {
+            if (module) {
               await execute();
             } else {
               await page.goto(context.server.url.href);
