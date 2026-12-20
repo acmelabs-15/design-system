@@ -8,9 +8,7 @@ type AuditProof = {
   package: string;
   version: string;
   path: string;
-  url: string;
-  severity: string;
-  range: string;
+  advisories: { url: string; severity: string; range: string }[];
   disposition: string;
   reason: string;
   reviewBefore: string;
@@ -26,7 +24,7 @@ function object(value: unknown): Record<string, unknown> {
 }
 
 export async function verifyAuditProof(proof: AuditProof, root = repositoryRoot, now = new Date()): Promise<void> {
-  assert.ok(now < new Date(proof.reviewBefore), "Audit review expired: " + proof.url);
+  assert.ok(now < new Date(proof.reviewBefore), "Audit review expired: " + proof.package);
   const lock = object(Bun.JSONC.parse(await Bun.file(path.join(root, "bun.lock")).text()));
   const occurrences = Object.entries(object(lock.packages)).flatMap(([key, record]) =>
     Array.isArray(record) && typeof record[0] === "string" && record[0].startsWith(proof.package + "@") ? [[key, record[0]]] : [],
@@ -38,14 +36,11 @@ export async function verifyAuditProof(proof: AuditProof, root = repositoryRoot,
     assert.equal(manifest.patchedDependencies?.["braces@3.0.3"], "patches/braces@3.0.3.patch");
     assert.equal(object(lock.patchedDependencies)["braces@3.0.3"], "patches/braces@3.0.3.patch");
   } else {
-    assert.equal(manifest.devDependencies?.npm, "12.0.2", "Private-cache proof requires the reviewed npm version");
+    assert.equal(manifest.devDependencies?.npm, "12.0.2", "Audit proof requires the reviewed npm version");
     for (const file of new Bun.Glob("packages/*/package.json").scanSync(root)) {
       const pkg = await Bun.file(path.join(root, file)).json();
-      for (const name of ["npm", "http-cache-semantics", "make-fetch-happen", "npm-registry-fetch"]) {
-        assert.ok(
-          !["dependencies", "optionalDependencies", "peerDependencies"].some((field) => Object.hasOwn(pkg[field] ?? {}, name)),
-          "Private-cache proof cannot cover a consumer runtime dependency",
-        );
+      for (const name of ["npm", "http-cache-semantics", "make-fetch-happen", "npm-registry-fetch", "pacote", "tar"]) {
+        assert.ok(!["dependencies", "optionalDependencies", "peerDependencies"].some((field) => Object.hasOwn(pkg[field] ?? {}, name)), "Audit proof cannot cover a consumer runtime dependency");
       }
     }
   }
@@ -73,7 +68,9 @@ export async function classifyAudit(report: unknown, verify: (proof: AuditProof)
         lower.push(result);
         continue;
       }
-      const proof = auditDispositions.find((item) => item.package === name && item.url === finding.url && item.severity === finding.severity && item.range === finding.vulnerable_versions);
+      const proof = auditDispositions.find(
+        (item) => item.package === name && item.advisories.some((advisory) => advisory.url === finding.url && advisory.severity === finding.severity && advisory.range === finding.vulnerable_versions),
+      );
       if (!proof) {
         blocking.push(result);
         continue;

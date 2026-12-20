@@ -1,6 +1,6 @@
 # Project status
 
-Updated 2026-10-27. This file is the sole current handoff for the repository.
+Updated 2026-12-20. This file is the sole current handoff for the repository.
 
 ## Current work
 
@@ -18,7 +18,7 @@ The next action is a specification and plan for that work, through `/brain:spec`
 
 ## Red checks
 
-None. The PR, main and tag quality runs for 0.3.3 pass on Linux, and the dependency audit has no unresolved high or critical finding.
+None in the dependency audit: the findings of December 2026 are resolved, and [issue 004](../.scratch/maintenance/issues/004-advisory-review-deadline.md) holds each resolution. The disposition for the `tar` copy inside npm expires on 2027-01-20.
 
 ## Working tree
 
@@ -37,7 +37,7 @@ These maintenance issues do not become resolved merely because later checks pass
 - [Earlier registration-test timeout](../.scratch/maintenance/issues/005-registration-test-timeout.md): its cause remains unverified. No assertion or timeout is relaxed.
 - [Actual-platform verification](../.scratch/maintenance/issues/002-actual-platform-verification.md): actual Safari, assistive technology, operating-system input/autofill and background-window checks remain unperformed.
 - [Owner-controlled token rotation](../.scratch/maintenance/issues/003-npm-token-rotation.md): rotation is unconfirmed. Release authentication is complete.
-- [Dependency disposition review](../.scratch/maintenance/issues/004-advisory-review-deadline.md): review is due 2026-11-20.
+- [Dependency disposition review](../.scratch/maintenance/issues/004-advisory-review-deadline.md): the next review is due 2027-01-20.
 - [Bun lockfile entries for bundled dependencies](../.scratch/maintenance/issues/006-bun-bundled-dependency-lock.md): Bun records versions it never installs; revisit with issue 004.
 - [Publication confirmation wait](../.scratch/maintenance/issues/007-publication-confirmation-wait.md): each release needs publish-job reruns while npm reviews uploads.
 
@@ -57,7 +57,7 @@ The verified local browser runtime is:
 
 These paths are machine-specific. Verify them before use. The [verification guide](agents/verification.md) owns check policy and dependency order.
 
-Peter's 2026-10-27 approvals covered release 0.3.3 only: its local work, the held-Pages publication order and the final records PR. They grant nothing for the CI work or any other publication.
+Peter's 2026-10-27 approvals covered release 0.3.3 only: its local work, the held-Pages publication order and the final records PR. They grant nothing for the CI work or any other publication. On 2026-12-19 he approved the fix of the audit findings as a pull request; it changes no package and needs no release.
 
 ## Product checkpoint
 
