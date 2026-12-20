@@ -81,12 +81,16 @@ if (cdn) {
     throw new Error(String(build.logs));
   }
 }
+const polyfill = await Bun.file(path.join(here, "fixtures/polyfill.js.txt")).text();
 const bootstrap = (await Bun.file(path.join(here, "fixtures/bootstrap.js.txt")).text()).replace("await import('/suite-style.js');", "await import('/fixture.js');");
 const server = Bun.serve({
   hostname: "127.0.0.1",
   port: 0,
   async fetch(req) {
     const route = new URL(req.url).pathname;
+    if (route === "/polyfill.js") {
+      return new Response(polyfill, { headers: { "content-type": "text/javascript" } });
+    }
     if (route === "/bootstrap.js") {
       return new Response(bootstrap, { headers: { "content-type": "text/javascript" } });
     }
@@ -108,6 +112,11 @@ const report: any = {
   runtime: Bun.version,
   package: { name: manifest.name, version: manifest.version, path: packageRoot, source, cdn, imperativeRed },
   browserModuleRoot: distribution?.moduleRoot,
+  polyfill: {
+    version: "0.0.10",
+    source: "docs/verification/systematization/m05-explicit-style-helper-2026-09-21.json#/browser/reproduction/polyfill.js",
+    sha256: new Bun.CryptoHasher("sha256").update(polyfill).digest("hex"),
+  },
   engines: [],
 };
 try {

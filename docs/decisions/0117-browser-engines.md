@@ -8,6 +8,6 @@ Peter is the only user of the library at this time. Chromium covers Chrome and E
 
 The accepted cost: a defect that only Firefox has stays unknown. The library makes no promise for Firefox.
 
-Firefox was also the only checked engine without native scoped element registries. The fallback for such engines stays in the source, but no browser check covers it, and the polyfill fixture is removed.
+The fallback for engines without native scoped element registries keeps its check: the WebKit build of Playwright 1.63.0 needs the polyfill too.
 
-To check Firefox again, add it to the [engine list](../../scripts/verification/engines.ts), give it parts in the [check runner](../../scripts/check.ts), and restore the polyfill fixture from the history of this change.
+To check Firefox again, add it to the [engine list](../../scripts/verification/engines.ts) and give it parts in the [check runner](../../scripts/check.ts).
