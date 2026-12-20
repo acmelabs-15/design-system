@@ -81,6 +81,10 @@ export const selectionControlCss = css`:host {
   font-size: 12px;
 }
 
+.selection-label[data-disabled] [part="description"] {
+  color: inherit;
+}
+
 [hidden] {
   display: none;
 }

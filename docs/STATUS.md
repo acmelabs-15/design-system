@@ -8,7 +8,7 @@ Peter asked on 2026-12-19 for much faster CI. The [plan](../tasks/plan.md) and [
 
 ## Next step
 
-The fixes of Checkbox Card and Radio Card ([issue 010](../.scratch/maintenance/issues/010-selection-card-alignment-and-state-outlines.md)) are in a pull request, and Peter decides its merge. They reach consumers with the next release, which needs his separate approval. That release must also confirm task 5 (a tag reuses the results of its commit, merged in [pull request 23](https://github.com/acmelabs-15/design-system/pull/23)) and [issue 007](../.scratch/maintenance/issues/007-publication-confirmation-wait.md).
+The fixes of Checkbox Card and Radio Card ([issue 010](../.scratch/maintenance/issues/010-selection-card-alignment-and-state-outlines.md)) are merged ([pull request 24](https://github.com/acmelabs-15/design-system/pull/24)). On 2026-12-19 Peter approved the fix of the disabled description text and the preparation of release 0.3.5, each as a pull request that he approves before its merge. That release must also confirm task 5 (a tag reuses the results of its commit, merged in [pull request 23](https://github.com/acmelabs-15/design-system/pull/23)) and [issue 007](../.scratch/maintenance/issues/007-publication-confirmation-wait.md).
 
 ## Red checks
 
