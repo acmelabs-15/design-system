@@ -4,11 +4,11 @@ Updated 2026-12-20. This file is the sole current handoff for the repository.
 
 ## Current work
 
-Peter asked on 2026-12-19 for much faster CI. The [plan](../tasks/plan.md) and [tasks](../tasks/todo.md) hold the parts. Parallel jobs, the build cache, checks without Firefox and shared checks without repeated builds are merged ([pull request 17](https://github.com/acmelabs-15/design-system/pull/17)); a ruleset requires `verify` for main. So is the move to Bun 1.5 ([decision 0118](decisions/0118-bun-build.md), [pull request 18](https://github.com/acmelabs-15/design-system/pull/18)). The reuse of job results ([decision 0119](decisions/0119-reuse-job-results.md)) is in its own pull request.
+Peter asked on 2026-12-19 for much faster CI. The [plan](../tasks/plan.md) and [tasks](../tasks/todo.md) hold the parts. Parallel jobs, the build cache, checks without Firefox and shared checks without repeated builds are merged ([pull request 17](https://github.com/acmelabs-15/design-system/pull/17)); a ruleset requires `verify` for main. So is the move to Bun 1.5 ([decision 0118](decisions/0118-bun-build.md), [pull request 18](https://github.com/acmelabs-15/design-system/pull/18)). The reuse of job results ([decision 0119](decisions/0119-reuse-job-results.md), [pull request 19](https://github.com/acmelabs-15/design-system/pull/19)) is merged too. Release 0.3.4 is prepared in a pull request, not published.
 
 ## Next step
 
-Merge the pull request for the reuse of job results after Peter's approval. The Bun 1.5 change on main changes published files, so it needs a release, which he approves separately. Then task 5: let a tag reuse the verification of its commit.
+Publish [release 0.3.4](releases/0.3.4.md) after Peter's approval; the record holds the steps in order. Then task 5: let a tag reuse the verification of its commit.
 
 ## Red checks
 
@@ -48,7 +48,7 @@ The verified local browser runtime is:
 
 These paths are machine-specific. Verify them before use. The [verification guide](agents/verification.md) owns check policy and dependency order.
 
-Peter's 2026-10-27 approvals covered release 0.3.3 only: its local work, the held-Pages publication order and the final records PR. They grant nothing for any other publication. On 2026-12-19 he approved the CI work of tasks 1 to 4 and the start of task 6. On 2026-12-19 he approved the fix of the audit findings as a pull request; it changes no package and needs no release.
+Peter's 2026-10-27 approvals covered release 0.3.3 only: its local work, the held-Pages publication order and the final records PR. They grant nothing for any other publication. On 2026-12-19 he approved the CI work of tasks 1 to 4 and task 6. On 2026-12-19 he also approved the preparation of release 0.3.4, not its publication. On 2026-12-19 he approved the fix of the audit findings as a pull request; it changes no package and needs no release.
 
 ## Product checkpoint
 

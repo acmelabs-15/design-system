@@ -1,6 +1,6 @@
 {
   "name": "@acmelabs/design-system-react",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "description": "Typed React wrappers around the shared Lit elements",
   "license": "MIT",
   "type": "module",
@@ -9,7 +9,7 @@
     "README.md"
   ],
   "peerDependencies": {
-    "@acmelabs/design-system": "0.3.3",
+    "@acmelabs/design-system": "0.3.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

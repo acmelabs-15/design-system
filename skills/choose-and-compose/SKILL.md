@@ -4,7 +4,7 @@ description: Choose and compose @acmelabs/design-system components for artifacts
 license: MIT
 metadata:
   library: "@acmelabs/design-system"
-  library_version: "0.3.3"
+  library_version: "0.3.4"
   type: "sub-skill"
 ---
 
