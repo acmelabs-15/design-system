@@ -40,11 +40,17 @@ bun run build:tooling
 | Release checks | `bun run release:verify` | Release smoke and trust checks |
 | Complete gate | `bun run check` | Static, build, types, unit, dependency audit, packages, browser installation, browsers and release checks |
 
-The shared checks of the organization run the scripts `typecheck`, `lint`, `format:check` and `test` of the package manifest, each in a clean checkout of its own. That is why `typecheck` and `test` build first. They repeat part of the quality workflow, which stays the release gate.
+The shared checks of the organization run the scripts `lint` and `format:check` of the package manifest. The `sharedChecks` field of that manifest leaves the types and the tests to the quality workflow, which builds the library once for both. The `verify` job of that workflow must therefore stay required for main. The scripts `typecheck` and `test` build first, so that each works in a clean checkout.
 
 The [check runner](../../scripts/check.ts) owns the stage list and required browser plan. Its build stage checks generated source for tracked, staged and untracked drift. Select affected producers and packages from the [repository map](repository.md).
 
 The root [TypeScript configuration](../../tsconfig.json) covers source, reference tools and site code. The check runner adds a strict program for check, component-browser, declaration, audit and release scripts, plus every TypeScript file under `scripts/verification/`. This includes relocated drivers and their fixtures. A changed script outside both programs still needs an explicit strict typecheck. Preserve the applicable JSX and decorator settings, including experimental decorators and disabled define semantics for class fields. Apply lint/style checks to changed authored files as well.
+
+## Build cache in CI
+
+CI restores the output of `bun run build` when an earlier run built the same inputs. The [cache module](../../scripts/build-cache.ts) computes the key from every tracked file, except a short list of files that this build never reads, plus the Bun version and platform. Documentation, tooling and the generated-source check always run. A tagged release never uses the cache.
+
+A new file counts as a build input until that list names it. Before you add a name to the list, build once without the excluded files and compare the output with a full build: every byte must match. The [cache proof](../verification/ci-duration/build-cache.md) records the first comparison.
 
 ## Evidence and browser requirements
 
@@ -59,7 +65,14 @@ Each acceptance record identifies:
 
 Unit fixtures use Happy DOM and test shims. Browser checks must establish the actual outcome: a submission completes, focus moves correctly, a selected item changes, or copied code runs. Metadata equality and a screenshot alone do not prove these results.
 
-Use the runner's complete browser plan for the full gate. It includes component engines, packed consumers, React, native forms, documentation, scoped module/CDN modes, Flow distributions and bundle identity. The current plan expands to 24 invocations. Do not reduce it through diagnostic suite or engine filters when claiming the complete gate.
+Use the runner's complete browser plan for the full gate. It includes component engines, packed consumers, React, native forms, documentation, scoped module/CDN modes, Flow distributions and bundle identity. The current plan expands to 44 checks. Do not reduce it through diagnostic suite or engine filters when claiming the complete gate.
+
+CI splits that plan over parallel jobs. `browserShards` in the [check runner](../../scripts/check.ts) names the checks of each job, and the matrix of the [quality workflow](../../.github/workflows/quality.yml) runs the same list. One job alone never proves the gate: the `browser-report` stage reads the record of every job and fails when a check is missing, repeated, failed, or ran against other archives. Run one job locally with its name:
+
+```sh
+bun scripts/check.ts install-browsers --shard=webkit-1
+bun scripts/check.ts browser --shard=webkit-1
+```
 
 Required engine coverage includes Chromium, Firefox and WebKit. The runner uses matching Playwright browsers and separately checks official Firefox. Its verified browser runtime policy currently requires Playwright 1.63.0. Packed checks use the coordinated archives and a fresh consumer. Source-mode success does not establish package success. The runner records all outcomes and rejects an empty plan.
 
