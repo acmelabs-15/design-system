@@ -104,6 +104,34 @@ test("audit proof rejects expired review, changed code and additional dependency
   }
 });
 
+test("bundled tar disposition covers its exact advisories and fails when a reviewed release script changes", async () => {
+  const root = path.resolve(import.meta.dir, "../..");
+  const proof = auditDispositions.find((item) => item.package === "tar");
+  if (!proof) {
+    throw new Error("Missing tar disposition");
+  }
+  const findings = proof.advisories.map((advisory) => ({ url: advisory.url, severity: advisory.severity, vulnerable_versions: advisory.range }));
+  const unknown = { url: "https://github.com/advisories/GHSA-new-advisory", severity: "high", vulnerable_versions: "<8.0.0" };
+  const result = await classifyAudit({ tar: [...findings, unknown] }, async () => {});
+  expect(result.reviewed).toHaveLength(findings.length);
+  expect(result.blocking.map((item) => item.url)).toEqual([unknown.url]);
+
+  const copy = fs.mkdtempSync(path.join(os.tmpdir(), "acme-audit-tar-"));
+  try {
+    for (const file of ["bun.lock", "package.json", ...proof.files.map((entry) => entry.path)]) {
+      const target = path.join(copy, file);
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      fs.copyFileSync(path.join(root, file), target);
+    }
+    await verifyAuditProof(proof, copy, new Date("2026-12-20"));
+    await expect(verifyAuditProof(proof, copy, new Date("2027-01-21"))).rejects.toThrow("expired");
+    fs.appendFileSync(path.join(copy, "scripts/release.ts"), "\n// changed");
+    await expect(verifyAuditProof(proof, copy, new Date("2026-12-20"))).rejects.toThrow("fingerprint");
+  } finally {
+    fs.rmSync(copy, { recursive: true, force: true });
+  }
+});
+
 test("private-cache disposition rejects required, optional and peer consumer dependencies", async () => {
   const root = path.resolve(import.meta.dir, "../..");
   const proof = auditDispositions[1];

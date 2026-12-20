@@ -3,9 +3,13 @@
     "package": "braces",
     "version": "3.0.3",
     "path": "braces",
-    "url": "https://github.com/advisories/GHSA-vfj7-8cjw-p6xm",
-    "severity": "high",
-    "range": "<=3.0.3",
+    "advisories": [
+      {
+        "url": "https://github.com/advisories/GHSA-vfj7-8cjw-p6xm",
+        "severity": "high",
+        "range": "<=3.0.3"
+      }
+    ],
     "disposition": "patched",
     "reason": "Pinned Bun patch bounds parser and AST-walker nesting; regression covers strings and supplied ASTs.",
     "reviewBefore": "2026-11-20",
@@ -44,9 +48,13 @@
     "package": "http-cache-semantics",
     "version": "4.2.0",
     "path": "npm/http-cache-semantics",
-    "url": "https://github.com/advisories/GHSA-ch52-4w7c-c8xp",
-    "severity": "high",
-    "range": "<=4.2.0",
+    "advisories": [
+      {
+        "url": "https://github.com/advisories/GHSA-ch52-4w7c-c8xp",
+        "severity": "high",
+        "range": "<=4.2.0"
+      }
+    ],
     "disposition": "not-reachable-in-reviewed-npm-path",
     "reason": "Pinned npm caller uses a private cache and omits Set-Cookie from persisted responses; release commands use isolated cache directories. This does not certify shared caches or other cache defects.",
     "reviewBefore": "2026-11-20",
@@ -110,6 +118,184 @@
       {
         "path": "scripts/release-npm.ts",
         "sha256": "4509a204e76299f5e1ec2e237f035efc3957a039a2a56bca01ecba0a9046d87e"
+      }
+    ]
+  },
+  {
+    "package": "tar",
+    "version": "7.5.22",
+    "path": "npm/tar",
+    "advisories": [
+      {
+        "url": "https://github.com/advisories/GHSA-25mm-r35j-6hgm",
+        "severity": "high",
+        "range": ">=7.5.22 <8.0.0"
+      },
+      {
+        "url": "https://github.com/advisories/GHSA-343g-5v7x-x325",
+        "severity": "high",
+        "range": "<8.0.0"
+      },
+      {
+        "url": "https://github.com/advisories/GHSA-3wwj-8j6r-q339",
+        "severity": "high",
+        "range": ">=7.5.5 <8.0.0"
+      },
+      {
+        "url": "https://github.com/advisories/GHSA-4pf9-5fpx-xmr6",
+        "severity": "high",
+        "range": ">=7.5.5 <8.0.0"
+      },
+      {
+        "url": "https://github.com/advisories/GHSA-5qxq-cgm8-6j7r",
+        "severity": "high",
+        "range": "<8.0.0"
+      },
+      {
+        "url": "https://github.com/advisories/GHSA-6wwr-g865-f46r",
+        "severity": "high",
+        "range": ">=7.5.22 <8.0.0"
+      },
+      {
+        "url": "https://github.com/advisories/GHSA-72fp-85cc-g945",
+        "severity": "high",
+        "range": ">=7.5.22 <8.0.0"
+      },
+      {
+        "url": "https://github.com/advisories/GHSA-7c32-79xj-j3jp",
+        "severity": "high",
+        "range": "<8.0.2"
+      },
+      {
+        "url": "https://github.com/advisories/GHSA-9239-v992-p74f",
+        "severity": "high",
+        "range": "<8.0.0"
+      },
+      {
+        "url": "https://github.com/advisories/GHSA-98v3-7xjr-fg83",
+        "severity": "high",
+        "range": ">=7.5.22 <8.0.0"
+      },
+      {
+        "url": "https://github.com/advisories/GHSA-9hmx-4f52-v64x",
+        "severity": "high",
+        "range": "<8.0.0"
+      },
+      {
+        "url": "https://github.com/advisories/GHSA-ffhw-4r4q-5cwv",
+        "severity": "high",
+        "range": "<8.0.0"
+      },
+      {
+        "url": "https://github.com/advisories/GHSA-gvrf-jx37-rjv5",
+        "severity": "high",
+        "range": "<8.0.0"
+      },
+      {
+        "url": "https://github.com/advisories/GHSA-hqgx-p3r3-2cfg",
+        "severity": "high",
+        "range": "<8.0.0"
+      },
+      {
+        "url": "https://github.com/advisories/GHSA-jmj2-9c5q-vw73",
+        "severity": "high",
+        "range": ">=7.5.5 <8.0.0"
+      },
+      {
+        "url": "https://github.com/advisories/GHSA-mhqm-9wj8-w7r4",
+        "severity": "high",
+        "range": "<8.0.0"
+      },
+      {
+        "url": "https://github.com/advisories/GHSA-mpg7-vg3p-wc3m",
+        "severity": "high",
+        "range": "<8.0.0"
+      },
+      {
+        "url": "https://github.com/advisories/GHSA-ph3c-p786-j4rp",
+        "severity": "high",
+        "range": ">=7.0.0 <7.5.24"
+      },
+      {
+        "url": "https://github.com/advisories/GHSA-qv2w-fc3h-pm27",
+        "severity": "high",
+        "range": "<8.0.0"
+      },
+      {
+        "url": "https://github.com/advisories/GHSA-rgjp-p5j7-w36x",
+        "severity": "high",
+        "range": ">=7.5.0 <8.0.0"
+      },
+      {
+        "url": "https://github.com/advisories/GHSA-wpwg-r92p-fjjh",
+        "severity": "high",
+        "range": "<8.0.0"
+      },
+      {
+        "url": "https://github.com/advisories/GHSA-xm6h-2993-3ch9",
+        "severity": "high",
+        "range": "<8.0.0"
+      }
+    ],
+    "disposition": "only-own-release-archives",
+    "reason": "npm bundles this copy, and no npm release has tar 8 yet. The release scripts run only npm --version, pack and publish, and give them only archives that this repository builds; a publication checks each digest first. Each advisory needs an archive from an attacker. This does not certify any other npm command or an archive from elsewhere.",
+    "reviewBefore": "2027-01-20",
+    "files": [
+      {
+        "path": "node_modules/npm/package.json",
+        "sha256": "f9759fe0a10ad3c8388ff19fade9d87ffdf0b16466a84d16cf2add09e69bbcd1"
+      },
+      {
+        "path": "node_modules/npm/lib/commands/pack.js",
+        "sha256": "f552ef645b6719adec605e4a93da717fc0a8493512ed12789dd4fd4a18aea230"
+      },
+      {
+        "path": "node_modules/npm/lib/commands/publish.js",
+        "sha256": "a1b91f9172fd17527865a16381bebddf0aa8b9a61feb545f951118a8a69bd138"
+      },
+      {
+        "path": "node_modules/npm/lib/utils/tar.js",
+        "sha256": "4e2b3f4dd2d35e3eb31fe27c91ca89798e832aa813db946c8773fffab50ceae6"
+      },
+      {
+        "path": "node_modules/npm/node_modules/tar/package.json",
+        "sha256": "fcf76ebf77de20fe58d1359debefc072577d0321f530f91100399609568b75de"
+      },
+      {
+        "path": "node_modules/npm/node_modules/libnpmpack/lib/index.js",
+        "sha256": "ae6d983bb4626860eb0af8047a69bc95bfaca89e44b87ed26d43b21f8102af73"
+      },
+      {
+        "path": "node_modules/npm/node_modules/pacote/package.json",
+        "sha256": "91b6e0507b0f85ace44164030c1561265159ab9edece4bcf74c483d26ce1f451"
+      },
+      {
+        "path": "node_modules/npm/node_modules/pacote/lib/dir.js",
+        "sha256": "8ac1c50bdb3a74d6c3e3730185b681fe3f474b3e907cc0614b905338c3b55339"
+      },
+      {
+        "path": "node_modules/npm/node_modules/pacote/lib/fetcher.js",
+        "sha256": "b7d5a642322323017f778d113729a87dd340d4155bab90c44089b8b0ffced486"
+      },
+      {
+        "path": "node_modules/npm/node_modules/pacote/lib/file.js",
+        "sha256": "e56e384ee34175b52b960bbb52e0f4127978cca1df3d5e7b1edaff5a24d1fba4"
+      },
+      {
+        "path": "scripts/package-contents.ts",
+        "sha256": "d9f468595c1f3523cdd813be2f202d0baf8581ccc87fc6148da0cbeafb870857"
+      },
+      {
+        "path": "scripts/release-npm.ts",
+        "sha256": "4509a204e76299f5e1ec2e237f035efc3957a039a2a56bca01ecba0a9046d87e"
+      },
+      {
+        "path": "scripts/release-smoke.ts",
+        "sha256": "c43c9ba2faed8199547198a600cc9ed41c804a8e76047e22ca6fb7b6237f0d98"
+      },
+      {
+        "path": "scripts/release.ts",
+        "sha256": "8d7e6372e39bab9c3d3c275cd83c00aa5ff0ee3a53b0ccb4dee25ad6d3f99b25"
       }
     ]
   }
