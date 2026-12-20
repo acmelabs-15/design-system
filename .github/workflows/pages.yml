@@ -17,6 +17,7 @@ jobs:
     uses: ./.github/workflows/quality.yml
     permissions:
       contents: read
+      actions: read
   deploy:
     needs: verify
     # Deploy only the artifact that passes this run's complete verification.
