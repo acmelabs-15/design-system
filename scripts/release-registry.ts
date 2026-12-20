@@ -13,7 +13,7 @@ function object(value: unknown): Record<string, unknown> {
   return value as Record<string, unknown>;
 }
 
-async function readRegistryVersion(archive: ArchiveRecord): Promise<RegistryVersion> {
+export async function readRegistryVersion(archive: Pick<ArchiveRecord, "name" | "version">): Promise<RegistryVersion> {
   const response = await fetch(`https://registry.npmjs.org/${encodeURIComponent(archive.name)}/${archive.version}`, {
     headers: { "Cache-Control": "no-cache" },
     redirect: "error",

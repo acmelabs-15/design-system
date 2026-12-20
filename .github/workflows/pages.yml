@@ -3,6 +3,10 @@ name: documentation-pages
 on:
   push:
     branches: [main]
+  # After a publication, for the version that main names already. GitHub starts this run on the newest commit of main.
+  workflow_run:
+    workflows: [publish-package]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -14,14 +18,32 @@ concurrency:
 
 jobs:
   verify:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     uses: ./.github/workflows/quality.yml
     permissions:
       contents: read
       actions: read
+  released:
+    # The examples of the site name the version of the packages. Between the merge of a release and its publication, npm does not have it.
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      public: ${{ steps.npm.outputs.public }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.5.0
+      - name: Ask npm for the version that the site names
+        id: npm
+        run: bun scripts/site-release.ts
   deploy:
-    needs: verify
+    needs: [verify, released]
     # Deploy only the artifact that passes this run's complete verification.
-    if: vars.ACME_PAGES_ENABLED == 'true' && github.ref == 'refs/heads/main'
+    if: needs.released.outputs.public == 'true' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     environment:

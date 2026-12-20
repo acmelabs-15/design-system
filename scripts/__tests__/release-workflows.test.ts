@@ -5,6 +5,7 @@ import path from "node:path";
 import { browserChecks, checkStages } from "../check";
 
 type Workflow = {
+  name: string;
   on: Record<string, unknown>;
   permissions: Record<string, string>;
   jobs: Record<
@@ -90,6 +91,17 @@ test("a release never uses the build cache", () => {
     expect(step.if).toContain("env.ACME_BUILD_CACHE == '1'");
   }
 });
+test("the site deploys by itself once npm serves the version that it names", () => {
+  const pages = workflow("pages");
+  // GitHub starts this run on the newest commit of main, so a commit that landed during the publication deploys too.
+  expect(pages.on.workflow_run).toEqual({ workflows: [workflow("publish-package").name], types: ["completed"] });
+  const { verify, released, deploy } = pages.jobs;
+  expect(verify.if).toBe("github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'");
+  expect(released.if).toBe(verify.if);
+  expect(released.steps?.some((step) => step.run === "bun scripts/site-release.ts")).toBe(true);
+  expect(deploy.needs).toEqual(["verify", "released"]);
+  expect(deploy.if).toBe("needs.released.outputs.public == 'true' && github.ref == 'refs/heads/main'");
+});
 test("publication and Pages deployment remain explicitly gated after verification", () => {
   const publishing = workflow("publish-package"),
     pages = workflow("pages");
@@ -98,8 +110,7 @@ test("publication and Pages deployment remain explicitly gated after verificatio
   expect(publishing.jobs.publish.if).toContain("vars.ACME_RELEASE_ENABLED == 'true'");
   expect(publishing.jobs.publish.if).toContain("refs/tags/v");
   expect(publishing.jobs.publish.permissions?.["id-token"]).toBe("write");
-  expect(pages.jobs.deploy.needs).toBe("verify");
-  expect(pages.jobs.deploy.if).toContain("vars.ACME_PAGES_ENABLED == 'true'");
+  expect(pages.jobs.deploy.needs).toContain("verify");
   expect(pages.jobs.deploy.permissions?.pages).toBe("write");
   expect(publishing.permissions).toEqual({ contents: "read" });
   expect(pages.permissions).toEqual({ contents: "read" });
