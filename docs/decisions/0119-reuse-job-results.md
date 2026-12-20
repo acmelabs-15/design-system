@@ -27,6 +27,8 @@ Decided 2026-12-19 by Peter.
 | One browser check | Types, unit tests and the browser job of that check |
 | Source, dependencies, the site or a workflow | All |
 
+The [measured runs](../verification/ci-duration/reused-results.md) took 5 min 1 s for all jobs, 2 min 50 s for a unit test and 36 s for documentation.
+
 Some records are inputs: those that the site or a browser check names.
 
 ## Consequences
