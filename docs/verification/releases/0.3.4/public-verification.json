@@ -1,0 +1,58 @@
+{
+  "checkedAt": "2026-12-20T06:06:40.771Z",
+  "bun": "1.5.0",
+  "commit": "f8f879c9e135e3cba2f14404047f56fad6e1d4bd",
+  "identity": "https://github.com/acmelabs-15/design-system/.github/workflows/publish-package.yml@refs/tags/v0.3.4",
+  "issuer": "https://token.actions.githubusercontent.com",
+  "verified": [
+    {
+      "name": "@acmelabs/design-system",
+      "version": "0.3.4",
+      "sha512": "1ae01c0625fe37a59a61dd63064dfa5324fe814ebaab2bb58ea9d6619489899f17aab087d82c1325776cf0b217729dda604308728e86ed6efb3e32d7f882929a",
+      "publicTarballVerified": true,
+      "publicProvenanceVerified": true,
+      "latestTagVerified": true
+    },
+    {
+      "name": "@acmelabs/design-system-react",
+      "version": "0.3.4",
+      "sha512": "3fe5fbc724228e282531ad870ff07b7921c277fd281e1b019030c105d850583ac0d569ea6aa83e5764d97ff44c793ba286455e8006fe42dfcbc5e4d0a54eebdc",
+      "publicTarballVerified": true,
+      "publicProvenanceVerified": true,
+      "latestTagVerified": true
+    },
+    {
+      "name": "@acmelabs/design-system-devtools",
+      "version": "0.3.4",
+      "sha512": "639d699167030c86dcd65af5ecc65f4ed8c62e1e2ef46e48075137e3426a27a14ff10fc1831500169fbcce6d9a6af83ae2278bafe8bdb40374c03f7ba0dd9176",
+      "publicTarballVerified": true,
+      "publicProvenanceVerified": true,
+      "latestTagVerified": true
+    },
+    {
+      "name": "@acmelabs/design-system-mcp",
+      "version": "0.3.4",
+      "sha512": "58ee1c07303e010adb54dbdacb69e5fe5e22c6bea09b071220247a384733649b83277368dd75f60d01f72653d3e0b2d871fb48fd5eb50288cd49fe4cbfdfe943",
+      "publicTarballVerified": true,
+      "publicProvenanceVerified": true,
+      "latestTagVerified": true
+    },
+    {
+      "name": "@acmelabs/design-system-browser",
+      "version": "0.3.4",
+      "sha512": "ee3c09de10fc07818a68c583bce9578f565bdd8c6150bc1a15d89e081fd45de5c05050e6715372d891e14fd3338fd36fc634ad5ca2f66216e89be1dccf44e8f0",
+      "publicTarballVerified": true,
+      "publicProvenanceVerified": true,
+      "latestTagVerified": true
+    }
+  ],
+  "mcpDependencies": {
+    "zod": "^4.6.7",
+    "@modelcontextprotocol/sdk": "^1.32.0"
+  },
+  "tamperedPayloadRejected": true,
+  "limits": [
+    "Read-only registry and transparency-log checks at the recorded time",
+    "Does not verify the CDN or Pages delivery"
+  ]
+}

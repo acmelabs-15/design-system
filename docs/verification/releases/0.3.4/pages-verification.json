@@ -1,0 +1,73 @@
+{
+  "checkedAt": "2026-12-20T06:07:48.479126Z",
+  "origin": "https://acmelabs-15.github.io/design-system/",
+  "cdn": "https://cdn.jsdelivr.net/npm/@acmelabs/design-system-browser@0.3.4/",
+  "files": [
+    {
+      "path": "index.html",
+      "sha256": "2711a802cbf5d4ad65ea26fbff47ceb9fdc1a5a50aeceb3367d8f95c4089da3f",
+      "equal": true
+    },
+    {
+      "path": "404.html",
+      "sha256": "2711a802cbf5d4ad65ea26fbff47ceb9fdc1a5a50aeceb3367d8f95c4089da3f",
+      "equal": true
+    },
+    {
+      "path": "app.js",
+      "sha256": "a3f95f5e18e9119f4e9818dbd243955967f804db3bb9c439e4e96dc5e15bd539",
+      "equal": true
+    },
+    {
+      "path": "styles/tokens.css",
+      "sha256": "58bf2c1ff97cfa75333c007132d21686daf40e5a0ee46aefc4f7f1bad6f94e70",
+      "equal": true
+    },
+    {
+      "path": "styles/dashboard.css",
+      "sha256": "4d4cc9aeee0c95875d154508c2f4974d2b214e90d873d1d23e3faa4a90f3a17e",
+      "equal": true
+    },
+    {
+      "path": "styles/docs.css",
+      "sha256": "52feeb01fce266964044f3669688d8826c2581e141bfba9042ff01c349f17536",
+      "equal": true
+    },
+    {
+      "path": "index.md",
+      "sha256": "17dae29634713e22249f5c2b4b070040801f602189136f463d54f0731a1ff216",
+      "equal": true
+    },
+    {
+      "path": "components/button.md",
+      "sha256": "b0d859fd32882a0d19efea82cb768cacecf21bf3ae4ca269387f1cfd3173ce53",
+      "equal": true
+    }
+  ],
+  "cdnFiles": [
+    {
+      "path": "styles/tokens.css",
+      "sha256": "58bf2c1ff97cfa75333c007132d21686daf40e5a0ee46aefc4f7f1bad6f94e70",
+      "equal": true
+    },
+    {
+      "path": "dist/define/button.js",
+      "sha256": "cff32aea3bfe629910f4eb91fdb48cee869478eeb44ca3a972fc61e8806be46c",
+      "equal": true
+    },
+    {
+      "path": "dist/define/badge.js",
+      "sha256": "52f114b2321c2208a195ffe4d253585059ecae2737e285243af33fd2f9eb9791",
+      "equal": true
+    },
+    {
+      "path": "dist/standalone.js",
+      "sha256": "fc2cc549fbdf01035638b19dee8dece4ef77664e42ca18b1a634d804ef91a33f",
+      "equal": true
+    }
+  ],
+  "limits": [
+    "Entry files only, not every file of the site",
+    "No browser check of the deployed site"
+  ]
+}
