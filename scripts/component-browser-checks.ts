@@ -12,8 +12,9 @@ import { browserEngines } from "./verification/engines";
 interface ComponentSuite {
   name: string;
   fixture: string;
-  source: string;
-  sha256: string;
+  /** The original file of a migrated suite, with its digest. */
+  source?: string;
+  sha256?: string;
   caseCount: number;
   options: string;
   setup: string;

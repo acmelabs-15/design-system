@@ -14,6 +14,12 @@ export const checkboxStructureCss = css`.selection-label:is([data-checked], [dat
   background: var(--accent-active);
 }
 
+.selection-label[data-disabled] .indicator {
+  background: var(--comp);
+  color: var(--ds-gray-700);
+  border-color: var(--border);
+}
+
 @media (forced-colors: active) {
   .selection-label:is([data-checked], [data-indeterminate]) .indicator {
     color: highlighttext;

@@ -54,8 +54,8 @@ Status: in progress. The [plan](plan.md) owns decisions and risks. Current execu
 - [x] A tag reuses results only when its commit is on main; any other answer of GitHub makes every job run.
 - [x] The archives of a tag come from source, and `verify` compares their bytes with the tested archives.
 - [x] A GitHub release does not start the publication a second time.
-- [ ] The complete run passes in GitHub Actions.
-- [ ] Peter approves the merge.
+- [x] The complete run passes in GitHub Actions: 3 min 37 s.
+- [x] Peter approves the merge.
 - [ ] The next release confirms it, and its duration is recorded.
 
 **Verification:** `bun test scripts/__tests__/reuse.test.ts scripts/__tests__/release-workflows.test.ts`; a complete quality run; the publish run of the next release.

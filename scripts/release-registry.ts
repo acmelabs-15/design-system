@@ -22,7 +22,7 @@ async function readRegistryVersion(archive: ArchiveRecord): Promise<RegistryVers
   return { status: response.status, metadata: response.status === 200 ? await response.json() : undefined };
 }
 
-/** npm reviews each upload before it serves it. The longest review so far took about 21 minutes, so this waits up to an hour. */
+/** npm reviews each upload before it serves it. The longest review so far took about 25 minutes, so this waits up to an hour. */
 export async function waitForPublishedArchive(archive: ArchiveRecord, options: ConfirmationOptions = {}): Promise<void> {
   const { attempts = 240, wait = () => Bun.sleep(15000), read = readRegistryVersion } = options;
   assert.ok(Number.isInteger(attempts) && attempts > 0, "Publication confirmation requires at least one attempt");

@@ -6,7 +6,8 @@ export const selectionCardCss = css`:host {
 }
 
 .card {
-  border: 1px solid var(--border);
+  --card-border: var(--border);
+  border: 1px solid var(--card-border);
   border-radius: var(--r, 8px);
   background: var(--ds-background-100);
   inline-size: 100%;
@@ -43,6 +44,7 @@ export const selectionCardCss = css`:host {
 .affix {
   flex: none;
   align-items: center;
+  min-block-size: 1lh;
   display: inline-flex;
 }
 
@@ -63,8 +65,8 @@ export const selectionCardCss = css`:host {
 }
 
 .card:is([data-checked], [data-indeterminate]) {
-  border-color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent);
+  --card-border: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--card-border);
 }
 
 .card[data-variant="secondary"]:is([data-checked], [data-indeterminate]) {
@@ -72,10 +74,11 @@ export const selectionCardCss = css`:host {
 }
 
 .card[data-invalid] {
-  border-color: var(--warn-solid);
+  --card-border: var(--warn-solid);
 }
 
 .card[data-disabled] {
+  --card-border: var(--border);
   color: var(--ds-gray-700);
   background: var(--comp);
 }
@@ -116,21 +119,21 @@ export const selectionCardCss = css`:host {
 }
 
 .activation > .indicator {
+  --card-indicator-size: 16px;
+  inline-size: var(--card-indicator-size);
+  block-size: var(--card-indicator-size);
+  margin-block: calc((1lh - var(--card-indicator-size)) / 2);
   z-index: 1;
   flex: none;
-  block-size: 16px;
-  inline-size: 16px;
   position: relative;
 }
 
 .card[data-size="small"] .activation > .indicator {
-  block-size: 14px;
-  inline-size: 14px;
+  --card-indicator-size: 14px;
 }
 
 .card[data-size="large"] .activation > .indicator {
-  block-size: 20px;
-  inline-size: 20px;
+  --card-indicator-size: 20px;
 }
 
 @media (forced-colors: active) {
