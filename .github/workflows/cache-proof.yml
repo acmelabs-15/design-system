@@ -16,11 +16,17 @@ jobs:
       - name: Build from every file, then from the files of the key only
         run: |
           set -euo pipefail
-          key="$RUNNER_TEMP/key"; mkdir "$key"
-          bun -e 'import { readByBuild } from "./scripts/build-cache.ts"; const files = (await Bun.$`git ls-files -z`.quiet().text()).split("\0").filter(Boolean); const used = files.filter(readByBuild); console.error(`${used.length} of ${files.length} files`); console.error("left out:", [...new Set(files.filter((file) => !readByBuild(file)).map((file) => file.split("/").slice(0, file.startsWith("scripts/") ? 2 : 1).join("/")))].join(" ")); await Bun.write(process.env.RUNNER_TEMP + "/used", used.join("\n") + "\n");'
-          tar cf - -T "$RUNNER_TEMP/used" | tar xf - -C "$key"
-          sums() { { find dist packages src -type f -not -path '*/node_modules/*' -not -path '*/__tests__/*' -print0 | sort -z | xargs -0 sha256sum; find dist packages src -type l -not -path '*/node_modules/*' -printf '%p -> %l\n' | sort; } > "$1"; wc -l "$1"; }
-          for tree in "$GITHUB_WORKSPACE" "$key"; do
-            cd "$tree"; bun install --frozen-lockfile --ignore-scripts >/dev/null; bun run build; sums "$RUNNER_TEMP/$(basename "$tree").sums"
-          done
-          cmp "$RUNNER_TEMP/$(basename "$GITHUB_WORKSPACE").sums" "$RUNNER_TEMP/key.sums" && echo IDENTICAL
+          sums() { { find dist packages src -type f -not -path '*/node_modules/*' -not -path '*/__tests__/*' -print0 | sort -z | xargs -0 sha256sum; find dist packages src -type l -not -path '*/node_modules/*' -printf '%p -> %l\n' | sort; } | grep -vE "$1" > "$2"; wc -l "$2"; }
+          bun install --frozen-lockfile --ignore-scripts >/dev/null
+          bun run build
+          # A package file that the key leaves out (a README) is no output; compare the same names in both trees.
+          bun -e 'import { readByBuild } from "./scripts/build-cache.ts"; const files = (await Bun.$`git ls-files -z`.quiet().text()).split("\0").filter(Boolean); const unread = files.filter((file) => !readByBuild(file)); console.error(`${unread.length} of ${files.length} files left out`); await Bun.write(process.env.RUNNER_TEMP + "/unread", unread.join("\n") + "\n"); await Bun.write(process.env.RUNNER_TEMP + "/skip", unread.filter((file) => /^(packages|src)/.test(file)).map((file) => "  " + file + "$").join("|") || "^$");'
+          skip=$(cat "$RUNNER_TEMP/skip")
+          sums "$skip" "$RUNNER_TEMP/full.sums"
+          git clean -fdXq -e '!node_modules' -e '!node_modules/**'
+          xargs -d '\n' rm -f < "$RUNNER_TEMP/unread"
+          test ! -e dist && test ! -e docs/STATUS.md && test ! -e site/build.ts
+          bun install --frozen-lockfile --ignore-scripts >/dev/null
+          bun run build
+          sums "$skip" "$RUNNER_TEMP/key.sums"
+          if cmp "$RUNNER_TEMP/full.sums" "$RUNNER_TEMP/key.sums"; then echo IDENTICAL; else diff "$RUNNER_TEMP/full.sums" "$RUNNER_TEMP/key.sums" | head -40; exit 1; fi
