@@ -64,16 +64,16 @@ const hosts = registries.map((registry) => {
   return host;
 });
 const roots = hosts.map((h) => h.shadowRoot!);
-const inputs = roots.map((r) => r.querySelector("acme-input") as AcmeInput);
-const buttons = roots.map((r) => r.querySelector("acme-button") as AcmeButton);
-const boxes = roots.map((r) => r.querySelector("acme-box") as AcmeBox);
+const inputs = roots.map((r) => r.querySelector<AcmeInput>("acme-input")!);
+const buttons = roots.map((r) => r.querySelector<AcmeButton>("acme-button")!);
+const boxes = roots.map((r) => r.querySelector<AcmeBox>("acme-box")!);
 await Promise.all([...inputs, ...buttons, ...boxes].map(settle));
 record(
   "two registries resolve identical public names to independent classes",
   roots.every((r, i) => r.querySelector("acme-button") instanceof classes[i].Button && r.querySelector("acme-input") instanceof classes[i].Input),
   { global: customElements.get("acme-button")?.name ?? null, markers: buttons.map((b: any) => b.marker) },
 );
-const spinners = buttons.map((b) => b.shadowRoot!.querySelector("acme-spinner"));
+const spinners = buttons.map((b) => b.shadowRoot!.querySelector<AcmeSpinner>("acme-spinner"));
 await Promise.all(spinners.filter(Boolean).map(settle));
 record(
   "owned loading indicator uses its enclosing registration scope",
@@ -142,7 +142,7 @@ hosts[0].remove();
 inputs[0].value = "reconnected";
 document.body.append(hosts[0]);
 await settle(inputs[0]);
-record("reconnect preserves identity and state", roots[0].querySelector("acme-input") === inputs[0] && new FormData(roots[0].querySelector("form")!).get("value") === "reconnected", {
+record("reconnect preserves identity and state", roots[0].querySelector<AcmeInput>("acme-input") === inputs[0] && new FormData(roots[0].querySelector("form")!).get("value") === "reconnected", {
   value: inputs[0].shadowRoot!.querySelector("input")?.value,
 });
 const frame = document.createElement("iframe");
@@ -191,7 +191,7 @@ buttons[0].loading = false;
 await settle(buttons[0]);
 buttons[0].loading = true;
 await settle(buttons[0]);
-const newSpinner = buttons[0].shadowRoot!.querySelector("acme-spinner");
+const newSpinner = buttons[0].shadowRoot!.querySelector<AcmeSpinner>("acme-spinner");
 await settle(newSpinner);
 record(
   "new owned child after adoption retains local registry and destination document",

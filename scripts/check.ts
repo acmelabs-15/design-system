@@ -283,10 +283,11 @@ export async function checkStage(stage: CheckStage, shard?: BrowserShard) {
       throw new Error("Generated source is stale; review and commit regenerated output:\n" + changes.join("\n"));
     }
   } else if (stage === "types") {
-    await command(["node_modules/typescript/bin/tsc", "--noEmit"]);
+    // The package script named "check" is the whole gate; --no-script selects the type checker of Bun.
+    await command(["check", "--no-script"]);
     await command([
-      "node_modules/typescript/bin/tsc",
-      "--noEmit",
+      "check",
+      "--no-script",
       "--strict",
       "--experimentalDecorators",
       "--useDefineForClassFields",

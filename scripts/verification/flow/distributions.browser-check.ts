@@ -65,7 +65,7 @@ try {
             await page.evaluate((url: string) => import(url), new URL(entry, cross ? remote.url : server.url).href);
             assert.equal(requests.filter((url) => /elk-worker/.test(url)).length, 0);
             await page.evaluate(() => {
-              const flow = document.createElement("acme-flow-diagram") as AcmeFlowDiagram;
+              const flow = document.createElement("acme-flow-diagram" as string) as AcmeFlowDiagram;
               flow.id = "flow";
               flow.nodes = [
                 { id: "a", label: "Start" },

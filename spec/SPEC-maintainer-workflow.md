@@ -33,7 +33,7 @@ Sources and exact observations: [workflow research](../docs/research/20-systemat
 
 ## Tools and commands
 
-The inspected plugins are brain 0.6.0 and agent-skills 0.6.13. Their versions are observations, not a new permanent pin. The repository keeps its Bun 1.4.2 build and current dependencies.
+The inspected plugins are brain 0.6.0 and agent-skills 0.6.13. Their versions are observations, not a new permanent pin. The repository keeps its Bun 1.5.0 build and current dependencies.
 
 Run these repository commands with the pinned runtime:
 
@@ -199,7 +199,7 @@ The old approved migration is completed. Its delegation is historical and does n
 
 ## Verification policy
 
-Keep the full repository gate and the required browser/consumer checks. Use pinned Bun 1.4.2 rather than the CLI project's different runtime.
+Keep the full repository gate and the required browser/consumer checks. Use pinned Bun 1.5.0 rather than the CLI project's different runtime.
 
 Follow brain's incremental-implementation policy: touched tests and types for each slice, then the full suite and review to close the task. The CLI's short baseline check cannot be copied as a promise that this repository's whole release suite is cheap. Reuse an existing baseline only when its revision, inputs and scope remain applicable; report contradictory results.
 

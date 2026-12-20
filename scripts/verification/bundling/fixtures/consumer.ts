@@ -18,7 +18,7 @@ try {
   }
   check(
     "packed text styles and heading semantics are present",
-    getComputedStyle(document.querySelector("acme-text")!).fontSize === "18px" && (document.querySelector("acme-heading") as library.AcmeHeading).getHeadingElement().localName === "h3",
+    getComputedStyle(document.querySelector("acme-text")!).fontSize === "18px" && document.querySelector<library.AcmeHeading>("acme-heading")!.getHeadingElement().localName === "h3",
   );
   check(
     "packed inline code and keyboard labels render",

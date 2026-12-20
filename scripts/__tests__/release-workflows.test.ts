@@ -30,7 +30,7 @@ test("quality workflow runs every defined gate under the pinned Bun runtime", ()
   }
   for (const job of Object.values(quality.jobs)) {
     expect(job.steps?.some((step) => step.run === "bun install --frozen-lockfile --ignore-scripts")).toBe(true);
-    expect(job.steps?.find((step) => step.uses?.startsWith("oven-sh/setup-bun@"))?.with?.["bun-version"]).toBe("1.4.2");
+    expect(job.steps?.find((step) => step.uses?.startsWith("oven-sh/setup-bun@"))?.with?.["bun-version"]).toBe("1.5.0");
   }
   for (const step of steps) {
     if (step.uses) {

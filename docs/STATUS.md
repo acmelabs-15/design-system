@@ -4,17 +4,11 @@ Updated 2026-12-20. This file is the sole current handoff for the repository.
 
 ## Current work
 
-Peter asked on 2026-12-19 for much faster CI: parallel browser checks, build caching, and no repeated types and tests. The [plan](../tasks/plan.md) and [tasks](../tasks/todo.md) hold the parts. Tasks 1 and 2 are done in [pull request 17](https://github.com/acmelabs-15/design-system/pull/17): a complete run takes [4 to 6 minutes](verification/ci-duration/parallel-jobs.md) instead of about 20.
+Peter asked on 2026-12-19 for much faster CI. The [plan](../tasks/plan.md) and [tasks](../tasks/todo.md) hold the parts. Parallel jobs, the build cache, checks without Firefox and shared checks without repeated builds are merged ([pull request 17](https://github.com/acmelabs-15/design-system/pull/17)); a ruleset requires `verify` for main. The move to Bun 1.5 ([decision 0118](decisions/0118-bun-build.md)) is in its own pull request.
 
 ## Next step
 
-Task 3, in this order:
-
-1. A ruleset of this repository requires `verify` for main.
-2. [Pull request 3 of the .github repository](https://github.com/acmelabs-15/.github/pull/3) merges. It teaches the shared checks the `sharedChecks` field.
-3. Pull request 17 runs once more and merges.
-
-Then tasks 4 and 5. TypeScript 7 against decision 0053 and the trust check in the publish path stay open for them.
+Merge the Bun 1.5 pull request after Peter's approval. It changes published files, so it needs a release, which he approves separately. Then task 5: let a tag reuse the verification of its commit.
 
 ## Red checks
 
@@ -44,11 +38,7 @@ These maintenance issues do not become resolved merely because later checks pass
 
 ## Runtime and authorization
 
-Use Bun 1.4.2. The verified local executable is:
-
-```text
-.artifacts/runtime/bun-1.4.2/bun-darwin-aarch64/bun
-```
+Use Bun 1.5.0.
 
 The verified local browser runtime is:
 

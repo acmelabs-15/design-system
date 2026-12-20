@@ -11,7 +11,7 @@ The compatibility baseline is Table 9.2.4 and Virtual 3.14.0. Ordinary Table and
 
 ## Experimental worker application
 
-Copy every source file from the worker recipe, keeping its paths, plus its `main.ts` and `index.html`. Use Bun 1.4.2. From the new application directory, run `bun init -y`, then install the dependencies for one framework:
+Copy every source file from the worker recipe, keeping its paths, plus its `main.ts` and `index.html`. Use Bun 1.5.0. From the new application directory, run `bun init -y`, then install the dependencies for one framework:
 
 ```sh
 # Lit

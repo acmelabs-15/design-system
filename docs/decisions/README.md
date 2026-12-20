@@ -123,3 +123,4 @@ Read the [current status](../STATUS.md) and [active tasks](../../tasks/todo.md) 
 | [0115](0115-zag-lit-integration.md) | Superseded: Zag behaviour packages through a Lit adapter |
 | [0116](0116-mcp-dependency-ranges.md) | Declare MCP runtime dependencies as caret ranges |
 | [0117](0117-browser-engines.md) | Verify in Chromium and WebKit |
+| [0118](0118-bun-build.md) | Build and type check with Bun 1.5 |

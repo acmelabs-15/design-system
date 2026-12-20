@@ -9,7 +9,7 @@ export const releasePackageNames = [
 ] as const;
 export const releaseRepository = "acmelabs-15/design-system";
 export const npmVersion = "12.0.2";
-export const releaseBunVersion = "1.4.2";
+export const releaseBunVersion = "1.5.0";
 export function requireReleaseRuntime(version = Bun.version): void {
   if (version !== releaseBunVersion) {
     throw new Error("Release verification requires Bun " + releaseBunVersion);
