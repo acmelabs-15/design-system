@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import path from "node:path";
 import { browserChecks, browserShards } from "../check";
 import { jobInputs, jobKeys, planJobs, reusableArtifact, verifyJobs } from "../reuse";
 
@@ -83,4 +84,10 @@ test("an expired result, one from a fork and one with another name do not count"
   expect(reusableArtifact([{ ...artifact, expired: true }], "passed-unit-key")).toBeUndefined();
   expect(reusableArtifact([{ ...artifact, workflow_run: { id: 9, repository_id: 1, head_repository_id: 2 } }], "passed-unit-key")).toBeUndefined();
   expect(reusableArtifact([artifact], "passed-unit-other")).toBeUndefined();
+});
+
+test("the step that deletes files refuses to run outside CI", () => {
+  const child = Bun.spawnSync([process.execPath, path.join(import.meta.dir, "../reuse.ts"), "isolate", "unit"], { env: { ...process.env, CI: "" }, stdout: "pipe", stderr: "pipe" });
+  expect(child.exitCode).toBe(1);
+  expect(child.stderr.toString()).toContain("it runs only in CI");
 });
