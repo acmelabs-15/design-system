@@ -8,7 +8,7 @@ Status: in progress. The [plan](plan.md) owns decisions and risks. Current execu
 - [x] 2. Library build cache
 - [x] 3. Shared checks without a second and a third build
 - [x] 4. Build and type check with Bun 1.5
-- [ ] 5. Verification of a tag reuses the run of its commit
+- [ ] 5. A tag reuses the results of its commit
 - [x] 6. Reuse of job results with unchanged inputs
 
 ## Task 1: Parallel jobs after one build
@@ -48,17 +48,24 @@ Status: in progress. The [plan](plan.md) owns decisions and risks. Current execu
 
 **Verification:** `bun run build`; `bun scripts/check.ts types`; `bun test`; a complete quality run.
 
-## Task 5: Verification of a tag reuses the run of its commit
+## Task 5: A tag reuses the results of its commit
 
 **Acceptance criteria:**
-- [ ] A tag finds the passed run of its commit, rebuilds the archives and compares their bytes before it publishes.
+- [x] A tag reuses results only when its commit is on main; any other answer of GitHub makes every job run.
+- [x] The archives of a tag come from source, and `verify` compares their bytes with the tested archives.
+- [x] A GitHub release does not start the publication a second time.
+- [ ] The complete run passes in GitHub Actions.
+- [ ] Peter approves the merge.
+- [ ] The next release confirms it, and its duration is recorded.
+
+**Verification:** `bun test scripts/__tests__/reuse.test.ts scripts/__tests__/release-workflows.test.ts`; a complete quality run; the publish run of the next release.
 
 ## Task 6: Reuse of job results with unchanged inputs
 
 **Acceptance criteria:**
 - [x] Every job has a key from the files that it can read, and it runs without all other files.
 - [x] `verify` accepts a skipped job only when the plan reuses its result, and it still proves the complete browser plan.
-- [x] A release and a manual run reuse nothing.
+- [x] A manual run reuses nothing. Task 5 covers releases.
 - [x] The complete run passes in GitHub Actions, each job without the files that its key leaves out.
 - [x] A change of documentation alone reuses every result, and [its duration](../docs/verification/ci-duration/reused-results.md) is recorded.
 - [x] Peter approves the merge.

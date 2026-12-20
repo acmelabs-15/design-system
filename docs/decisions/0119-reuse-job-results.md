@@ -1,8 +1,8 @@
 # Reuse the result of a CI job
 
-A job of the quality workflow does not run again when none of its inputs changed since it passed. The run uses the earlier result instead. A release and a manual run always check everything.
+A job of the quality workflow does not run again when none of its inputs changed since it passed. The run uses the earlier result instead. A manual run always checks everything.
 
-Decided 2026-12-19 by Peter.
+Decided 2026-12-19 by Peter. The same day he extended it to releases, which checked everything again at first.
 
 ## How it works
 
@@ -10,6 +10,14 @@ Decided 2026-12-19 by Peter.
 2. A job that passes saves a small artifact with its name and its key. It stays for 14 days.
 3. A later run looks for that artifact. When it exists, the job is skipped. When GitHub gives no answer, the job runs.
 4. `verify` accepts a skipped job only when the run planned to reuse its result. It loads the earlier browser records and proves the complete browser plan against one set of archives, as before.
+
+## Releases
+
+A tag reuses results only when its commit is on main. The rules of the repository let a commit into main only after its `verify` job passed, so each reused result belongs to checked source.
+
+The archives of a tag still come from its source: the build job uses no cache. `verify` then compares the digests of these archives with the digests that the browser jobs recorded. One different byte stops the publication.
+
+A GitHub release no longer starts the publish workflow, because its tag started it already.
 
 ## Why an old result stays correct
 

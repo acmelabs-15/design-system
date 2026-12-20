@@ -54,7 +54,7 @@ A new file counts as a build input until that list names it. Before you add a na
 
 ## Reused results in CI
 
-CI skips the types, the unit tests and each browser job when an earlier run passed with the same inputs ([decision 0119](../decisions/0119-reuse-job-results.md)). The [reuse module](../../scripts/reuse.ts) owns the inputs of each job. The log of the `build` job names the run that each result comes from. A release reuses nothing. Start the quality workflow by hand to check everything again.
+CI skips the types, the unit tests and each browser job when an earlier run passed with the same inputs ([decision 0119](../decisions/0119-reuse-job-results.md)). The [reuse module](../../scripts/reuse.ts) owns the inputs of each job. The log of the `build` job names the run that each result comes from. A tag reuses results only when its commit is on main, and it still builds its archives from source. Start the quality workflow by hand to check everything again.
 
 Each job runs without the files that its key leaves out. A job that fails on such a file needs a change of the rules in that module. A new folder below `scripts/verification/` needs its check in `checkDirectories`.
 

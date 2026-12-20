@@ -94,6 +94,7 @@ export function reusableArtifact(artifacts: readonly Artifact[], name: string): 
   return found && { run: found.workflow_run.id, artifact: found.id };
 }
 
+const json = (body: ArrayBuffer) => JSON.parse(Buffer.from(body).toString());
 async function github(pathname: string): Promise<ArrayBuffer> {
   const child = Bun.spawn(["gh", "api", `repos/${process.env.GITHUB_REPOSITORY}/${pathname}`], { stdout: "pipe", stderr: "pipe", timeout: 30000 });
   const [body, problem, status] = await Promise.all([new Response(child.stdout).arrayBuffer(), new Response(child.stderr).text(), child.exited]);
@@ -103,17 +104,39 @@ async function github(pathname: string): Promise<ArrayBuffer> {
   return body;
 }
 
+/**
+ * A manual run checks everything again. A tag reuses results only when its commit is on main: main accepts a commit
+ * only after its `verify` job passed. The build job still builds the archives of a tag from source, and `verify`
+ * compares their bytes with the archives that the browser jobs tested.
+ */
+export async function mayReuse(run: { event?: string; ref?: string }, compareWithMain: () => Promise<string>): Promise<boolean> {
+  if (run.event === "workflow_dispatch") {
+    return false;
+  }
+  if (!run.ref?.startsWith("refs/tags/")) {
+    return true;
+  }
+  try {
+    return ["identical", "behind"].includes(await compareWithMain());
+  } catch (error) {
+    // Without an answer every job runs, which is always correct.
+    console.warn(String(error));
+    return false;
+  }
+}
+
 const readTracked = (file: string) => fs.readFileSync(path.join(repositoryRoot, file), "utf8");
 
 async function plan(): Promise<void> {
   const keys = jobKeys(trackedFiles(), readTracked);
   const reused: Record<string, Reused> = {};
-  if (process.env.ACME_REUSE_RESULTS === "1") {
+  const run = { event: process.env.GITHUB_EVENT_NAME, ref: process.env.GITHUB_REF };
+  if (await mayReuse(run, async () => json(await github(`compare/main...${process.env.GITHUB_SHA}`)).status)) {
     await Promise.all(
       Object.entries(keys).map(async ([job, key]) => {
         const name = `passed-${job}-${key}`;
         try {
-          const answer = JSON.parse(Buffer.from(await github("actions/artifacts?per_page=10&name=" + name)).toString()) as { artifacts: Artifact[] };
+          const answer = json(await github("actions/artifacts?per_page=10&name=" + name)) as { artifacts: Artifact[] };
           const found = reusableArtifact(answer.artifacts, name);
           if (found) {
             reused[job] = found;
@@ -125,7 +148,7 @@ async function plan(): Promise<void> {
       }),
     );
   }
-  const result = planJobs(keys, reused, process.env.GITHUB_EVENT_NAME !== "pull_request");
+  const result = planJobs(keys, reused, run.event !== "pull_request");
   for (const job of Object.keys(keys)) {
     console.log(reused[job] ? `${job}: reuses run ${reused[job].run}` : job + ": runs");
   }
