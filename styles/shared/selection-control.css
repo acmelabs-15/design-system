@@ -9,6 +9,7 @@
 .native:focus-visible + .indicator { box-shadow:var(--ds-focus-ring); }
 .content { display:flex; flex-direction:column; gap:4px; }
 [part=description] { color:var(--ds-gray-900); font-size:12px; }
+.selection-label[data-disabled] [part=description] { color:inherit; }
 [hidden] { display:none; }
 .selection-label[data-size=small] { font-size:12px; }
 .selection-label[data-size=small] .control { inline-size:14px; block-size:14px; }

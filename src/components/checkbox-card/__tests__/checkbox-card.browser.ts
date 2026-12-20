@@ -16,7 +16,7 @@ document.body.innerHTML = `<style>body{margin:24px;font-family:system-ui}main{di
 ${tags.flatMap((tag) => sizes.map((size) => `<${tag} id="${tag}-${size}" size="${size}" value="${size}">${square("start", 16)}${text}${square("end", 16)}</${tag}>`)).join("")}
 ${tags.map((tag) => `<${tag} id="${tag}-tall" value="tall">${square("start", 40)}${text}</${tag}>`).join("")}
 ${tags.map((tag) => `<${tag} id="${tag}" value="state">${text}</${tag}>`).join("")}
-<acme-checkbox id="checkbox">Email me</acme-checkbox></main>`;
+<acme-checkbox id="checkbox">Email me<span slot="description">At most once a week.</span></acme-checkbox></main>`;
 
 const inside = (host: Element, selector: string) => host.shadowRoot!.querySelector<HTMLElement>(selector)!;
 const center = (element: Element) => {
@@ -46,7 +46,7 @@ Object.assign(window, {
       const items = { start: card.querySelector("[slot=start]"), end: card.querySelector("[slot=end]"), indicator: inside(card, ".indicator") };
       return Object.fromEntries(Object.entries(items).flatMap(([name, item]) => (item ? [[name, center(item) - middle]] : [])));
     },
-    /** Sets one element's states, then reads the border, ring and indicator colors. */
+    /** Sets one element's states, then reads the border, ring, indicator and text colors. */
     async paint(id: string, states: Record<string, boolean>) {
       const host = document.getElementById(id) as AcmeCheckboxCard;
       Object.assign(host, { checked: false, indeterminate: false, invalid: false, disabled: false }, states);
@@ -60,6 +60,8 @@ Object.assign(window, {
         indicatorBorder: indicator.borderTopColor,
         indicatorBackground: indicator.backgroundColor,
         indicatorColor: indicator.color,
+        label: getComputedStyle(inside(host, "[part=label]")).color,
+        description: getComputedStyle(inside(host, "[part=description]")).color,
         tokens: {
           border: color(host, "var(--border)"),
           accent: color(host, "var(--accent)"),
