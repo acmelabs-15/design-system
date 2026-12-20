@@ -59,7 +59,7 @@ Status: in progress. The [plan](plan.md) owns decisions and risks. Current execu
 - [x] Every job has a key from the files that it can read, and it runs without all other files.
 - [x] `verify` accepts a skipped job only when the plan reuses its result, and it still proves the complete browser plan.
 - [x] A release and a manual run reuse nothing.
-- [ ] The complete run passes in GitHub Actions.
+- [x] The complete run passes in GitHub Actions, each job without the files that its key leaves out.
 - [ ] A change of documentation alone reuses every result, and its duration is recorded.
 - [ ] Peter approves the merge.
 
