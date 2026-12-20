@@ -7,7 +7,7 @@ This index routes the shared design-system contracts and the approved maintainer
 | Shorter CI runs | In progress, 2026-12-19 | No contract change; [plan](../tasks/plan.md), [tasks](../tasks/todo.md), [research](../docs/research/22-ci-duration.md) |
 | MCP dependency advisory, [issue #9](https://github.com/acmelabs-15/design-system/issues/9) | Completed 2026-10-27; 0.3.3 published; issue closed | No contract change; [plan](../tasks/done/mcp-dependency-advisory/plan.md), [tasks](../tasks/done/mcp-dependency-advisory/todo.md), [release record](../docs/releases/0.3.3.md) |
 | Maintainer workflow | Completed and merged, 2026-10-22 | [Maintainer workflow](SPEC-maintainer-workflow.md), [plan](../tasks/done/maintainer-workflow/plan.md), [tasks](../tasks/done/maintainer-workflow/todo.md) |
-| Released design system | Version 0.3.3 is the latest release; converted contracts retain whole-set approval and explicit later resolutions | [Design-system contract](SPEC-design-system.md), [release record](../docs/releases/0.3.3.md) |
+| Released design system | Version 0.3.4 is the latest release; converted contracts retain whole-set approval and explicit later resolutions | [Design-system contract](SPEC-design-system.md), [release record](../docs/releases/0.3.3.md) |
 
 The [current status](../docs/STATUS.md) owns activation, progress and the active task. Design approval, released implementation and present verification results are distinct.
 
