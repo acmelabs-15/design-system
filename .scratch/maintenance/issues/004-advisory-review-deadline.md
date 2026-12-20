@@ -30,3 +30,5 @@ Any package or product change follows its approved scope. Preserve rejection of 
 | `tar` 7.5.22, bundled in `npm` | Disposition until 2027-01-20. npm 12.2.3, the newest, still bundles 7.5.22; the fix is in 8.0.2. The release scripts give npm only archives that this repository builds. |
 
 The audit no longer reports the two dispositions that expired on 2026-11-20. GitHub withdrew the `braces` advisory on 2026-10-23. Both stay expired, so a finding that comes back blocks again. Before the new deadline, check whether an npm release bundles `tar` 8.0.2 or newer.
+
+2026-12-20: scripts/release.ts changed, so the `tar` disposition was reviewed again. The command that gives npm an archive is the same, with the same reviewed archives as its only input; only the order of the uploads and the wait changed. The deadline stays 2027-01-20.

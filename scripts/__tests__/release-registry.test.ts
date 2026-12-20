@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { publishInDependencyOrder, waitForPublishedArchive } from "../release-registry";
+import { publishInDependencyOrder, uploadAccepted, waitForPublishedArchive } from "../release-registry";
 import type { ArchiveRecord } from "../release-policy";
 
 const archive: ArchiveRecord = { name: "@acmelabs/design-system-react", version: "0.3.0", filename: "acmelabs-design-system-react-0.3.0.tgz", sha512: "a".repeat(128), blockers: [] };
@@ -134,4 +134,13 @@ test("a failed package stops only the packages that require it, and the release 
 test("a registry that does not answer for a moment does not end the wait", async () => {
   const answers = [async () => ({ status: 503 }), () => Promise.reject(new Error("network")), async () => ({ status: 200, metadata: metadata() })];
   await expect(waitForPublishedArchive(archive, { attempts: 3, wait: noWait, read: () => answers.shift()!() })).resolves.toBeUndefined();
+});
+
+test("only a version that npm already holds counts as uploaded after a refused upload", () => {
+  const refused = (text: string) => uploadAccepted({ status: 1, stderr: "npm error code E409\nnpm error 409 Conflict - PUT https://registry.npmjs.org/ - " + text });
+  expect(uploadAccepted({ status: 0, stderr: "" })).toBe(true);
+  expect(refused("Cannot publish over previously staged version")).toBe(true);
+  expect(uploadAccepted({ status: 1, stderr: "npm error You cannot publish over the previously published versions: 0.3.4." })).toBe(true);
+  expect(refused("Failed to save packument")).toBe(false);
+  expect(uploadAccepted({ status: 1, stderr: "npm error code E401" })).toBe(false);
 });

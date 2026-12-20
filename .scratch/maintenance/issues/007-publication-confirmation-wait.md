@@ -30,7 +30,7 @@ A rerun is safe only after npm serves every uploaded version. A rerun before tha
 
 - The job waits up to an hour for each review, so nobody has to rerun it. A moment without an answer from npm does not end the wait.
 - The old wait of one minute protected nothing that a longer wait loses: the job still compares the bytes and the provenance of each public package.
-- A failed package stops only the packages that require it. A rerun uploads only what npm does not serve yet.
+- A failed package stops only the packages that require it. A rerun uploads only what npm does not serve yet, and a version that npm still reviews counts as uploaded.
 
 Unit tests cover the order, a delayed answer, a failure and a rerun. The first release after 0.3.4 is the first real use. That release must also show that npm accepts the identity of the job for an upload that starts several minutes after the first one.
 

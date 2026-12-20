@@ -19,7 +19,7 @@ import {
   type ReleaseRecord,
 } from "./release-policy";
 import { npmCommand, verifyNpmCli } from "./release-npm";
-import { publishInDependencyOrder, waitForPublishedArchive } from "./release-registry";
+import { publishInDependencyOrder, uploadAccepted, waitForPublishedArchive } from "./release-registry";
 import { assertArchiveFileBudget } from "./package-contents";
 
 export async function archiveManifest(file: string): Promise<ReleasePackage> {
@@ -133,7 +133,7 @@ export async function publishRelease(directory: string): Promise<void> {
         ["publish", path.join(directory, "archives", archive.filename), "--access=public", "--provenance", "--ignore-scripts", "--loglevel=warn", "--registry=https://registry.npmjs.org"],
         { env: publicationEnvironment(process.env) },
       );
-      if (result.status !== 0) {
+      if (!uploadAccepted(result)) {
         throw new Error("Publication failed: " + result.stderr);
       }
       console.log(`${archive.name}@${archive.version} uploaded; npm reviews it`);

@@ -62,6 +62,14 @@ export async function waitForPublishedArchive(archive: ArchiveRecord, options: C
   );
 }
 
+/**
+ * A restarted job can upload a version that npm holds already, in review or public. npm refuses that upload, and the
+ * version still counts as uploaded: the confirmation compares its bytes with the reviewed archive.
+ */
+export function uploadAccepted({ status, stderr }: { status: number; stderr: string }): boolean {
+  return status === 0 || /cannot publish over (?:the )?previously (?:staged|published) version/i.test(stderr);
+}
+
 type PublicationSteps = { upload: (archive: ArchiveRecord) => Promise<void>; confirm: (archive: ArchiveRecord) => Promise<void> };
 /**
  * Upload each package when every package that it requires is public, so no consumer gets a package whose exact core
