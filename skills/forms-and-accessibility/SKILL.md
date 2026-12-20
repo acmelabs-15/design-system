@@ -4,7 +4,7 @@ description: Compose accessible forms with @acmelabs/design-system native contro
 license: MIT
 metadata:
   library: "@acmelabs/design-system"
-  library_version: "0.3.4"
+  library_version: "0.3.5"
   type: "sub-skill"
 ---
 
