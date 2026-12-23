@@ -257,15 +257,15 @@ Every task: runs start only through the gate script of the [plan](plan.md#effort
 
 ## Task 19: Render texts only when the language changes: all other components
 
-**Description:** The other components with their own subscription use the controller of task 18. Ten components read the locale without a subscription and get it now: Pagination, Code Block, Snippet, Show, Disabled Wall, Feedback, Sparkline, Markdown, Video and Toast Viewport. The [evidence](../docs/verification/component-performance/collections.md), part 4, has the complete list.
+**Description:** The other components with their own subscription use the controller of task 18. Ten components read the locale without a subscription and get it now: Pagination, Code Block, Snippet, Show, Disabled Wall, Feedback, Sparkline, Markdown, Video and Toast Viewport. The [evidence](../docs/verification/component-performance/collections.md), part 4, has the complete list. On 2026-12-23 the source showed the same fault in six more files: the Pagination actions, Pagination Page Size, Pagination Position, Toast, Flow Diagram, and the shared base of Radio Group and Segmented Control. They get it too.
 
 **Acceptance criteria:**
-- [ ] The ten components show the new language after a locale change. Today they keep the old one.
-- [ ] No component subscribes to the whole Theme scope for its locale.
+- [x] The ten components, and the components of the six files, show the new language after a locale change. Today they keep the old one.
+- [x] No component subscribes to the whole Theme scope for its locale. Dialog, Drawer, Toggle Tip and the shared help of Tooltip and Hover Card follow it for their open content.
 
 **Verification:** `bun test` with one table test over the ten components.
 
-**Files likely touched:** about 32 component files, one or two lines each.
+**Files likely touched:** 38 files, one or two lines each.
 
 **Scope:** Mechanical. It is wider than five files, because every file gets the same small change. It starts after tasks 08 to 12, which change some of the same files.
 
