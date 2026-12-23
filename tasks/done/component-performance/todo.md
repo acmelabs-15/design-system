@@ -274,4 +274,4 @@ Every task: runs start only through the gate script of the [plan](plan.md#effort
 - [x] The complete gate passes once, in CI on the pull request: `bun run check`. All 18 checks of pull request 33 pass on 16cecf1c1.
 - [x] A review of the whole change with brain:code-review-and-quality has no open finding. Five reviewers read it on 2026-12-23, and one of them read the corrections again. Every required finding is corrected with a test. The optional ones are corrected, or issue 014 and issue 017 hold them. Three stay as they are: Steps repairs its tab entry in its own way, `ownSlotsOnly` stays an option, and the watcher for names stays in its file.
 - [x] Research 25, STATUS and issue 014 describe the result. The plan and the tasks move to tasks/done/component-performance/.
-- [ ] Peter decides on the pull requests and on a release. Peter chose one pull request on 2026-12-23. STATUS holds the release decision.
+- [x] Peter decides on the pull requests and on a release. On 2026-12-23 Peter chose one pull request, approved its merge and asked for [release 0.3.6](../../../docs/releases/0.3.6.md).
