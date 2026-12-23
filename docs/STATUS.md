@@ -14,7 +14,7 @@ Peter starts `/brain:setup-brain` to move this workspace to brain's current layo
 
 ## Red checks
 
-None in the dependency audit: the findings of December 2026 are resolved, and [issue 004](../.scratch/maintenance/issues/004-advisory-review-deadline.md) holds each resolution. The disposition for the `tar` copy inside npm expires on 2027-01-20.
+None. The dependency audit passes with reviewed exceptions for `tar`, `http-cache-semantics` and `promzard`, which npm bundles, and for `parse5` of the Lit compiler. They expire on 2027-01-20; [issue 004](../.scratch/maintenance/issues/004-advisory-review-deadline.md) holds each reason.
 
 ## Working tree
 
