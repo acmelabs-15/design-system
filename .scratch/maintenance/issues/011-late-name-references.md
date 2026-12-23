@@ -12,6 +12,7 @@ A component refers to an element by ID or label, and that element arrives after 
 - Calendar keeps the name "Dates" when its label arrives later.
 - Tooltip drops the authored description of its control when the described element arrives later.
 - Table does not become a named region when an element reference is set or arrives later. Scroll Viewport reads the same way; that case is read in the source only.
+- Menu Trigger does not get `aria-controls` when its Menu Content arrives later. Read in the source during task 14. In release 0.3.5 a Menu Trigger with an authored ID got it by accident, because every new element repainted it.
 
 The shared watcher of task 14 of the component performance plan does not solve these cases. Each component stores the result once.
 

@@ -11,6 +11,7 @@ Owner: Peter
 - **One measuring step for more components.** Scroll Area, Snippet, Middle Truncate, Sparkline, Chart and the selection indicator of Tabs and Segmented Control can join the step of task 17. A first render needs a trigger before the paint ([evidence](../../../docs/verification/component-performance/forced-layouts.md), part 3).
 - **TOC** reads its whole source again at each class or style change ([evidence](../../../docs/verification/component-performance/page-watchers.md), part 4).
 - **One pass for a batch of members.** After tasks 06 to 08 the work still grows with the square, because each joining member starts a pass. This needs its own design.
+- **An open Menu during its animation.** The animation writes a style on Menu Content in each frame, and the overlay theme reads all 439 tokens again after each write. Found in task 02. It costs the same on every page.
 
 ## Completion
 
