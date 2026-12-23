@@ -104,6 +104,10 @@ class SourceWatcher {
         );
       }
     }
+    // Most changes of a page touch no ID and no label. They must not cost more on a page with more form controls.
+    if (!renamed.size && !ids.size && !labelled.size && !labels.size) {
+      return;
+    }
     const affected = ({ host, ...sources }: Sources): boolean => {
       if ([...sources.ids].some((id) => ids.has(id))) {
         return true;
@@ -112,7 +116,7 @@ class SourceWatcher {
         return false;
       }
       const own = attributeOf(host, "id");
-      return renamed.has(host) || (!!own && (ids.has(own) || labelled.has(own))) || labelsAround(host).some((label) => labels.has(label));
+      return renamed.has(host) || (!!own && (ids.has(own) || labelled.has(own))) || (!!labels.size && labelsAround(host).some((label) => labels.has(label)));
     };
     const repaints = [...this.components].filter(([, sources]) => affected(sources));
     for (const [paint] of repaints) {
