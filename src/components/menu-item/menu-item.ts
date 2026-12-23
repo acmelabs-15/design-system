@@ -140,6 +140,9 @@ export class AcmeMenuItem extends AcmeSemanticElement {
       root.setAttribute("aria-checked", String(this.checked));
     }
     root.setAttribute("aria-disabled", String(this.disabled));
+  }
+  protected semanticUpdated() {
+    const root = this.semanticTarget!;
     if (this.submenu) {
       root.setAttribute("aria-haspopup", "menu");
       root.setAttribute("aria-expanded", String(this.submenu.open));
