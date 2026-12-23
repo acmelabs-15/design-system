@@ -1,6 +1,7 @@
 import { createAtom } from "@tanstack/lit-store";
 import type { ReactiveController, ReactiveElement } from "lit";
 import { responsiveStyleDelivery } from "../generated/responsive-styles";
+import { cancelLayout, scheduleLayout, type LayoutStep } from "./layout-batch";
 import { stackSeparatorRectangles, type StackRectangle } from "./stack-geometry";
 import { StoreSelector } from "./store-connection";
 
@@ -27,7 +28,7 @@ export class StackSeparators implements ReactiveController {
   private observedMembers: Element[] = [];
   private readonly values = new Map<string, OwnedValue>();
   private cleanup: (() => void)[] = [];
-  private frame?: { view: Window; id: number };
+  private view?: Window;
   private diagnostic?: string;
   constructor(
     private host: ReactiveElement,
@@ -37,20 +38,15 @@ export class StackSeparators implements ReactiveController {
     new StoreSelector(host, () => this.state);
   }
   schedule = (): void => {
-    if (!this.connected || !this.options.enabled() || this.frame) {
+    if (!this.connected || !this.options.enabled()) {
       return;
     }
     const view = this.host.ownerDocument.defaultView;
     if (!view) {
       return;
     }
-    this.frame = {
-      view,
-      id: view.requestAnimationFrame(() => {
-        this.frame = undefined;
-        this.measure();
-      }),
-    };
+    this.view = view;
+    scheduleLayout(view, this, () => this.measure());
   };
   private write(property: string, value: string): void {
     if (!this.root) {
@@ -121,28 +117,29 @@ export class StackSeparators implements ReactiveController {
     fonts?.addEventListener("loadingdone", this.schedule);
     this.cleanup.push(() => fonts?.removeEventListener("loadingdone", this.schedule));
   }
-  private measure(): void {
+  private clear = (): void => {
+    this.restore();
+    this.geometry.set(empty);
+  };
+  /** Reads the members and the gaps, then writes the gaps, then reads the boxes that they give. */
+  private measure(): LayoutStep | null {
     if (!this.connected || !this.options.enabled() || !this.root || !this.slot) {
-      return;
+      return null;
     }
     const root = this.root,
       view = this.host.ownerDocument.defaultView;
     if (!view) {
-      return;
+      return null;
     }
     const assigned = this.slot.assignedNodes({ flatten: true });
     if (assigned.some((node) => node.nodeType === 3 && !!node.textContent?.trim())) {
       this.warn("Automatic separators require element children; text remains ordinary Stack content.");
-      this.restore();
-      this.geometry.set(empty);
-      return;
+      return this.clear;
     }
     const children = assigned.filter((node): node is Element => node.nodeType === 1);
     if (children.some((child) => view.getComputedStyle(child).display === "contents")) {
       this.warn("Automatic separators require each child to have its own rendered box.");
-      this.restore();
-      this.geometry.set(empty);
-      return;
+      return this.clear;
     }
     this.diagnostic = undefined;
     const members = children.filter((child) => {
@@ -163,8 +160,15 @@ export class StackSeparators implements ReactiveController {
     const vertical = computed.flexDirection.startsWith("column");
     const gap = (value: string) => (value === "normal" ? "0px" : value);
     const thickness = "max(0px, var(--acme-stack-separator-width, 1px))";
-    this.write(rowGap, vertical ? `calc(2 * (${gap(authored.rowGap)}) + ${thickness})` : gap(authored.rowGap));
-    this.write(columnGap, vertical ? gap(authored.columnGap) : `calc(2 * (${gap(authored.columnGap)}) + ${thickness})`);
+    const row = vertical ? `calc(2 * (${gap(authored.rowGap)}) + ${thickness})` : gap(authored.rowGap),
+      column = vertical ? gap(authored.columnGap) : `calc(2 * (${gap(authored.columnGap)}) + ${thickness})`;
+    return () => {
+      this.write(rowGap, row);
+      this.write(columnGap, column);
+      return () => this.place(root, view, members, computed, vertical);
+    };
+  }
+  private place(root: HTMLElement, view: Window, members: readonly Element[], computed: CSSStyleDeclaration, vertical: boolean): void {
     const bounds = root.getBoundingClientRect(),
       pixels = (value: string) => Number.parseFloat(value) || 0;
     const leftBorder = pixels(computed.borderLeftWidth),
@@ -224,10 +228,8 @@ export class StackSeparators implements ReactiveController {
     this.geometry.set(Object.freeze({ vertical, rectangles: Object.freeze(rectangles) }));
   }
   private stop(): void {
-    if (this.frame) {
-      this.frame.view.cancelAnimationFrame(this.frame.id);
-      this.frame = undefined;
-    }
+    cancelLayout(this.view, this);
+    this.view = undefined;
     this.resize?.disconnect();
     this.resize = undefined;
     this.observedMembers = [];
