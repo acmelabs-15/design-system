@@ -33,7 +33,9 @@ export class AcmeStepTrigger extends AcmeSemanticElement {
   private get button() {
     return this.renderRoot?.querySelector<HTMLButtonElement>("button") ?? undefined;
   }
-  private readonly binding = new StepsBinding(this, { kind: "trigger", value: () => this.key, disabled: () => this.item.get().part?.disabled() ?? true, target: () => this.button });
+  private readonly binding = new StepsBinding(this, { kind: "trigger", value: () => this.key, disabled: () => this.item.get().part?.disabled() ?? true, target: () => this.button }, () =>
+    this.item.get().part?.currentOwner(),
+  );
   private get disabled() {
     return !this.binding.current?.valid(this.key) || this.binding.record.disabled() || this.item.get().part?.currentOwner() !== this.binding.current;
   }
