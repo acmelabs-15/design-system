@@ -39,7 +39,7 @@ No public interface, appearance or specification changes.
 | 09 | Update only the Steps that change | task | resolved | — | ac96424ef, merged on 2026-12-22; steps suite 16 of 16 in Chromium; one change renders at most 6 elements |
 | 10 | Update only the options that change in Select, Multi Select and Combobox | task | resolved | 07 | 5cda3b1cb, merged in cd90c9f82; combobox suite passes in Chromium; one selection renders at most 4 elements |
 | 11 | Update only the members that change in Command Menu and Accordion | task | resolved | — | 706e3f2a3, merged on 2026-12-22; command-menu 16 of 16 and accordion 23 of 23 in Chromium; at most 5 renders each |
-| 12 | Update only the members that change in Tree View, Timeline, Breadcrumbs and Pin Input | task | open | — | — |
+| 12 | Update only the members that change in Tree View, Timeline, Breadcrumbs and Pin Input | task | resolved | — | 857d96260, merged in 9dc5cd0ea; 13 unit tests pass, no type error; one change with 40 members renders at most 4 members in each of the four |
 | 13 | Checkpoint: collections | checkpoint | open | 05, 06, 07, 08, 09, 10, 11, 12 | — |
 | 14 | Repaint accessible names only when their source changes | task | resolved | — | e1658c2b7, merged in bcbf6766e; input 13 of 13 in Chromium and WebKit, calendar 28 of 28, tooltip 23 of 23; 698 unit tests pass, no type error |
 | 15 | Keep style rules once per layout component class | task | resolved | — | e447648ac, merged in f3d5b66c6; 679 unit tests pass, no type error |

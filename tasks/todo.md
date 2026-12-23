@@ -165,8 +165,8 @@ Every task: runs start only through the gate script of the [plan](plan.md#effort
 **Description:** Add a comparison to the derived value that each member reads. The Tree View test uses `items`.
 
 **Acceptance criteria:**
-- [ ] One change in a collection of 40 renders at most 4 members. Today about 41 to 43.
-- [ ] The page looks the same after each change: the unit tests compare text and state attributes of all members.
+- [x] One change in a collection of 40 renders at most 4 members. Today about 41 to 43.
+- [x] The page looks the same after each change: the unit tests compare text and state attributes of all members.
 
 **Verification:** `bun test` for the four components. Checkpoint 13 runs the tree-view and pin-input suites.
 
