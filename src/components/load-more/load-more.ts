@@ -10,7 +10,7 @@ import { message, MessageUpdates } from "../../shared/messages";
  * @fires {CustomEvent<{action:"load-more"}>} acme-request - A user requests more results.
  */
 export class AcmeLoadMore extends AcmeActionElement {
-  private readonly messageUpdates = new MessageUpdates(this);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   protected get fallbackAppearance() {
     return { variant: "secondary" };
   }

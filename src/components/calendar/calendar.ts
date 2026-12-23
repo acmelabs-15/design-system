@@ -238,7 +238,7 @@ export class AcmeCalendar extends AcmeFormElement<CalendarValue> {
   private surface?: HTMLDialogElement;
   private restoreFocus = true;
   private focusPending = false;
-  private readonly messageUpdates = new MessageUpdates(this);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   private get zone() {
     return this.timeZone ?? getLocalTimeZone();
   }

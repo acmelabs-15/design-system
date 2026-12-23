@@ -154,7 +154,7 @@ export class AcmeCommandMenu extends AcmeElement {
   private readonly provider = new ContextProvider(this, { context: commandContext, initialValue: this.owner });
   private readonly updates = new StoreSelector(this, () => this.state);
   private readonly rankingUpdates = new StoreSelector(this, () => this.ranked);
-  private readonly messageUpdates = new MessageUpdates(this);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   private readonly participants = new ComposedParticipants(this, {
     owner: this.owner,
     parts: () => this.parts.get(),

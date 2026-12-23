@@ -38,7 +38,7 @@ export class AcmeKbd extends AcmeTypographyElement {
     this.authoredKeys = owned;
     this.requestUpdate("keys", previous);
   }
-  private readonly messageUpdates = new MessageUpdates(this);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   attributeChangedCallback(name: string, previous: string | null, value: string | null): void {
     if (name === "keys") {
       try {

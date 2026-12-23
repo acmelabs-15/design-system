@@ -18,7 +18,7 @@ import { showMoreStructureCss } from "../../generated/components/show-more/show-
 export class AcmeShowMore extends AcmeActionElement {
   static styles = [...AcmeActionElement.styles, showMoreStructureCss];
   @atomState() @property({ noAccessor: true, type: Boolean, reflect: true }) expanded = false;
-  private readonly messageUpdates = new MessageUpdates(this);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   private readonly rotation = new SpringValue(
     this,
     () => (this.expanded ? 180 : 0),

@@ -17,7 +17,7 @@ export abstract class AcmePaginationAction extends AcmeActionElement {
     super();
     this.binding = new PaginationBinding(this, { target: () => this.control, page: () => this.destination });
   }
-  private readonly messageUpdates = new MessageUpdates(this);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   protected get destination(): number | undefined {
     return this.binding?.current?.view.get()[this.direction === "previous" ? "previous" : "next"];
   }

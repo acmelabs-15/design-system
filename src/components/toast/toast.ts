@@ -72,7 +72,7 @@ export class AcmeToast extends AcmeSemanticElement {
     return !!this.entry && this.geometry.visible && (this.binding.current?.view.get().active ?? true);
   }
   private readonly entriesSource = new StoreSelector(this, () => this.runtime?.entries);
-  private readonly messageUpdates = new MessageUpdates(this);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   private readonly places = new Places(this, { places: [""] });
   @atomState() private ready = false;
   @atomState() private naturalHeight = 0;

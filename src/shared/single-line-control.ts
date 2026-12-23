@@ -48,7 +48,7 @@ export abstract class AcmeSingleLineControl extends AcmeTextControl {
     return PLACES;
   }
   protected readonly places = new Places(this, { places: this.trackedPlaces });
-  private readonly messageUpdates = new MessageUpdates(this);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   protected text(key: string, fallback: string) {
     return message(this.themeContext.scope.effective.get().locale, key, fallback);
   }

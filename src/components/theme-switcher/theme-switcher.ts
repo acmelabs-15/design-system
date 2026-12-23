@@ -43,7 +43,7 @@ export class AcmeThemeSwitcher extends AcmeSemanticElement {
     this.requestUpdate("size", old);
   }
   @atomState() @property({ type: Boolean, noAccessor: true }) disabled = false;
-  private readonly messageUpdates = new MessageUpdates(this);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   private text(key: string, fallback: string) {
     return message(this.themeContext.scope.effective.get().locale, "themeSwitcher." + key, fallback);
   }

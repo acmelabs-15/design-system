@@ -29,7 +29,7 @@ export type { PinInputType } from "../../shared/pin-value";
 export class AcmePinInput extends AcmeReadOnlyFormElement<readonly string[], Extra> {
   static styles = [sharedCss, pinInputStructureCss];
   static shadowRootOptions = { ...AcmeReadOnlyFormElement.shadowRootOptions, delegatesFocus: true };
-  private readonly messageUpdates = new MessageUpdates(this);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   private text(key: string, fallback: string) {
     return message(this.themeContext.scope.effective.get().locale, key, fallback);
   }

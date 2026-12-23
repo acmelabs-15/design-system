@@ -37,7 +37,7 @@ export class AcmeMarkdown extends AcmeElement {
   private readonly outputSlot = this.ownerDocument.createElement("slot");
   private readonly prose = this.ownerDocument.createElement("div");
   private readonly lightStyles = new RootStyles(this, [markdownLightCss]);
-  private readonly messageUpdates = new MessageUpdates(this);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   @atomState() private fragmentPrefix = this.identity;
   private readonly parsed = createAtom(() => {
     try {

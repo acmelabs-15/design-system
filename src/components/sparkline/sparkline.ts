@@ -68,7 +68,7 @@ export class AcmeSparkline extends AcmeElement {
     }),
   );
   private readonly updates = new StoreSelector(this, () => this.prepared);
-  private readonly messageUpdates = new MessageUpdates(this);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   private readonly plot = new ChartSurface(
     this,
     () => this.renderRoot?.querySelector<HTMLElement>("[part=root]") ?? undefined,

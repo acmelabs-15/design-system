@@ -61,7 +61,7 @@ export class AcmeSnippet extends AcmeElement {
     this.requestUpdate("size", old);
   }
   private readonly places = new Places(this, { places: ["start", "end"] });
-  private readonly messageUpdates = new MessageUpdates(this);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   private get sourceText() {
     return typeof this.text === "string" ? this.text : this.text.join("\n");
   }

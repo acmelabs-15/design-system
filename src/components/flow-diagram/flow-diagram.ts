@@ -116,7 +116,7 @@ export class AcmeFlowDiagram extends AcmeElement {
     return outgoing;
   });
   private readonly engine = new FlowLayout();
-  private readonly messageUpdates = new MessageUpdates(this);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   private readonly configuration = new StoreSelector(this, () => flowDiagramConfiguration);
   private readonly motionX = new SpringValue(
     this,

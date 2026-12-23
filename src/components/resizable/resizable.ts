@@ -193,7 +193,7 @@ export class AcmeResizable extends AcmeSemanticElement {
     state: this.current.get(),
   }));
   private readonly updates = new StoreSelector(this, () => this.projection);
-  private readonly messageUpdates = new MessageUpdates(this);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   private readonly participants = new ComposedParticipants(this, {
     owner: this.owner,
     parts: () => this.members.get(),

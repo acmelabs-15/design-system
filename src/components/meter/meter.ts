@@ -53,7 +53,7 @@ export class AcmeMeter extends AcmeSemanticElement {
     },
     () => readMotionSpring(this, "standard", "spatial", "default"),
   );
-  private readonly messageUpdates = new MessageUpdates(this);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   private diagnostic = "";
   protected get semanticTarget() {
     return this.renderRoot?.querySelector<HTMLElement>("[data-semantic]") ?? undefined;

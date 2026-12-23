@@ -87,7 +87,7 @@ export class AcmeCodeBlock extends AcmeSemanticElement {
   }
   @atomState() private focusedLine = 1;
   private readonly places = new Places(this, { places: ["header", "start", "end", "footer", "empty"] });
-  private readonly messageUpdates = new MessageUpdates(this);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   private readonly highlighted = createAtom(() => {
     try {
       return { lines: tokenLines(this.code, this.language), error: undefined };

@@ -5,15 +5,13 @@ import { AcmeElement, sharedCss } from "../../base";
 import { atomState } from "../../shared/atom-state";
 import { optionalString } from "../../shared/attributes";
 import { FieldRegistry, type FieldDescription } from "../../shared/field-association";
+import { composedParent } from "../../shared/composed-tree";
 import { fieldControlChange, fieldControlFor, type RegisteredFieldControl } from "../../shared/field-control";
 import { message, MessageUpdates } from "../../shared/messages";
 import { fieldStructureCss } from "../../generated/components/field/field-structure.styles";
 
 const fields = new WeakSet<Element>();
 let nextFieldId = 0;
-function parent(node: Node): Node | null {
-  return (node.nodeType === 1 ? (node as Element).assignedSlot : null) ?? node.parentNode ?? (node.nodeType === 11 && "host" in node ? (node as ShadowRoot).host : null);
-}
 /** Connects one logical control with its label, help and supplied error presentation.
  * @slot - One control, optionally wrapped for layout.
  * @slot label - The visible label.
@@ -89,7 +87,7 @@ export class AcmeField extends AcmeElement {
   private readonly registry = new FieldRegistry((message) => console.warn(this.localName, { code: "ambiguous-field", message }));
   private readonly registrations = new Map<RegisteredFieldControl, () => void>();
   private observer?: MutationObserver;
-  private readonly messageUpdates = new MessageUpdates(this);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   private nodes(name: string): Node[] {
     const slot = [...(this.renderRoot?.querySelectorAll("slot") ?? [])].find((slot) => slot.name === name);
     return slot ? slot.assignedNodes({ flatten: true }) : [...this.childNodes].filter((node) => (node.nodeType === 1 ? ((node as Element).getAttribute("slot") ?? "") === name : name === ""));
@@ -133,7 +131,7 @@ export class AcmeField extends AcmeElement {
   }
   private belongs(control: RegisteredFieldControl) {
     let slot = "";
-    for (let node: Node | null = control.host; node; node = parent(node)) {
+    for (let node: Node | null = control.host; node; node = composedParent(node)) {
       if (node === this) {
         return slot === "";
       }

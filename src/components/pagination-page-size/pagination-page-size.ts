@@ -24,7 +24,7 @@ export class AcmePaginationPageSize extends AcmeElement {
     this.requestUpdate("options", previous);
   }
   private readonly binding = new PaginationBinding(this, { target: () => this.renderRoot?.querySelector<HTMLElement>("acme-select") ?? undefined });
-  private readonly messageUpdates = new MessageUpdates(this);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   private change = (event: CustomEvent<{ value: string }>) => {
     event.stopPropagation();
     this.binding.current?.pageSize(Number(event.detail.value));
