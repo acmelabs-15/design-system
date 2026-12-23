@@ -15,6 +15,8 @@ import { flushSync } from "react-dom";
 import { Box } from "@acmelabs/design-system-react/components/box";
 import { Fieldset } from "@acmelabs/design-system-react/components/fieldset";
 import { Input } from "@acmelabs/design-system-react/components/input";
+import { Text } from "@acmelabs/design-system-react/components/text";
+import { SimpleGrid } from "@acmelabs/design-system-react/components/simple-grid";
 
 const container = document.createElement("main");
 document.body.append(container);
@@ -162,10 +164,20 @@ Object.assign(window, fixtureControls6);
 const fixtureControls7 = { eventLifetime: () => flushSync(() => root.render(h(Input, { ref, onAcmeInput: () => count++ }))) };
 Object.assign(window, fixtureControls7);
 
+const fixtureControls8 = {
+  // Each call makes new objects, as an inline prop does.
+  values: (form: "object" | "scalar", columns = 2) => {
+    const of = <Value>(value: Value) => (form === "object" ? { compact: value } : value);
+    flushSync(() => root.render(h(React.Fragment, null, h(Box, { padding: of(columns) }), h(Text, { color: of(columns === 2 ? "red" : "blue") }), h(SimpleGrid, { columns: of(columns) }))));
+  },
+};
+Object.assign(window, fixtureControls8);
+
 export type ReactFixtureWindow = typeof fixtureControls1 &
   typeof fixtureControls2 &
   typeof fixtureControls3 &
   typeof fixtureControls4 &
   typeof fixtureControls5 &
   typeof fixtureControls6 &
-  typeof fixtureControls7;
+  typeof fixtureControls7 &
+  typeof fixtureControls8;

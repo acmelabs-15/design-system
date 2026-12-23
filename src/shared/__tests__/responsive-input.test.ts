@@ -132,7 +132,7 @@ describe("equal responsive values", () => {
   });
 
   test("a skipped position is compared with the value at the same position", () => {
-    const skipped = new Array(2);
+    const skipped: number[] = [];
     skipped[1] = 4;
     expect(equalResponsiveInput(skipped, [2, 4])).toBe(false);
     expect(equalResponsiveInput(skipped, [undefined, 4])).toBe(true);
