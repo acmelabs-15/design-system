@@ -1,0 +1,79 @@
+{
+  "checkedAt": "2026-12-23T10:17:58.519Z",
+  "origin": "https://acmelabs-15.github.io/design-system/",
+  "run": "https://github.com/acmelabs-15/design-system/actions/runs/51307139439",
+  "cdn": "https://cdn.jsdelivr.net/npm/@acmelabs/design-system-browser@0.3.6/",
+  "files": [
+    {
+      "path": "index.html",
+      "sha256": "2711a802cbf5d4ad65ea26fbff47ceb9fdc1a5a50aeceb3367d8f95c4089da3f",
+      "equal": true
+    },
+    {
+      "path": "404.html",
+      "sha256": "2711a802cbf5d4ad65ea26fbff47ceb9fdc1a5a50aeceb3367d8f95c4089da3f",
+      "equal": true
+    },
+    {
+      "path": "app.js",
+      "sha256": "e4bbae5c818c91b9721d1ce907bf5e8de88ad7f442be15a3d7e01ae99838bf11",
+      "equal": true
+    },
+    {
+      "path": "styles/tokens.css",
+      "sha256": "58bf2c1ff97cfa75333c007132d21686daf40e5a0ee46aefc4f7f1bad6f94e70",
+      "equal": true
+    },
+    {
+      "path": "styles/dashboard.css",
+      "sha256": "4d4cc9aeee0c95875d154508c2f4974d2b214e90d873d1d23e3faa4a90f3a17e",
+      "equal": true
+    },
+    {
+      "path": "styles/docs.css",
+      "sha256": "52feeb01fce266964044f3669688d8826c2581e141bfba9042ff01c349f17536",
+      "equal": true
+    },
+    {
+      "path": "index.md",
+      "sha256": "3577e7952f644b228cffb8b18fc7138cbf396ed0ca7f9ebe5a2cdfd8a54d8035",
+      "equal": true
+    },
+    {
+      "path": "components/button.md",
+      "sha256": "1690c32f49d8f123d813f0102896272b8118f864729cb59a5f3b9568955b8043",
+      "equal": true
+    },
+    {
+      "path": "components/tabs.md",
+      "sha256": "bb81089cab06bcc8943306514b11308cf2c765c35d82a0bcdf3f4f8a08addc52",
+      "equal": true
+    }
+  ],
+  "cdnFiles": [
+    {
+      "path": "styles/tokens.css",
+      "sha256": "58bf2c1ff97cfa75333c007132d21686daf40e5a0ee46aefc4f7f1bad6f94e70",
+      "equal": true
+    },
+    {
+      "path": "dist/define/button.js",
+      "sha256": "91685964839f02561b69680c8ac5706c76c7aa12f20020ffb5d9da74ddd4d1e0",
+      "equal": true
+    },
+    {
+      "path": "dist/define/radio.js",
+      "sha256": "d0bef3a54c1a4daddb55181550b1297b0939f136cf7485e0188c58fbc4923e0e",
+      "equal": true
+    },
+    {
+      "path": "dist/standalone.js",
+      "sha256": "bb8eb84a85e24aa92e07259c7dc48a1dafd2e36ecf2203d4dadc75241f4675aa",
+      "equal": true
+    }
+  ],
+  "limits": [
+    "Entry files only; not a crawl of the site",
+    "No browser opened the deployed site"
+  ]
+}
