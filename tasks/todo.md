@@ -90,9 +90,9 @@ Every task: runs start only through the gate script of the [plan](plan.md#effort
 **Description:** Each group pass orders its members once with the function of task 06. The old function `selectionOrder` goes away. A change inside one member no longer checks all members.
 
 **Acceptance criteria:**
-- [ ] One pass sorts once, for each of the three components.
-- [ ] `selectionOrder` has no caller and is removed.
-- [ ] The radio and checkbox-group suites pass.
+- [x] One pass sorts once, for each of the three components.
+- [x] `selectionOrder` has no caller and is removed.
+- [x] The radio and checkbox-group suites pass.
 
 **Verification:** both suites; `bun test` for the three components.
 
@@ -105,9 +105,9 @@ Every task: runs start only through the gate script of the [plan](plan.md#effort
 **Description:** One pass of Tabs orders the tabs once and computes selection, counterparts and the tab entry once. Each Tab and Tab Panel compares its own presentation. A change inside a panel does not start a pass. `tabOrder` goes away.
 
 **Acceptance criteria:**
-- [ ] One selection with 40 Tabs renders at most 5 elements. Today 42.
-- [ ] One pass sorts once, and a change inside a panel reads no layout of the tabs.
-- [ ] The tabs check passes, with the moved tabs of task 05.
+- [x] One selection with 40 Tabs renders at most 5 elements. Today 42.
+- [x] One pass sorts once, and a change inside a panel reads no layout of the tabs.
+- [x] The tabs check passes, with the moved tabs of task 05.
 
 **Verification:** the tabs check in both engines; `bun test src/components/tabs src/components/tab src/components/tab-panel`.
 

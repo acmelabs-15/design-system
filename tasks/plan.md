@@ -33,8 +33,8 @@ No public interface, appearance or specification changes.
 | 04 | Checkpoint: Theme and overlays | checkpoint | open | 01, 02, 03 | — |
 | 05 | Test the collections of today in browser suites | task | resolved | — | cbe38ca84, merged in ac6fc5422; radio 12 of 12 and checkbox-group 4 of 4 in both engines; tabs check passes |
 | 06 | Check Radios without a group once per change | task | resolved | 05 | 3da7019d9, merged in 3a34395a1; radio 14 of 14 in Chromium; 679 unit tests pass |
-| 07 | Order the members of Radio Group, Checkbox Group and Segmented Control once | task | open | 05, 06 | — |
-| 08 | Update only the Tabs that change | task | open | 05, 06 | — |
+| 07 | Order the members of Radio Group, Checkbox Group and Segmented Control once | task | resolved | 05, 06 | 6c3a21423, merged in fcc1ac123; radio 14 of 14 and checkbox-group 4 of 4 in Chromium; 690 unit tests pass, no type error |
+| 08 | Update only the Tabs that change | task | resolved | 05, 06 | 0679fd43c, merged in 7c83243a9; tabs check passes in Chromium and WebKit; one selection renders at most 5 elements |
 | 09 | Update only the Steps that change | task | open | — | — |
 | 10 | Update only the options that change in Select, Multi Select and Combobox | task | open | 07 | — |
 | 11 | Update only the members that change in Command Menu and Accordion | task | open | — | — |
