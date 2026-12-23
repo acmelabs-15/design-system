@@ -218,8 +218,8 @@ export class AcmeSlider extends AcmeFormElement<readonly number[], Configuration
         input.setAttribute("aria-orientation", config.orientation);
         const ownName = this.thumbLabels[index] || (state.value.length === 1 ? this.ariaLabel : null);
         input.setAttribute("aria-label", ownName || this.thumbName(index));
-        input.ariaLabelledByElements = state.value.length === 1 && !ownName ? (this.ariaLabelledByElements ?? [...(super.semanticDefaults.labelledByElements ?? [])]) : null;
-        input.ariaDescribedByElements = [...(super.semanticDefaults.describedByElements ?? []), ...(this.ariaDescribedByElements ?? [])];
+        input.ariaLabelledByElements = state.value.length === 1 && !ownName ? (this.semanticReferences("aria-labelledby") ?? [...(super.semanticDefaults.labelledByElements ?? [])]) : null;
+        input.ariaDescribedByElements = [...(super.semanticDefaults.describedByElements ?? []), ...(this.semanticReferences("aria-describedby") ?? [])];
       }
     },
     validate: (state, config) => this.validation(state.value, config),
