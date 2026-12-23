@@ -6,7 +6,7 @@ Updated 2026-12-23. This file is the sole current handoff for the repository.
 
 [Release 0.3.6](releases/0.3.6.md) is published since 2026-12-23. It carries the component performance work: one added, changed or removed component makes only the affected components work. [Research 25](research/25-component-performance.md#result-2026-12-23) holds its numbers. No plan is active.
 
-The branch `fix/second-window-and-removed-renders` holds two fixes that came from an application on 0.3.6. Components of the page now work in another window, such as a pop-out ([research 15](research/15-lit-practice-review.md#components-of-the-page-in-another-window--2026-12-23)). A component no longer renders after its removal ([research 25](research/25-component-performance.md#renders-after-a-removal-2026-12-23)). No public interface changes.
+The branch `fix/second-window-and-removed-renders` holds two fixes that came from an application on 0.3.6. Components of the page now work in another window, such as a pop-out ([research 15](research/15-lit-practice-review.md#components-of-the-page-in-another-window--2026-12-23)). State behind a store selector no longer renders a component after its removal ([research 25](research/25-component-performance.md#renders-after-a-removal-2026-12-23)). No public interface changes.
 
 Brain is the only workflow plugin since 2026-12-22 ([DEC-171](decisions/DEC-171-brain-only-workflow.md)). On the same day Peter stopped the move of these records to brain's current layout ([pull request 32](https://github.com/acmelabs-15/design-system/pull/32), closed). The records stay in this layout until Peter decides otherwise. `brain plan` and `brain status` cannot read it.
 

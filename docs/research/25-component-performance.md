@@ -113,7 +113,10 @@ An application on release 0.3.6 counted renders and found some of components tha
 | Change from the list to the board | 99 of 476 | 10 of 387 |
 | Change from the board to the list | 58 of 584 | 13 of 539 |
 
-The time did not change measurably. The rest comes from direct update requests in `selection-member.ts`, `option-control.ts` and `semantic-element.ts`.
+The time did not change measurably. The change covers state behind a `StoreSelector` only. Two other sources stay:
+
+- Direct update requests in `selection-member.ts`, `option-control.ts` and `semantic-element.ts`. They cause the rest in the table.
+- Fields with `@atomState` that a component resets while it leaves. Examples are Copy Button after a copy, and an open Dialog, Drawer, Hover Card, Tooltip or Toggle Tip. A skipped request would also lose the change of a reflected attribute such as `open`, so this needs its own solution.
 
 ### Behavior that a release note must name
 

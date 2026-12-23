@@ -92,7 +92,9 @@ For a browser without native scoped registries, the tested compatibility path us
 
 ## Another window
 
-A component can move to another window of the same origin, such as a pop-out or an iframe, and back. Load the design system and create the components on one page, then move them. Load the token stylesheet in the other window too. An element that the other window creates itself stays empty, because that window does not know the components.
+A component can move to another window of the same origin, such as a pop-out or an iframe, and back. Load the design system on one page and create the components with the `document` of that page. Then append them in the other window. Load the token stylesheet there too.
+
+That window does not know the components. An element stays empty when that window creates it, for example with its own `document.createElement` or with `innerHTML`.
 
 ## React
 
