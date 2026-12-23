@@ -46,8 +46,8 @@ No public interface, appearance or specification changes.
 | 16 | Ignore equal responsive values | task | resolved | 15 | 3a91b7e5a, merged in 737551ab7; 141 unit tests of the touched files pass, no type error in the product; the React check passes 14 of 14 in Chromium and WebKit; equal values render nothing in 7 components |
 | 17 | Measure stacks and Groups in one shared step | task | resolved | — | f5983c6e2, merged in ce3fa1be2; stack suite 11 of 11, radio 14, feedback 14 and toolbar 13 in Chromium; 37 unit tests pass, no type error; 10 new Stacks and 10 new attached Groups cause at most 3 layouts each, before 21 and 11 |
 | 18 | Render texts only when the language changes: shared bases | task | resolved | — | 99dc9b6dd, merged in f856c6619; 28 unit tests of the touched files pass, no type error; an appearance or density change renders none of the six kinds, a locale change renders each once |
-| 19 | Render texts only when the language changes: all other components | task | resolved | 18 | 7b4b46bed, merged in 4ac5c0085; 731 unit tests pass, no type error in the product; 38 files follow only the language, and 16 kinds of text that stayed in the old language now change |
-| 20 | Complete checks, review and records | checkpoint | in-progress | 04, 13, 14, 16, 17, 19 | — |
+| 19 | Render texts only when the language changes: all other components | task | resolved | 18 | 7b4b46bed, merged in 4ac5c0085; 731 unit tests pass, no type error in the product; 38 files follow only the language, and 15 texts that stayed in the old language now change |
+| 20 | Complete checks, review and records | checkpoint | in-progress | 04, 13, 14, 16, 17, 19 | Review and records are done: five reviewers and a second reading, corrections merged in c4b9b2efa, 775 unit tests pass, no type error. The complete gate in CI waits for the push, which needs Peter's word |
 
 ## Order and parallel work
 
@@ -98,7 +98,7 @@ A run is one start of a test, a suite or a measurement. Unit tests and types in 
 | Checkpoint | 04, 13 | 2 each | The suites of the group in Chromium and WebKit; one timing run without other work on the computer |
 | End | 20 | none on this computer | The complete gate runs once, in CI on the pull request |
 
-That is 52 planned runs. A merge needs a run only when the merged files differ from the files that the task tested. Every new case uses the smallest page that shows the point, at most 40 members, and no waiting time.
+That is 52 planned runs. In the end there were 91, with 13 minutes in total and 53 seconds for the longest one. The corrections of the review account for 16 of them. A merge needs a run only when the merged files differ from the files that the task tested. Every new case uses the smallest page that shows the point, at most 40 members, and no waiting time.
 
 ## Risks
 
@@ -113,4 +113,4 @@ That is 52 planned runs. A merge needs a run only when the merged files differ f
 
 ## Open questions
 
-- Number of pull requests. The organization squashes each one, so three smaller ones (Theme and overlays, collections, the rest) keep a clearer history. Peter decides when the first group is ready. Nothing is pushed before that.
+- Number of pull requests. The first idea was three smaller ones. The tasks were built side by side, so their commits are mixed now, and later corrections touch several groups. One pull request is the simple way. Peter decides, and nothing is pushed before that.

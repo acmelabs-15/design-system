@@ -19,5 +19,7 @@ These issues preserve unresolved work from the released design system. The maint
 | [013: styleInputs without effect](013-style-inputs-without-effect.md) | needs-triage | Maintainer investigation |
 | [014: Performance findings outside the plan](014-performance-work-not-planned.md) | needs-triage | Peter |
 | [015: Another document before the first render](015-another-document-before-the-first-render.md) | needs-triage | Maintainer investigation |
+| [016: Dialog from a Menu Item in Safari](016-dialog-from-a-menu-item-in-safari.md) | needs-triage | Maintainer investigation |
+| [017: Walks and form control names](017-walks-and-form-control-names.md) | needs-triage | Maintainer investigation |
 
 Each issue owns its evidence and completion condition. [STATUS](../../../docs/STATUS.md) owns the active task. The [tracker adapter](../../../docs/agents/issue-tracker.md) supplies file conventions.

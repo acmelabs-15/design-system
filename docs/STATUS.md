@@ -12,7 +12,12 @@ Brain is the only workflow plugin since 2026-12-22 ([DEC-171](decisions/DEC-171-
 
 ## Next step
 
-Peter approved checkpoint 04 on 2026-12-22. All 17 tasks are resolved; the table of the [plan](../tasks/plan.md) holds each result. Checkpoint 13 is clear since 2026-12-23. The review of the whole change runs now; the records and the complete gate in CI follow. The next word that the work needs from Peter is the one for the push.
+All 17 tasks are built, both checkpoints are clear, and the review has no open finding ([result](research/25-component-performance.md#result-2026-12-23)). What is left is the end of [checkpoint 20](../tasks/todo.md#checkpoint-20-complete-checks-review-and-records):
+
+1. Peter allows the push and one pull request. Nothing is pushed before that.
+2. The complete gate runs once in CI on that pull request.
+3. The plan and the tasks move to `tasks/done/component-performance/`.
+4. Peter decides on the merge and on a release. The result names the behavior that a release note must mention.
 
 ## Red checks
 
@@ -20,7 +25,7 @@ None. The dependency audit passes with reviewed exceptions for `tar`, `http-cach
 
 ## Working tree
 
-The worktree `design-system-performance` holds the branch of the component performance work. The worktrees `design-system-performance-1` and `design-system-performance-2` beside it belong to its building agents. Its ignored folder `.artifacts/component-performance` holds the working notes and the probe scripts of the audit.
+The worktree `design-system-performance` holds the branch of the component performance work. The worktrees `design-system-performance-1` and `design-system-performance-2` beside it belong to its building agents. No agent works there now. They and the local branches `build/T12`, `build/T16` to `build/T19` and `build/review` can go after the merge. The ignored folder `.artifacts/component-performance` of the first worktree holds the working notes and the probe scripts of the audit.
 
 The uncommitted changes that stood in the main checkout since 2026-10-22 are saved on the local branch `backup/main-checkout-2026-12-22`. Peter decides what to keep.
 
@@ -41,6 +46,7 @@ These maintenance issues do not become resolved merely because later checks pass
 - [Dependency disposition review](../.scratch/maintenance/issues/004-advisory-review-deadline.md): the next review is due 2027-01-20.
 - [Bun lockfile entries for bundled dependencies](../.scratch/maintenance/issues/006-bun-bundled-dependency-lock.md): Bun records versions it never installs; revisit with issue 004.
 - [Build folder in the published manifest](../.scratch/maintenance/issues/008-build-path-in-package.md): harmless for consumers; a fix changes published bytes.
+- [Dialog from a Menu Item in Safari](../.scratch/maintenance/issues/016-dialog-from-a-menu-item-in-safari.md) keeps old colors after a change of the Theme, and [older walks over the page](../.scratch/maintenance/issues/017-walks-and-form-control-names.md) can loop in a form with special control names. Release 0.3.5 has both.
 - [Late name and description references](../.scratch/maintenance/issues/011-late-name-references.md), [Field label and help text](../.scratch/maintenance/issues/012-field-label-and-help.md), [styleInputs without effect](../.scratch/maintenance/issues/013-style-inputs-without-effect.md) and [performance findings outside the plan](../.scratch/maintenance/issues/014-performance-work-not-planned.md): found by the audit of 2026-12-22.
 
 ## Runtime and authorization

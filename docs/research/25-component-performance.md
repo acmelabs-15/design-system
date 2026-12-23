@@ -1,6 +1,6 @@
 # Research 25: Component performance
 
-Status: audit of 2026-12-22 on release 0.3.5, source 217c2c59f. It changed no product code. The [plan](../../tasks/plan.md) uses it; findings 1 to 8 are selected, finding 9 is not.
+Status: audit of 2026-12-22 on release 0.3.5, source 217c2c59f. The [plan](../../tasks/plan.md) selected findings 1 to 8; finding 9 stays out. The changes are built since 2026-12-23, see [Result](#result-2026-12-23). No release contains them yet.
 
 ## Scope
 
@@ -51,7 +51,7 @@ The first test version had seven new faults. The [review](../verification/compon
 - A closed Menu must keep its last tokens, because a Dialog that a Menu Item opened reads them.
 - The shadow roots around a component with a Theme inside need a watcher too.
 
-[Decision 0109](../decisions/0109-theme-resolution-architecture.md) leaves these rules to the design system, so no decision changes.
+[Decision 0109](../decisions/0109-theme-resolution-architecture.md#late-themes-2026-12-23) leaves slots, moves and overlays to the design system. The plan adds one duty: a Theme that arrives late tells the components inside it. The decision records that.
 
 ## Context and TanStack Store
 
@@ -71,6 +71,45 @@ The precision is missing on the reading side. About 5 of 150 subscriptions narro
 | Field and Checkbox Group hide a label or help text | [Issue 012](../../.scratch/maintenance/issues/012-field-label-and-help.md) |
 | `styleInputs` does nothing on Text and Button | [Issue 013](../../.scratch/maintenance/issues/013-style-inputs-without-effect.md) |
 | The fallback style node gets its nonce after its insertion | Belongs to the work on [issue #12](https://github.com/acmelabs-15/design-system/issues/12) |
+
+## Result, 2026-12-23
+
+Each number below comes from a test or from one short timing run of the final code beside the release on the same computer. The timing starts at the markup and ends when the page is ready, so it differs from the longer test of the audit.
+
+| # | Case | Release 0.3.5 | New code |
+|---|---|---|---|
+| 1 | Token reads of 10 closed Menus for one added component | 13,170 | 0 |
+| 2 | Lookups for one added component beside 200 others | 405 | 1 |
+| 1, 2 | A step of a list with a Menu in each of 24 rows | 57 ms | 10 ms |
+| 3 | 40 Radios without a group are ready | 740 ms | 41 ms |
+| 3 | 40 Tabs are ready | 1,238 ms | 76 ms |
+| 4 | Renders for one change with 40 members: Select, Tabs, Steps, Accordion | 82, 42, 82, 122 | at most 4, 5, 6, 5 |
+| 4 | Renders for one added item in a Command Menu with 40 | 86 | at most 5 |
+| 4 | Renders for one change with 40 members in Tree View, Timeline, Breadcrumbs, Pin Input | 40 to 43 | at most 4 |
+| 5 | Repaints of 20 Inputs for one unrelated element | 20 | 0 |
+| 6 | Updates of 20 elements for an equal responsive object | 20 | 0 |
+| 7 | Layouts for 10 new Stacks with `separator`, 10 attached Groups, 10 Radios | 21, 11, 10 | at most 3, at most 3, 1 |
+| 8 | Renders of an icon or an Input for a new appearance | 1 | 0 |
+
+The style rules of a layout component stand once per class now. Its memory was not measured again.
+
+Five independent reviewers read the whole change on 2026-12-23. They found four faults that the change had brought in, and each one is corrected with a test:
+
+- A walk over the page never ended in a form whose control has the name of a DOM property, for example `parentNode`.
+- Radios and Tabs lost their tab entry when their group changed inside a closed `details`.
+- A Dialog that a Menu Item had opened kept old colors after a change of the Theme.
+- An open overlay held a writable copy of the Theme scope, which decision 0109 excludes.
+
+### Behavior that a release note must name
+
+| Change | Before |
+|---|---|
+| Pagination and its parts, Code Block, Snippet, Show, Disabled Wall, Feedback, Sparkline, Markdown, Video, Toast, Toast Viewport and Flow Diagram show the new language after a change of the locale | They kept the old one |
+| Checkbox Group names its first invalid member in document order | In the order of arrival |
+| A supplied `filter` of Combobox runs again only when the query, the filter or the options change | At each render |
+| `renderContent` of a Tab Panel that stays mounted does not run again at a selection | It ran at each selection |
+| The tab entry and the arrow keys pass over Radios in a closed `details` or with `content-visibility: hidden`, while others are reachable | A hidden Radio could take both |
+| Corrected: content of a closed shadow root kept a removed Theme; an open Dialog lost its Theme when its opener left with it; Menu Trigger with an authored ID lost `aria-haspopup` and `aria-expanded`; a Button missed an element reference that arrived late; a label missed an Input when the control before it became hidden | |
 
 ## Limits
 

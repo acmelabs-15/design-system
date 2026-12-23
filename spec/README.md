@@ -4,7 +4,7 @@ This index routes the shared design-system contracts and the approved maintainer
 
 | Work | Status | Specification |
 |---|---|---|
-| Component performance | Planned, 2026-12-22 | No contract change; [plan](../tasks/plan.md), [tasks](../tasks/todo.md), [research](../docs/research/25-component-performance.md) |
+| Component performance | Built and reviewed, 2026-12-23; the complete gate in CI is open | No contract change; [plan](../tasks/plan.md), [tasks](../tasks/todo.md), [research](../docs/research/25-component-performance.md) |
 | Shorter CI runs | Completed 2026-12-20 | No contract change; [plan](../tasks/done/shorter-ci-runs/plan.md), [tasks](../tasks/done/shorter-ci-runs/todo.md), [research](../docs/research/22-ci-duration.md) |
 | MCP dependency advisory, [issue #9](https://github.com/acmelabs-15/design-system/issues/9) | Completed 2026-10-27; 0.3.3 published; issue closed | No contract change; [plan](../tasks/done/mcp-dependency-advisory/plan.md), [tasks](../tasks/done/mcp-dependency-advisory/todo.md), [release record](../docs/releases/0.3.3.md) |
 | Maintainer workflow | Completed and merged, 2026-10-22 | [Maintainer workflow](SPEC-maintainer-workflow.md), [plan](../tasks/done/maintainer-workflow/plan.md), [tasks](../tasks/done/maintainer-workflow/todo.md) |

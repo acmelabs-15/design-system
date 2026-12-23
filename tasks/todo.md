@@ -257,10 +257,10 @@ Every task: runs start only through the gate script of the [plan](plan.md#effort
 
 ## Task 19: Render texts only when the language changes: all other components
 
-**Description:** The other components with their own subscription use the controller of task 18. Ten components read the locale without a subscription and get it now: Pagination, Code Block, Snippet, Show, Disabled Wall, Feedback, Sparkline, Markdown, Video and Toast Viewport. The [evidence](../docs/verification/component-performance/collections.md), part 4, has the complete list. On 2026-12-23 the source showed the same fault in six more files: the Pagination actions, Pagination Page Size, Pagination Position, Toast, Flow Diagram, and the shared base of Radio Group and Segmented Control. They get it too.
+**Description:** The other components with their own subscription use the controller of task 18. Ten components read the locale without a subscription and get it now: Pagination, Code Block, Snippet, Show, Disabled Wall, Feedback, Sparkline, Markdown, Video and Toast Viewport. The [evidence](../docs/verification/component-performance/collections.md), part 4, has the complete list. On 2026-12-23 the source showed the same fault in five more files: the Pagination actions, Pagination Page Size, Pagination Position, Toast and Flow Diagram. They get it too, and so does the shared base of Radio Group and Segmented Control, which already followed the locale by another way.
 
 **Acceptance criteria:**
-- [x] The ten components, and the components of the six files, show the new language after a locale change. Today they keep the old one.
+- [x] The ten components, and the components of the five files, show the new language after a locale change. Today they keep the old one.
 - [x] No component subscribes to the whole Theme scope for its locale. Dialog, Drawer, Toggle Tip and the shared help of Tooltip and Hover Card follow it for their open content.
 
 **Verification:** `bun test` with one table test over the ten components.
@@ -272,6 +272,6 @@ Every task: runs start only through the gate script of the [plan](plan.md#effort
 ## Checkpoint 20: Complete checks, review and records
 
 - [ ] The complete gate passes once, in CI on the pull request: `bun run check`.
-- [ ] A review of the whole change with brain:code-review-and-quality has no open finding.
+- [x] A review of the whole change with brain:code-review-and-quality has no open finding. Five reviewers read it on 2026-12-23, and one of them read the corrections again. Every required finding is corrected with a test. The optional ones are corrected, or issue 014 and issue 017 hold them. Three stay as they are: Steps repairs its tab entry in its own way, `ownSlotsOnly` stays an option, and the watcher for names stays in its file.
 - [ ] Research 25, STATUS and issue 014 describe the result. The plan and the tasks move to tasks/done/component-performance/.
 - [ ] Peter decides on the pull requests and on a release.
