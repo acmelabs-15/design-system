@@ -14,5 +14,9 @@ These issues preserve unresolved work from the released design system. The maint
 | [008: Build folder in the published manifest](008-build-path-in-package.md) | needs-triage | Maintainer investigation |
 | [009: Resizable collapse animation in Firefox](009-resizable-collapse-animation.md) | wontfix | Maintainer investigation |
 | [010: Checkbox Card and Radio Card alignment and state outlines](010-selection-card-alignment-and-state-outlines.md) | resolved | Release 0.3.5 |
+| [011: Late name and description references](011-late-name-references.md) | needs-triage | Maintainer investigation |
+| [012: Field label and help text](012-field-label-and-help.md) | needs-triage | Maintainer investigation |
+| [013: styleInputs without effect](013-style-inputs-without-effect.md) | needs-triage | Maintainer investigation |
+| [014: Performance findings outside the plan](014-performance-work-not-planned.md) | needs-triage | Peter |
 
 Each issue owns its evidence and completion condition. [STATUS](../../../docs/STATUS.md) owns the active task. The [tracker adapter](../../../docs/agents/issue-tracker.md) supplies file conventions.

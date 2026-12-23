@@ -1,32 +1,115 @@
-# Implementation plan: shorter CI runs
+# Implementation plan: component performance
 
-Status: complete. On 2026-12-19 Peter asked to start with the browser tests and to add build caching. His selections of 2026-10-27 in [research 22](../docs/research/22-ci-duration.md) set the direction. Current execution state belongs in [STATUS](../docs/STATUS.md). Task state belongs in [todo.md](todo.md).
+Status: approved by Peter on 2026-12-22, with strict limits for tests and agents ([Effort and runs](#effort-and-runs)). He allows local commits and up to two extra local worktrees. Nothing is pushed without his word. Current execution state belongs in [STATUS](../docs/STATUS.md). The task blocks belong in [todo.md](todo.md). The audit is [research 25](../docs/research/25-component-performance.md).
 
 ## Outcome
 
-The complete verification of a code change takes about 5 minutes, and it checks the same things as before. The last run in one job took 20 to 29 minutes.
+- A new, changed or removed component makes only the affected components work, however large the page is.
+- Collections with 40 members open without a visible delay, and one change renders only the members that change.
+- Layout components need less memory, and equal responsive values cause no update.
+- Browser suites guard each result with counts, not with times.
+
+No public interface, appearance or specification changes.
 
 ## Decisions
 
-| Decision | Reason |
+| Decision | Source and reason |
 |---|---|
-| One build job hands its output to all other jobs | Every check then tests the same bytes, and no job builds twice. |
-| The two longest browser checks split by engine, then by part | Together they take about two thirds of the browser stage. WebKit is slower than Chromium, so it gets more parts. |
-| One list of checks for local runs and for CI | The complete gate has one definition. A job runs a named part of that list. |
-| `verify` proves the complete plan from the records of all jobs | Green jobs alone do not show that a check was left out or tested other archives. |
-| Checks run in Chromium and WebKit, not in Firefox | [Decision 0117](../docs/decisions/0117-browser-engines.md). It also removes the workaround that opened a new Firefox for each page. |
-| The cache key lists what the build does not read | A forgotten file then causes a needless build, never an outdated one. |
-| A tagged release never uses the build cache | Its archives must come from the source of the tag alone. `verify` compares them with the tested archives, byte for byte. |
-| A tag reuses job results when its commit is on main | Main accepts only commits that passed `verify`. A repeat of the same checks proves nothing new. |
-| The shared checks of the organization leave the types and the tests to `quality` | Each of them built the library again to repeat the same check. Peter approved this on 2026-12-19. `verify` becomes required for main in exchange. |
-| A job with unchanged inputs reuses its earlier result | [Decision 0119](../docs/decisions/0119-reuse-job-results.md). A change then costs only the jobs that it can affect. |
-| `quality` does not run on a push to main | `documentation-pages` runs the same verification for that commit. |
+| Fix findings 1 to 8. Leave out one shared stylesheet for equal elements | Peter, 2026-12-22. The gain is about 2.5 KB per element, and a correct version must follow [12 rules](../docs/verification/component-performance/responsive-values.md). |
+| Tests of today's correct behavior come before each risky change | The first Theme test version had seven new faults that its own tests did not show. |
+| `ContextRoot` stays | It serves every context. Without it, parts that are defined before their owner find no owner. |
+| No component keeps a member order between two passes | A kept order was wrong in 4 of 74 tested states. |
+| Each member compares its own presentation, not only its value | The evidence shows the same page with 4 renders instead of 82. |
+| What stays out becomes an issue | Issues [011](../.scratch/maintenance/issues/011-late-name-references.md) to [014](../.scratch/maintenance/issues/014-performance-work-not-planned.md). |
+| Runs are few and short, and a script enforces it. Agents get a model and an effort level that fit the task, never max | Peter, 2026-12-22, after the audit ran too many tests at too high an effort. |
+
+## Tasks
+
+| # | Task | Type | Status | Blocked by | Result |
+|---|---|---|---|---|---|
+| 01 | Test the Theme lookup of today in a browser suite | task | open | — | — |
+| 02 | Stop the work of closed Menus and empty Toast Viewports | task | open | 01 | — |
+| 03 | Look up the Theme only when a place changes | task | open | 01, 02 | — |
+| 04 | Checkpoint: Theme and overlays | checkpoint | open | 01, 02, 03 | — |
+| 05 | Test the collections of today in browser suites | task | open | — | — |
+| 06 | Check Radios without a group once per change | task | open | 05 | — |
+| 07 | Order the members of Radio Group, Checkbox Group and Segmented Control once | task | open | 05, 06 | — |
+| 08 | Update only the Tabs that change | task | open | 05, 06 | — |
+| 09 | Update only the Steps that change | task | open | — | — |
+| 10 | Update only the options that change in Select, Multi Select and Combobox | task | open | 07 | — |
+| 11 | Update only the members that change in Command Menu and Accordion | task | open | — | — |
+| 12 | Update only the members that change in Tree View, Timeline, Breadcrumbs and Pin Input | task | open | — | — |
+| 13 | Checkpoint: collections | checkpoint | open | 05, 06, 07, 08, 09, 10, 11, 12 | — |
+| 14 | Repaint accessible names only when their source changes | task | open | — | — |
+| 15 | Keep style rules once per layout component class | task | open | — | — |
+| 16 | Ignore equal responsive values | task | open | 15 | — |
+| 17 | Measure stacks and Groups in one shared step | task | open | — | — |
+| 18 | Render texts only when the language changes: shared bases | task | open | — | — |
+| 19 | Render texts only when the language changes: all other components | task | open | 18 | — |
+| 20 | Complete checks, review and records | checkpoint | open | 04, 13, 14, 16, 17, 19 | — |
+
+## Order and parallel work
+
+`brain plan` cannot read this file, because the workspace has the older layout. These waves come from the table by hand.
+
+| Wave | Tasks that can start |
+|---|---|
+| 1 | 01, 05, 09, 11, 12, 14, 15, 17, 18 |
+| 2 | 02, 06, 16, 19 |
+| 3 | 03, 07, 08 |
+| 4 | 04, 10 |
+| 5 | 13 |
+| 6 | 20 |
+
+At most three builders work at the same time. Browser checks must run one after the other on this computer, and more builders would only wait for them. Tasks that share files stay in one track:
+
+| Track | Tasks in this order | Builder |
+|---|---|---|
+| A | 01, 02, 03, 04 | Main session, because it knows the Theme findings best |
+| B | 05, 06, 07, 08, 10 | One agent per task |
+| C | 15, 16, 17, 14 | One agent per task |
+| D, when a place is free | 09, 11, 12, 18, 19 | One agent per task |
+
+Each agent works in its own local worktree from the head of this branch. The main session reads each result and merges one task at a time. It alone changes this table, STATUS and the records.
+
+## Effort and runs
+
+Peter's rules of 2026-12-22: tests and probes run only when the task needs them, and never longer than needed. No agent gets max effort; high is the most. Opus 5.6 and Sonnet 5.6 are the models, and each task gets the one that fits it.
+
+| Tasks | Model | Effort |
+|---|---|---|
+| 01 to 04, 13, 20 | Main session | — |
+| 06, 14, second reader of 03 | Opus 5.6 | high |
+| 07, 08, 10, 15, 17 | Opus 5.6 | medium |
+| 05, 09, 11, 16, 18 | Sonnet 5.6 | medium |
+| 12, 19 | Sonnet 5.6 | low |
+
+Every test, type check and measurement starts through one gate script in the ignored folder `.artifacts/component-performance`. It counts the runs of each task and writes them down. It stops a unit run after 20 seconds and every other run after 60 seconds. It lets one browser run at a time, and it refuses more than two extra runs per task; then the task stops and reports. Before a browser run it builds only the changed modules, which takes 3 seconds instead of 50.
+
+A run is one start of a test, a suite or a measurement. Unit tests and types in one command count as one run.
+
+| Kind of task | Tasks | Planned runs | What they are |
+|---|---|---|---|
+| Suite for today's behavior | 01, 05 | 2 each | First run, one run after corrections |
+| Change with a new test | 02, 06 to 11, 15 to 17 | 3 each | The new test fails; it passes with the touched unit tests and types; the touched browser suites in Chromium |
+| Difficult change | 03, 14 | 4 each | As above, plus one run for the cases of the review or the evidence |
+| Small or mechanical change | 12, 18, 19 | 2 each | The new test fails; it passes with the touched unit tests and types |
+| Checkpoint | 04, 13 | 2 each | The suites of the group in Chromium and WebKit; one timing run without other work on the computer |
+| End | 20 | none on this computer | The complete gate runs once, in CI on the pull request |
+
+That is 52 planned runs. A merge needs a run only when the merged files differ from the files that the task tested. Every new case uses the smallest page that shows the point, at most 40 members, and no waiting time.
 
 ## Risks
 
-| Risk | Control |
-|---|---|
-| A check leaves the plan without notice | Unit tests compare the plan, the jobs and the workflow matrix; `verify` compares the records with the plan. |
-| A hidden build input makes the cache outdated | The key includes every file that the list does not name. The [cache proof](../docs/verification/ci-duration/build-cache.md) compares both builds. |
-| A reused result hides a failure | Each job runs without the files that its key leaves out, so an input that is not declared fails the job. |
-| More jobs mean more chances for a slow browser start | One failed job can run again alone; the others keep their result. |
+| Risk | Impact | Control |
+|---|---|---|
+| The new lookup misses a change that today's wide search catches | high | Task 01 comes first; each fault of the review is a test; a second reader checks task 03 before its merge |
+| An accessible name or description gets lost | high | Task 14 tests names in the accessibility tree and follows the exact rule of the evidence |
+| A member shows an old state | medium | The comparison covers the complete presentation list of the evidence; the suites compare the page |
+| Members get a wrong order after a move | medium | Task 05 turns the archived checks into tests before tasks 06 to 08 |
+| A layout element loses its values in another document | medium | The existing adoption tests stay; task 15 changes class data only |
+| Two builders change the same file | low | Tracks; one merge at a time |
+
+## Open questions
+
+- Number of pull requests. The organization squashes each one, so three smaller ones (Theme and overlays, collections, the rest) keep a clearer history. Peter decides when the first group is ready. Nothing is pushed before that.
