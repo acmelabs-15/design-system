@@ -39,10 +39,10 @@ Every task: runs start only through the gate script of the [plan](plan.md#effort
 **Description:** Replace the page-wide invalidation in the Theme context with the rules of [research 25](../docs/research/25-component-performance.md#rules-for-the-theme-lookup). Theme writes its attributes only when they change. `ContextRoot` stays. The nine faults of the review are requirements.
 
 **Acceptance criteria:**
-- [ ] One added component causes one lookup beside 10 and beside 200 components. Today 25 and 405. A Button that starts to load, a Menu that opens and a removed child cause none elsewhere.
-- [ ] The complete theme suite passes. New cases pass that fail today: content of a closed root when its Theme leaves, and an open Dialog when its opener and an inheriting Theme leave together.
-- [ ] A slot change asks only the consumers of Themes around that slot, and one flush walks a Theme once. Removed components leave nothing behind, also on a page without a Theme.
-- [ ] A second reader who did not build the change finds no open fault.
+- [x] One added component causes one lookup beside 10 and beside 200 components. Today 25 and 405. A Button that starts to load, a Menu that opens and a removed child cause none elsewhere.
+- [x] The complete theme suite passes. New cases pass that fail today: content of a closed root when its Theme leaves, and an open Dialog when its opener and an inheriting Theme leave together.
+- [x] A slot change asks only the consumers of Themes around that slot, and one flush walks a Theme once. Removed components leave nothing behind, also on a page without a Theme.
+- [x] A second reader who did not build the change finds no open fault.
 
 **Verification:** the theme suite in both engines; `bun test src/shared/__tests__/theme-context.test.ts src/components/theme`. One run of the random moves of the review with `moveBefore` and manual slots on the release tells whether its crash belongs to the browser.
 
@@ -52,8 +52,8 @@ Every task: runs start only through the gate script of the [plan](plan.md#effort
 
 ## Checkpoint 04: Theme and overlays
 
-- [ ] The theme, dialog, toast and tooltip suites pass once in both engines on the merged branch.
-- [ ] One timing run of the list with a Menu in each row: a step stays below one frame, 16.7 ms. Today 90 ms.
+- [x] The theme, dialog, toast and tooltip suites pass once in both engines on the merged branch.
+- [x] One timing run of the list with a Menu in each row: a step stays below one frame, 16.7 ms. Today 90 ms.
 - [ ] Peter sees the result before a pull request.
 
 ## Task 05: Test the collections of today in browser suites
