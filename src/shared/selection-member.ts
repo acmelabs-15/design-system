@@ -1,5 +1,6 @@
 import { batch, createAtom, type ReadonlyAtom } from "@tanstack/lit-store";
 import type { ReactiveController, ReactiveElement } from "lit";
+import { composedParent } from "./composed-tree";
 
 export const selectionMemberChange = "acme-internal-selection-member";
 export type SelectionContext = Readonly<{ disabled: boolean; invalid: boolean; size?: string }>;
@@ -84,15 +85,17 @@ export class SelectionConnection implements ReactiveController {
     this.owner?.remove(this.member);
   }
 }
-function parent(node: Node): Node | null {
-  return (node.nodeType === 1 ? (node as Element).assignedSlot : null) ?? node.parentNode ?? (node.nodeType === 11 && "host" in node ? (node as ShadowRoot).host : null);
-}
-function ancestry(node: Node): Node[] {
-  const result: Node[] = [];
-  for (let current: Node | null = node; current; current = parent(current)) {
-    result.unshift(current);
-  }
-  return result;
+/** Whether every change lies inside a member, where it cannot change the members of the host or whether the keys reach them. */
+export function insideMembers(records: readonly MutationRecord[], host: Element): boolean {
+  return records.every((record) => {
+    // An attribute of the member itself counts for the host. A child of the member does not.
+    for (let node = record.type === "attributes" ? record.target.parentNode : record.target; node && node !== host; node = node.parentNode) {
+      if (members.has(node as Element)) {
+        return true;
+      }
+    }
+    return false;
+  });
 }
 
 /** Discovers explicit participants through public slots and owns their membership lifetime. */
@@ -137,7 +140,7 @@ export class SelectionRegistry implements ReactiveController {
     });
   }
   private belongs(member: SelectionMember) {
-    for (let node = parent(member.host); node; node = parent(node)) {
+    for (let node = composedParent(member.host); node; node = composedParent(node)) {
       if (node.nodeType !== 1) {
         continue;
       }
@@ -151,7 +154,7 @@ export class SelectionRegistry implements ReactiveController {
     return false;
   }
   private nested(member: SelectionMember) {
-    for (let node = parent(member.host); node && node !== this.host; node = parent(node)) {
+    for (let node = composedParent(member.host); node && node !== this.host; node = composedParent(node)) {
       if (node.nodeType === 1 && (members.has(node as Element) || boundaries.has(node as Element))) {
         return true;
       }
@@ -224,7 +227,11 @@ export class SelectionRegistry implements ReactiveController {
   hostConnected() {
     this.host.addEventListener(selectionMemberChange, this.changed);
     this.host.addEventListener("slotchange", this.scan);
-    this.observer = new MutationObserver(this.scan);
+    this.observer = new MutationObserver((records) => {
+      if (!insideMembers(records, this.host)) {
+        this.scan();
+      }
+    });
     this.observer.observe(this.host, { subtree: true, childList: true, attributes: true, attributeFilter: ["slot"] });
     this.scan();
   }
@@ -250,17 +257,4 @@ export class SelectionRegistry implements ReactiveController {
       this.remove(member);
     }
   }
-}
-/** Orders explicit members across their known shadow boundaries without inspecting private trees. */
-export function selectionOrder(a: { host: Node }, b: { host: Node }): number {
-  const left = ancestry(a.host),
-    right = ancestry(b.host);
-  let i = 0;
-  while (i < left.length && left[i] === right[i]) {
-    i++;
-  }
-  if (!left[i] || !right[i]) {
-    return left.length - right.length;
-  }
-  return left[i].compareDocumentPosition(right[i]) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
 }

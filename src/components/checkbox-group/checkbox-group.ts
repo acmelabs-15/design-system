@@ -6,7 +6,9 @@ import { AcmeFormElement, nativeValidation } from "../../shared/native-form-elem
 import { NativeFormController, type NativeFormState } from "../../shared/native-form";
 import { atomState } from "../../shared/atom-state";
 import { StoreSelector } from "../../shared/store-connection";
-import { SelectionRegistry, selectionOrder, type SelectionOwner, type SelectionMember } from "../../shared/selection-member";
+import { SelectionRegistry, type SelectionOwner, type SelectionMember } from "../../shared/selection-member";
+import { composedOrder } from "../../shared/composed-tree";
+import { isReachable } from "../../shared/roving-tabindex";
 import { optionalString } from "../../shared/attributes";
 import { message, messageCatalogs } from "../../shared/messages";
 import { checkboxGroupStructureCss } from "../../generated/components/checkbox-group/checkbox-group-structure.styles";
@@ -70,6 +72,7 @@ export class AcmeCheckboxGroup extends AcmeFormElement<readonly string[], Member
       }
       return this.registered;
     },
+    prepare: composedOrder,
     serialize: (state, members) => {
       const data = new FormData();
       if (state.name) {
@@ -81,10 +84,7 @@ export class AcmeCheckboxGroup extends AcmeFormElement<readonly string[], Member
     },
     restoration: (state) => JSON.stringify(state.value),
     restore: (value) => (typeof value === "string" ? fromAttribute(value) : Object.freeze([])),
-    target: () => {
-      const target = this.enabled()[0]?.target();
-      return target?.isConnected ? target : this.semanticTarget;
-    },
+    target: (members = composedOrder(this.registered)) => members.find((member) => !member.disabled() && isReachable(member.target()))?.target() ?? this.semanticTarget,
     synchronize: (state, members) => {
       for (const member of members) {
         member.synchronize();
@@ -130,20 +130,7 @@ export class AcmeCheckboxGroup extends AcmeFormElement<readonly string[], Member
   }
   private successful(state: NativeFormState<readonly string[]>, members: Members) {
     const selected = new Set(state.value);
-    return [
-      ...new Set(
-        [...members]
-          .sort(selectionOrder)
-          .filter((member) => !member.disabled() && selected.has(member.value()))
-          .map((member) => member.value()),
-      ),
-    ];
-  }
-  private enabled() {
-    return [...this.registered].sort(selectionOrder).filter((member) => {
-      const target = member.target();
-      return !member.disabled() && target.isConnected && target.getClientRects().length > 0 && target.ownerDocument.defaultView!.getComputedStyle(target).visibility === "visible";
-    });
+    return [...new Set(members.filter((member) => !member.disabled() && selected.has(member.value())).map((member) => member.value()))];
   }
   protected get semanticTarget() {
     return this.renderRoot?.querySelector<HTMLElement>("[part=root]") ?? undefined;
