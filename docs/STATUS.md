@@ -12,7 +12,7 @@ Brain is the only workflow plugin since 2026-12-22 ([DEC-171](decisions/DEC-171-
 
 ## Next step
 
-Checkpoint 04 waits for Peter's review. 12 of 17 tasks are resolved; the table of the [plan](../tasks/plan.md) holds each result. After his yes, tasks 12, 16, 17, 18 and 19 follow, then checkpoint 13 and the end.
+Peter approved checkpoint 04 on 2026-12-22. 12 of 17 tasks are resolved; the table of the [plan](../tasks/plan.md) holds each result. Tasks 17 and 18 start now. Tasks 12, 16 and 19 follow, then checkpoint 13 and the end. The next word that the work needs from Peter is the one for the push.
 
 ## Red checks
 
@@ -55,7 +55,7 @@ The verified local browser runtime is:
 
 These paths are machine-specific. Verify them before use. The [verification guide](agents/verification.md) owns check policy and dependency order.
 
-Peter's 2026-10-27 approvals covered release 0.3.3 only: its local work, the held-Pages publication order and the final records PR. They grant nothing for any other publication. On 2026-12-19 he approved the CI work of tasks 1 to 4 and task 6. On 2026-12-19 he also approved release 0.3.4 and pull request 21. That approval covers no other publication. On 2026-12-19 he approved release 0.3.5, which he published with the tag, and the workflow change that ends the manual pause of the site. On 2026-12-19 he approved the fix of the audit findings as a pull request; it changes no package and needs no release. On 2026-12-22 he approved the component performance plan with local commits and two extra worktrees, without a push.
+Peter's 2026-10-27 approvals covered release 0.3.3 only: its local work, the held-Pages publication order and the final records PR. They grant nothing for any other publication. On 2026-12-19 he approved the CI work of tasks 1 to 4 and task 6. On 2026-12-19 he also approved release 0.3.4 and pull request 21. That approval covers no other publication. On 2026-12-19 he approved release 0.3.5, which he published with the tag, and the workflow change that ends the manual pause of the site. On 2026-12-19 he approved the fix of the audit findings as a pull request; it changes no package and needs no release. On 2026-12-22 he approved the component performance plan with local commits and two extra worktrees, without a push. On the same day Peter allowed the main session to clear a later checkpoint itself when every item passes in a fresh run; the [plan](../tasks/plan.md#decisions) holds the rule.
 
 ## Product checkpoint
 

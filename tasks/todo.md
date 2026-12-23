@@ -54,7 +54,7 @@ Every task: runs start only through the gate script of the [plan](plan.md#effort
 
 - [x] The theme, dialog, toast and tooltip suites pass once in both engines on the merged branch.
 - [x] One timing run of the list with a Menu in each row: a step stays below one frame, 16.7 ms. Today 90 ms.
-- [ ] Peter sees the result before a pull request.
+- [x] Peter sees the result before a pull request.
 
 ## Task 05: Test the collections of today in browser suites
 

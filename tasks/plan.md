@@ -21,6 +21,7 @@ No public interface, appearance or specification changes.
 | No component keeps a member order between two passes | A kept order was wrong in 4 of 74 tested states. |
 | Each member compares its own presentation, not only its value | The evidence shows the same page with 4 renders instead of 82. |
 | What stays out becomes an issue | Issues [011](../.scratch/maintenance/issues/011-late-name-references.md) to [014](../.scratch/maintenance/issues/014-performance-work-not-planned.md). |
+| The main session clears a later checkpoint itself when every item passes in a fresh run there. It then posts a short note and continues. It stops and asks when an item fails without a clear fix, cannot run or needs judgment | Peter, 2026-12-22. This replaces the review item of a checkpoint. A push, a deletion or a release still needs Peter's word. |
 | Runs are few and short, and a script enforces it. Agents get a model and an effort level that fit the task, never max | Peter, 2026-12-22, after the audit ran too many tests at too high an effort. |
 
 ## Tasks
@@ -30,7 +31,7 @@ No public interface, appearance or specification changes.
 | 01 | Test the Theme lookup of today in a browser suite | task | resolved | — | 71a5b4fd4; theme suite: 34 of 34 in Chromium and WebKit on unchanged product code |
 | 02 | Stop the work of closed Menus and empty Toast Viewports | task | resolved | 01 | d8f8e1919; 679 unit tests pass; theme, dialog, toast and tooltip suites pass in Chromium; 4,829 token reads become 0 |
 | 03 | Look up the Theme only when a place changes | task | resolved | 01, 02 | d27fa1fb5; theme suite 52 of 52 in Chromium and WebKit; 698 unit tests pass; a second reader found 12 points in two rounds, 10 are corrected and 2 accepted; 2,028 random changes without a wrong Theme |
-| 04 | Checkpoint: Theme and overlays | checkpoint | in-progress | 01, 02, 03 | Checks pass; waits for Peter's review |
+| 04 | Checkpoint: Theme and overlays | checkpoint | resolved | 01, 02, 03 | theme, dialog, toast, tooltip and input suites pass in Chromium and WebKit; a step of a list with a Menu in each row takes 11 ms, the release 59 ms; Peter approved it on 2026-12-22 |
 | 05 | Test the collections of today in browser suites | task | resolved | — | cbe38ca84, merged in ac6fc5422; radio 12 of 12 and checkbox-group 4 of 4 in both engines; tabs check passes |
 | 06 | Check Radios without a group once per change | task | resolved | 05 | 3da7019d9, merged in 3a34395a1; radio 14 of 14 in Chromium; 679 unit tests pass |
 | 07 | Order the members of Radio Group, Checkbox Group and Segmented Control once | task | resolved | 05, 06 | 6c3a21423, merged in fcc1ac123; radio 14 of 14 and checkbox-group 4 of 4 in Chromium; 690 unit tests pass, no type error |
