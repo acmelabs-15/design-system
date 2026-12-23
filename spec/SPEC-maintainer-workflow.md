@@ -1,6 +1,6 @@
 # Spec: Maintainer workflow migration
 
-Status: approved by Peter on 2026-10-21 through “approved,” in reply to the specification-approval request. The [implementation plan](../tasks/done/maintainer-workflow/plan.md) and [task list](../tasks/done/maintainer-workflow/todo.md) are approved by Peter after all three plan-review questions. Current execution state belongs in [STATUS](../docs/STATUS.md).
+Status: approved by Peter on 2026-10-21 through “approved,” in reply to the specification-approval request. The [implementation plan](../tasks/done/maintainer-workflow/plan.md) and [task list](../tasks/done/maintainer-workflow/todo.md) are approved by Peter after all three plan-review questions. Current execution state belongs in [STATUS](../docs/STATUS.md). Since 2026-12-22 brain is the only workflow plugin ([DEC-171](../docs/decisions/DEC-171-brain-only-workflow.md)); the statements about agent-skills below describe the migration of 2026-10-21.
 
 This is one maintenance capability: a fresh agent finds the right context, follows the selected workflow, and leaves an accurate handoff. The sections below describe its parts, not separate product projects.
 
@@ -65,7 +65,7 @@ Rewrite current rules in plain language. A long original record can retain detai
 
 ## Workflow ownership
 
-Brain owns the lifecycle: specify, plan, build, test, review and ship. Agent-skills remains enabled. Use brain's version of a shared skill, as the reference projects do.
+Brain owns the lifecycle: specify, plan, build, test, review and ship. It is the only workflow plugin ([DEC-171](../docs/decisions/DEC-171-brain-only-workflow.md)).
 
 Shared agent instructions own the startup and handoff contract. Claude-specific commands belong in CLAUDE.md. Codex receives the same shared rules through AGENTS.md.
 

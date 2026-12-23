@@ -126,3 +126,4 @@ Read the [current status](../STATUS.md) and [active tasks](../../tasks/todo.md) 
 | [0118](0118-bun-build.md) | Build and type check with Bun 1.5 |
 | [0119](0119-reuse-job-results.md) | Reuse the result of a CI job |
 | [0120](0120-site-follows-npm.md) | The documentation site follows npm by itself |
+| [DEC-171](DEC-171-brain-only-workflow.md) | Use brain as the only workflow plugin |
