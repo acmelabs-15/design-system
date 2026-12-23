@@ -1,5 +1,5 @@
 import { OwnedContent } from "../../shared/owned-content";
-import { createAtom } from "@tanstack/lit-store";
+import { createAtom, shallow } from "@tanstack/lit-store";
 import { html, type nothing, type TemplateResult } from "lit";
 import { property } from "lit/decorators.js";
 import { AcmeElement, sharedCss } from "../../base";
@@ -64,8 +64,16 @@ export class AcmeTabPanel extends AcmeElement {
     synchronize: () => this.synchronize(),
   };
   private readonly connection = new TabConnection(this, this.member);
-  private readonly display = createAtom(() => ({ owner: this.connection.owner, state: this.connection.owner?.state.get(), selected: this.connection.owner?.selected(this.member) ?? false }));
+  /** A render needs only the mounting flags. The pass writes the selection to the host. */
+  private readonly display = createAtom(
+    () => {
+      const state = this.connection.owner?.state.get();
+      return { lazyMount: state?.lazyMount ?? false, unmountOnExit: state?.unmountOnExit ?? false };
+    },
+    { compare: shallow },
+  );
   private readonly updates = new StoreSelector(this, () => this.display);
+  private tab?: TabPart;
   private synchronize() {
     const owner = this.connection?.owner,
       active = owner?.selected(this.member) ?? false;
@@ -76,7 +84,11 @@ export class AcmeTabPanel extends AcmeElement {
       this.inert = !active;
     }
     this.internals.role = "tabpanel";
-    this.internals.ariaLabelledByElements = owner?.counterpart(this.member) ? [owner.counterpart(this.member)!.host] : [];
+    const tab = owner?.counterpart(this.member);
+    if (!this.internals.ariaLabelledByElements || this.tab !== tab) {
+      this.tab = tab;
+      this.internals.ariaLabelledByElements = tab ? [tab.host] : [];
+    }
     if (active && !this.visited) {
       this.visited = true;
     }
@@ -100,8 +112,8 @@ export class AcmeTabPanel extends AcmeElement {
     this.renderOwnedContent();
   }
   private renderOwnedContent() {
-    const state = this.connection.owner?.state.get();
-    this.owned.render(this.mounted, this.renderContent, !!(state?.lazyMount || state?.unmountOnExit));
+    const { lazyMount, unmountOnExit } = this.display.get();
+    this.owned.render(this.mounted, this.renderContent, lazyMount || unmountOnExit);
   }
   render() {
     return html`<div part="panel"><slot></slot></div>`;

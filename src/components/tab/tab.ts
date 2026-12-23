@@ -1,4 +1,4 @@
-import { createAtom } from "@tanstack/lit-store";
+import { createAtom, shallow } from "@tanstack/lit-store";
 import { html } from "lit";
 import { property } from "lit/decorators.js";
 import { sharedCss } from "../../base";
@@ -63,33 +63,53 @@ export class AcmeTab extends AcmeSemanticElement {
     synchronize: () => this.synchronize(),
   };
   private readonly connection = new TabConnection(this, this.member);
-  private readonly display = createAtom(() => ({ owner: this.connection.owner, state: this.connection.owner?.state.get(), selected: this.connection.owner?.selected(this.member) ?? false }));
+  private readonly display = createAtom(
+    () => {
+      const owner = this.connection.owner,
+        state = owner?.state.get();
+      return {
+        selected: owner?.selected(this.member) ?? false,
+        disabled: this.disabled || !this.value || !state || state.disabled,
+        variant: state?.variant ?? "primary",
+        orientation: state?.orientation ?? "horizontal",
+      };
+    },
+    { compare: shallow },
+  );
+  /** The tab entry and the panel change without a render; the pass writes them. */
+  private readonly presentation = createAtom(
+    () => ({ display: this.display.get(), tabindex: this.connection.owner?.tabindex(this.member) ?? -1, panel: this.connection.owner?.counterpart(this.member) }),
+    { compare: shallow },
+  );
+  private painted?: object;
   private readonly updates = new StoreSelector(this, () => this.display);
   private readonly group = new GroupMemberController(this, { surface: () => this.button });
   protected get semanticTarget() {
     return this.button;
   }
   protected get semanticDefaults() {
-    const panel = this.connection.owner?.counterpart(this.member);
+    const panel = this.presentation.get().panel;
     return { role: "tab", controlsElements: panel ? [panel.host] : [] };
   }
   private get inactive() {
-    return this.disabled || !this.value || !this.connection.owner || this.connection.owner.state.get().disabled;
+    return this.display.get().disabled;
   }
   private synchronize() {
-    const button = this.button;
-    if (!button) {
+    const button = this.button,
+      presentation = this.presentation.get();
+    if (!button || this.painted === presentation) {
       return;
     }
-    const owner = this.connection.owner;
-    button.disabled = this.inactive;
-    button.tabIndex = owner?.tabindex(this.member) ?? -1;
-    button.setAttribute("aria-selected", String(owner?.selected(this.member) ?? false));
-    button.setAttribute("data-variant", owner?.state.get().variant ?? "primary");
-    button.toggleAttribute("data-selected", owner?.selected(this.member) ?? false);
-    button.setAttribute("data-orientation", owner?.state.get().orientation ?? "horizontal");
+    this.painted = presentation;
+    const { display, tabindex, panel } = presentation;
+    button.disabled = display.disabled;
+    button.tabIndex = tabindex;
+    button.setAttribute("aria-selected", String(display.selected));
+    button.setAttribute("data-variant", display.variant);
+    button.toggleAttribute("data-selected", display.selected);
+    button.setAttribute("data-orientation", display.orientation);
     if (this.ariaControlsElements === null && this.getAttribute("aria-controls") === null) {
-      button.ariaControlsElements = owner?.counterpart(this.member) ? [owner.counterpart(this.member)!.host] : [];
+      button.ariaControlsElements = panel ? [panel.host] : [];
     }
   }
   private focused = () => this.connection.owner?.focus(this.member);
@@ -121,10 +141,8 @@ export class AcmeTab extends AcmeSemanticElement {
     this.synchronize();
   }
   render() {
-    const owner = this.connection.owner,
-      state = owner?.state.get(),
-      selected = owner?.selected(this.member) ?? false;
-    return html`<button type="button" class="tab" part="root tab" ?disabled=${this.inactive} tabindex=${owner?.tabindex(this.member) ?? -1} aria-selected=${String(selected)} ?data-selected=${selected} data-variant=${state?.variant ?? "primary"} data-orientation=${state?.orientation ?? "horizontal"} @focus=${this.focused} @click=${this.clicked}><span part="label"><slot name="start"></slot><slot></slot><slot name="end"></slot></span></button>`;
+    const { display, tabindex } = this.presentation.get();
+    return html`<button type="button" class="tab" part="root tab" ?disabled=${display.disabled} tabindex=${tabindex} aria-selected=${String(display.selected)} ?data-selected=${display.selected} data-variant=${display.variant} data-orientation=${display.orientation} @focus=${this.focused} @click=${this.clicked}><span part="label"><slot name="start"></slot><slot></slot><slot name="end"></slot></span></button>`;
   }
 }
 declare global {

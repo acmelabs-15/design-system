@@ -1,3 +1,4 @@
+import { composedParent } from "./composed-tree";
 import { guardSelectionChanges } from "./selection-member";
 import { createAtom, type ReadonlyAtom, batch } from "@tanstack/lit-store";
 import type { ReactiveController, ReactiveElement } from "lit";
@@ -35,28 +36,6 @@ export interface TabPart {
 const participants = new WeakMap<Element, TabPart>(),
   owners = new WeakSet<Element>();
 const changed = "acme-internal-tab-part";
-export function composedParent(node: Node): Node | null {
-  return (node.nodeType === 1 ? (node as Element).assignedSlot : null) ?? node.parentNode ?? (node.nodeType === 11 && "host" in node ? (node as ShadowRoot).host : null);
-}
-export function tabOrder(a: TabPart, b: TabPart): number {
-  const ancestry = (node: Node) => {
-    const nodes: Node[] = [];
-    for (let current: Node | null = node; current; current = composedParent(current)) {
-      nodes.unshift(current);
-    }
-    return nodes;
-  };
-  const left = ancestry(a.host),
-    right = ancestry(b.host);
-  let i = 0;
-  while (i < left.length && left[i] === right[i]) {
-    i++;
-  }
-  if (!left[i] || !right[i]) {
-    return left.length - right.length;
-  }
-  return left[i].compareDocumentPosition(right[i]) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
-}
 /** One explicit part registration, independent of markup selectors and class identity. */
 export class TabConnection implements ReactiveController {
   private readonly current = createAtom<{ owner?: TabOwner }>({});
@@ -112,6 +91,15 @@ export class TabRegistry implements ReactiveController {
     owners.add(host);
     guardSelectionChanges(host);
     host.addController(this);
+  }
+  /** Whether a node is content of a panel. Such content never holds a member of this owner. */
+  insidePanel(node: Node | null): boolean {
+    for (let current = node; current && current !== this.host; current = current.parentNode) {
+      if (participants.get(current as Element)?.kind === "panel") {
+        return true;
+      }
+    }
+    return false;
   }
   private belongs(member: TabPart) {
     let slot = "";
@@ -215,25 +203,36 @@ export class TabRegistry implements ReactiveController {
     }
     this.owner.synchronize();
   };
+  private slotted = (event: Event) => {
+    if (!this.insidePanel(event.target as Node)) {
+      this.scan();
+    }
+  };
+  private mutated = (records: MutationRecord[]) => {
+    // New children of a panel are its content. A new slot of the panel itself concerns its membership.
+    if (records.some((record) => !this.insidePanel(record.type === "childList" ? record.target : record.target.parentNode))) {
+      this.scan();
+    }
+  };
   hostConnected() {
     this.host.addEventListener(changed, this.change);
-    this.host.addEventListener("slotchange", this.scan);
-    this.observer = new MutationObserver(this.scan);
+    this.host.addEventListener("slotchange", this.slotted);
+    this.observer = new MutationObserver(this.mutated);
     this.observer.observe(this.host, { subtree: true, childList: true, attributes: true, attributeFilter: ["slot"] });
     this.scan();
   }
   hostUpdated() {
     if (this.root !== this.host.renderRoot) {
-      this.root?.removeEventListener("slotchange", this.scan);
+      this.root?.removeEventListener("slotchange", this.slotted);
       this.root = this.host.renderRoot;
-      this.root.addEventListener("slotchange", this.scan);
+      this.root.addEventListener("slotchange", this.slotted);
     }
     this.scan();
   }
   hostDisconnected() {
     this.host.removeEventListener(changed, this.change);
-    this.host.removeEventListener("slotchange", this.scan);
-    this.root?.removeEventListener("slotchange", this.scan);
+    this.host.removeEventListener("slotchange", this.slotted);
+    this.root?.removeEventListener("slotchange", this.slotted);
     this.root = undefined;
     this.observer?.disconnect();
     this.observer = undefined;
