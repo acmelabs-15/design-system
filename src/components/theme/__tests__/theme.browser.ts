@@ -85,6 +85,29 @@ const calls = async (owner: object, name: string, action: () => unknown, counts:
 const tokenReads = (action: () => unknown) => calls(CSSStyleDeclaration.prototype, "getPropertyValue", action, (name) => name === "--ds-gray-1000");
 const addBadge = (parent: Element) => parent.append(document.createElement("acme-badge"));
 
+/** The elements that look up their Theme while an action runs. */
+const lookups = async (action: () => unknown) => {
+  const targets: Element[] = [];
+  let subscriptions = 0;
+  const note = (event: Event) => {
+    const request = event as Event & { context: unknown; contextTarget: Element; subscribe?: boolean };
+    if (String(request.context) === "Symbol(acme-theme-source)") {
+      targets.push(request.contextTarget);
+      subscriptions += Number(!!request.subscribe);
+    }
+  };
+  addEventListener("context-request", note, true);
+  try {
+    await action();
+    await settle();
+  } finally {
+    removeEventListener("context-request", note, true);
+  }
+  equal("subscriptions that the lookups leave behind", 0, subscriptions);
+  return targets;
+};
+const badges = (count: number) => "<acme-badge>n</acme-badge>".repeat(count);
+
 let serial = 0;
 /** An application element with its own shadow root. The test can also reach a closed root. */
 function application(mode: ShadowRootMode, shadow: string, options: Partial<ShadowRootInit> & { ready?(root: ShadowRoot): void } = {}) {
@@ -564,6 +587,87 @@ const cases: Record<string, () => Promise<void>> = {
         await until("the Menu follows", () => shown(find("content")) === open);
       });
     equal("renders of 5 Menu Items when the Menu opens and closes", "6 and 6", `${await renders(true)} and ${await renders(false)}`);
+  },
+  async removedThemeInClosedRoot() {
+    const host = application("closed", '<acme-theme appearance="dark"><slot name="in"></slot></acme-theme>');
+    await show(inLight(host.tag, badge));
+    host.root().querySelector("acme-theme")!.replaceWith(host.root().querySelector("slot")!);
+    await settle();
+    follows("without the Theme", "light", find("b"));
+  },
+  async openerLeavesWithTheme() {
+    for (const [removed, markup] of [
+      ["the inner Theme", '<acme-theme appearance="dark"><section id="row"><acme-theme density="compact"><button id="o">Open</button></acme-theme></section></acme-theme>'],
+      ["both Themes", '<section id="row"><acme-theme appearance="dark"><acme-theme density="compact"><button id="o">Open</button></acme-theme></acme-theme></section>'],
+    ]) {
+      await show(markup + dialog);
+      await openDialogFrom("o");
+      find("row").remove();
+      await settle();
+      follows(`after the opener has left with ${removed}`, "dark", find("b"));
+      find<AcmeDialog>("g").open = false;
+      await until("the Dialog closes", () => !find("g").shadowRoot!.querySelector("dialog")!.open);
+    }
+  },
+  async oneLookup() {
+    for (const count of [10, 40]) {
+      await show(`<acme-theme id="page" appearance="dark">${badges(count)}</acme-theme>`);
+      equal(`lookups for a new component beside ${count} others`, 1, (await lookups(() => addBadge(find("page")))).length);
+    }
+  },
+  async quietNeighbors() {
+    await show(
+      `<acme-theme id="page"><div id="main">${badges(10)}</div><acme-button id="save">Save</acme-button>${menu('<acme-menu-item value="a">A</acme-menu-item>')}<p id="gone">x</p></acme-theme>`,
+    );
+    const inMain = async (action: () => unknown) => (await lookups(action)).filter((element) => find("main").contains(element)).length;
+    equal(
+      "lookups beside a Button that starts to load",
+      0,
+      await inMain(() => {
+        find("save").setAttribute("loading", "");
+      }),
+    );
+    equal(
+      "lookups beside a Menu that opens",
+      0,
+      await inMain(async () => {
+        find<AcmeMenu>("m").open = true;
+        await until("the Menu opens", () => shown(find("content")));
+      }),
+    );
+    equal("lookups beside an element that leaves", 0, await inMain(() => find("gone").remove()));
+  },
+  async slotsOfOtherThemes() {
+    const host = application("open", '<acme-theme appearance="dark"><slot name="nav"></slot></acme-theme><acme-theme appearance="light"><slot></slot></acme-theme><footer></footer>');
+    await show(`<${host.tag} id="app"><acme-badge slot="nav">n</acme-badge><main id="main">${badges(10)}</main></${host.tag}>`);
+    const inMain = async (action: () => unknown) => (await lookups(action)).filter((element) => find("main").contains(element)).length;
+    const added = document.createElement("acme-badge");
+    added.slot = "nav";
+    equal("lookups in one Theme for a new component in another", 0, await inMain(() => find("app").append(added)));
+    follows("the new component", "dark", added);
+    equal(
+      "lookups for an unrelated new slot",
+      0,
+      await inMain(() => {
+        host.root().querySelector("footer")!.innerHTML = '<p><slot name="legal"></slot></p>';
+      }),
+    );
+  },
+  async slotNeighbors() {
+    const host = application("open", '<acme-theme appearance="dark"><slot></slot></acme-theme>');
+    await show(`<${host.tag} id="app">${badges(10)}</${host.tag}>`);
+    const added = document.createElement("acme-badge");
+    const others = (await lookups(() => find("app").append(added))).filter((element) => element !== added);
+    equal("lookups beside a new component in the same slot", 0, others.length);
+    follows("the new component", "dark", added);
+  },
+  async slotWalk() {
+    const names = Array.from({ length: 20 }, (_, index) => "s" + index);
+    const host = application("open", `<acme-theme appearance="dark">${names.map((name) => `<slot name="${name}"></slot>`).join("")}</acme-theme>`);
+    const reads = await calls(HTMLSlotElement.prototype, "assignedElements", () => show(`<${host.tag}>${names.map((name) => `<i slot="${name}">x</i>`).join("")}</${host.tag}>`));
+    if (reads > 4 * names.length) {
+      throw new Error(`Reads of ${names.length} slots for the first render: ${reads}`);
+    }
   },
 };
 
