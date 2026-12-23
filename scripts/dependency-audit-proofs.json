@@ -298,5 +298,160 @@
         "sha256": "35a3d078e795b3dad43306a0b72ff839229781294adfb5584f45d98b3017877a"
       }
     ]
+  },
+  {
+    "package": "http-cache-semantics",
+    "version": "4.2.0",
+    "path": "npm/http-cache-semantics",
+    "advisories": [
+      {
+        "url": "https://github.com/advisories/GHSA-f27v-pv5m-c5g6",
+        "severity": "high",
+        "range": "<4.3.0"
+      }
+    ],
+    "disposition": "new-private-cache-per-command",
+    "reason": "npm bundles this copy. The release scripts give each npm command a new private cache folder and delete it afterwards, so no stored response reaches another command. npm 12.2.3 bundles the fixed 4.3.0. This does not certify a shared or lasting cache or any other npm command.",
+    "reviewBefore": "2027-01-20",
+    "files": [
+      {
+        "path": "node_modules/npm/package.json",
+        "sha256": "f9759fe0a10ad3c8388ff19fade9d87ffdf0b16466a84d16cf2add09e69bbcd1"
+      },
+      {
+        "path": "node_modules/npm/node_modules/http-cache-semantics/package.json",
+        "sha256": "bee0609d5ab09a590afe0e1209d3702b0afb0a3c158492f90902a724d889d22b"
+      },
+      {
+        "path": "node_modules/npm/node_modules/http-cache-semantics/index.js",
+        "sha256": "01b7d66c854b2fe53ac05c98feb6e0d64722ab8898a778e2d2426a8b468d178f"
+      },
+      {
+        "path": "node_modules/npm/node_modules/http-cache-semantics/LICENSE",
+        "sha256": "ab868ad5a2ef5068560d9cd3b2180ec63c140bb4c5cae1ba779d300a0ac74fa3"
+      },
+      {
+        "path": "node_modules/npm/node_modules/make-fetch-happen/package.json",
+        "sha256": "81aef6b930cb2462c5f5e9215c3d0ed4e682ae6277709870bf4bbf20ff13fda1"
+      },
+      {
+        "path": "node_modules/npm/node_modules/make-fetch-happen/lib/cache/policy.js",
+        "sha256": "2014cf549fceb8808cba81e8760315b9060f502b6c62b7cb79e1b024abde54c3"
+      },
+      {
+        "path": "node_modules/npm/node_modules/make-fetch-happen/lib/cache/entry.js",
+        "sha256": "c448d1d1601ad2ec99c2963fc4dd093a57d884ff4ea089bb08a05496d01015c7"
+      },
+      {
+        "path": "node_modules/npm/node_modules/make-fetch-happen/lib/cache/key.js",
+        "sha256": "ae7da8b3fbc282391fc70df8a625de765062f955fc85587e575479cbe9c33adb"
+      },
+      {
+        "path": "node_modules/npm/node_modules/make-fetch-happen/lib/cache/index.js",
+        "sha256": "b9a47e604b9d6ec9211e5129636ba7366c408c074ea1d4b8c859cf221c347071"
+      },
+      {
+        "path": "node_modules/npm/node_modules/make-fetch-happen/lib/options.js",
+        "sha256": "b067a3566cf03d9a4cc77478efb88c2b3d8cc4081a311b2ae9ea67a500bf3c0e"
+      },
+      {
+        "path": "node_modules/npm/node_modules/make-fetch-happen/lib/index.js",
+        "sha256": "c6fa07e324498f7bbd05e98892790186556bf55c6265d0c07f45900a6941a57c"
+      },
+      {
+        "path": "node_modules/npm/node_modules/make-fetch-happen/lib/fetch.js",
+        "sha256": "7d57bfd656a6ae2a53738fb3f25365d074d9cb7364794005bc70317ff2bf81e8"
+      },
+      {
+        "path": "node_modules/npm/node_modules/npm-registry-fetch/package.json",
+        "sha256": "5bbf80cc6d910b5b260493202d67176e4bd7abf28ece92f424fdcc2a657c6686"
+      },
+      {
+        "path": "node_modules/npm/node_modules/npm-registry-fetch/lib/index.js",
+        "sha256": "9757d6aa767884be9e566ebfeaca76c94d80bbea854b41a42ce8648feb2fca42"
+      },
+      {
+        "path": "scripts/release-npm.ts",
+        "sha256": "4509a204e76299f5e1ec2e237f035efc3957a039a2a56bca01ecba0a9046d87e"
+      }
+    ]
+  },
+  {
+    "package": "promzard",
+    "version": "4.0.0",
+    "path": "npm/promzard",
+    "advisories": [
+      {
+        "url": "https://github.com/advisories/GHSA-fc4x-77cm-c82f",
+        "severity": "high",
+        "range": "<=4.0.0"
+      }
+    ],
+    "disposition": "npm-init-never-runs",
+    "reason": "npm bundles this copy, and no fixed version exists. Only npm init loads it. The release scripts run only npm --version, pack and publish. This does not certify npm init.",
+    "reviewBefore": "2027-01-20",
+    "files": [
+      {
+        "path": "node_modules/npm/package.json",
+        "sha256": "f9759fe0a10ad3c8388ff19fade9d87ffdf0b16466a84d16cf2add09e69bbcd1"
+      },
+      {
+        "path": "node_modules/npm/lib/commands/init.js",
+        "sha256": "8f757b29f436c3a08fa935a2eb74ed6ffaba9c5b5d9b5fb4b1cb9aba6c3e8757"
+      },
+      {
+        "path": "node_modules/npm/node_modules/init-package-json/package.json",
+        "sha256": "816d2f8927475a11f6f4bf3408b2ff0c28970f6cb63e3c1892c36da69e7d7013"
+      },
+      {
+        "path": "node_modules/npm/node_modules/promzard/package.json",
+        "sha256": "992e703c854191d48f46cf124fd8d42c830a6c1533b97949db0d65ff8f698871"
+      },
+      {
+        "path": "scripts/release-npm.ts",
+        "sha256": "4509a204e76299f5e1ec2e237f035efc3957a039a2a56bca01ecba0a9046d87e"
+      },
+      {
+        "path": "scripts/release-smoke.ts",
+        "sha256": "c43c9ba2faed8199547198a600cc9ed41c804a8e76047e22ca6fb7b6237f0d98"
+      },
+      {
+        "path": "scripts/release.ts",
+        "sha256": "35a3d078e795b3dad43306a0b72ff839229781294adfb5584f45d98b3017877a"
+      }
+    ]
+  },
+  {
+    "package": "parse5",
+    "version": "7.3.0",
+    "path": "parse5",
+    "advisories": [
+      {
+        "url": "https://github.com/advisories/GHSA-wp8c-jm64-5g84",
+        "severity": "high",
+        "range": ">=7.0.0 <8.1.1"
+      }
+    ],
+    "disposition": "build-reads-only-own-source",
+    "reason": "Only the Lit compiler uses this copy, and it requires parse5 7. The build gives it only the component source of this repository, so nobody else can supply the text that the advisory needs. No published package depends on it.",
+    "reviewBefore": "2027-01-20",
+    "files": [
+      {
+        "path": "node_modules/parse5/package.json",
+        "sha256": "8196284780fe95c3245a40e3c17b45fc85ef709f1211775987d037e5e873fe95"
+      },
+      {
+        "path": "node_modules/@lit-labs/compiler/package.json",
+        "sha256": "a31f3ccb6b8ad9614a23e41d0eeb62d4602e0a80210380b175264ad4ee4390f8"
+      },
+      {
+        "path": "node_modules/@lit-labs/analyzer/package.json",
+        "sha256": "aa844b12c5e8ae83ffc80cee73998eb3b661474f4ffa256a7d46a6ffde6ee539"
+      },
+      {
+        "path": "scripts/build-modules.ts",
+        "sha256": "0a5c128b2d712af79665708d3b8bf1c8d49ab66b0e75fa8d43c97455eaa7fc2e"
+      }
+    ]
   }
 ]

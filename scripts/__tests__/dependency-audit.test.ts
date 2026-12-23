@@ -132,6 +132,29 @@ test("bundled tar disposition covers its exact advisories and fails when a revie
   }
 });
 
+test("parse5 disposition allows the unaffected older copy and rejects a second vulnerable copy", async () => {
+  const root = path.resolve(import.meta.dir, "../..");
+  const proof = auditDispositions.find((item) => item.package === "parse5");
+  if (!proof) {
+    throw new Error("Missing parse5 disposition");
+  }
+  const copy = fs.mkdtempSync(path.join(os.tmpdir(), "acme-audit-parse5-"));
+  try {
+    for (const file of ["bun.lock", "package.json", ...proof.files.map((entry) => entry.path)]) {
+      const target = path.join(copy, file);
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      fs.copyFileSync(path.join(root, file), target);
+    }
+    await verifyAuditProof(proof, copy, new Date("2026-12-22"));
+    const lock = Bun.JSONC.parse(fs.readFileSync(path.join(copy, "bun.lock"), "utf8"));
+    lock.packages["other/parse5"] = ["parse5@8.0.0", "", {}, ""];
+    fs.writeFileSync(path.join(copy, "bun.lock"), JSON.stringify(lock));
+    await expect(verifyAuditProof(proof, copy, new Date("2026-12-22"))).rejects.toThrow("dependency paths");
+  } finally {
+    fs.rmSync(copy, { recursive: true, force: true });
+  }
+});
+
 test("private-cache disposition rejects required, optional and peer consumer dependencies", async () => {
   const root = path.resolve(import.meta.dir, "../..");
   const proof = auditDispositions[1];

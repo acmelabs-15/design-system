@@ -26,8 +26,10 @@ function object(value: unknown): Record<string, unknown> {
 export async function verifyAuditProof(proof: AuditProof, root = repositoryRoot, now = new Date()): Promise<void> {
   assert.ok(now < new Date(proof.reviewBefore), "Audit review expired: " + proof.package);
   const lock = object(Bun.JSONC.parse(await Bun.file(path.join(root, "bun.lock")).text()));
+  // A copy outside every reviewed range is not vulnerable, so it needs no review.
+  const vulnerable = (version: string) => proof.advisories.some((advisory) => Bun.semver.satisfies(version, advisory.range));
   const occurrences = Object.entries(object(lock.packages)).flatMap(([key, record]) =>
-    Array.isArray(record) && typeof record[0] === "string" && record[0].startsWith(proof.package + "@") ? [[key, record[0]]] : [],
+    Array.isArray(record) && typeof record[0] === "string" && record[0].startsWith(proof.package + "@") && vulnerable(record[0].slice(proof.package.length + 1)) ? [[key, record[0]]] : [],
   );
   assert.deepEqual(occurrences, [[proof.path, `${proof.package}@${proof.version}`]], "Reviewed dependency paths changed");
   const manifest = await Bun.file(path.join(root, "package.json")).json();
@@ -36,10 +38,12 @@ export async function verifyAuditProof(proof: AuditProof, root = repositoryRoot,
     assert.equal(manifest.patchedDependencies?.["braces@3.0.3"], "patches/braces@3.0.3.patch");
     assert.equal(object(lock.patchedDependencies)["braces@3.0.3"], "patches/braces@3.0.3.patch");
   } else {
-    assert.equal(manifest.devDependencies?.npm, "12.0.2", "Audit proof requires the reviewed npm version");
+    if (proof.path.startsWith("npm/")) {
+      assert.equal(manifest.devDependencies?.npm, "12.0.2", "Audit proof requires the reviewed npm version");
+    }
     for (const file of new Bun.Glob("packages/*/package.json").scanSync(root)) {
       const pkg = await Bun.file(path.join(root, file)).json();
-      for (const name of ["npm", "http-cache-semantics", "make-fetch-happen", "npm-registry-fetch", "pacote", "tar"]) {
+      for (const name of ["npm", "http-cache-semantics", "make-fetch-happen", "npm-registry-fetch", "pacote", "tar", "promzard", "init-package-json", "parse5", "@lit-labs/compiler"]) {
         assert.ok(!["dependencies", "optionalDependencies", "peerDependencies"].some((field) => Object.hasOwn(pkg[field] ?? {}, name)), "Audit proof cannot cover a consumer runtime dependency");
       }
     }
