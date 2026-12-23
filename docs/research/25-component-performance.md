@@ -67,6 +67,7 @@ The precision is missing on the reading side. About 5 of 150 subscriptions narro
 | Ten components keep the old language after a locale change, for example Pagination and Code Block | Task 19 |
 | Content in a closed shadow root keeps the scope of a removed Theme; an open Dialog loses its scope when its opener leaves together with an inheriting Theme | Task 03 |
 | On a page without a Theme, about 60 bytes per created element are never released | Task 03 |
+| A component with texts, for example an Input, a Select or a Copy Button, stays in memory after its removal. It happens when it leaves a dark Theme or a Theme with a locale, or before its first update. The late update subscribes it to the message catalog again | The complete unit run of the pull request showed it on 2026-12-23. Corrected in `src/shared/store-connection.ts` for every component |
 | Names and descriptions that arrive late | [Issue 011](../../.scratch/maintenance/issues/011-late-name-references.md) |
 | Field and Checkbox Group hide a label or help text | [Issue 012](../../.scratch/maintenance/issues/012-field-label-and-help.md) |
 | `styleInputs` does nothing on Text and Button | [Issue 013](../../.scratch/maintenance/issues/013-style-inputs-without-effect.md) |
@@ -91,6 +92,8 @@ Each number below comes from a test or from one short timing run of the final co
 | 7 | Layouts for 10 new Stacks with `separator`, 10 attached Groups, 10 Radios | 21, 11, 10 | at most 3, at most 3, 1 |
 | 8 | Renders of an icon or an Input for a new appearance | 1 | 0 |
 
+After all unit tests of the product, about 60 removed components still followed the message catalog. Now none does.
+
 The style rules of a layout component stand once per class now. Its memory was not measured again.
 
 Five independent reviewers read the whole change on 2026-12-23. They found four faults that the change had brought in, and each one is corrected with a test:
@@ -109,7 +112,7 @@ Five independent reviewers read the whole change on 2026-12-23. They found four 
 | A supplied `filter` of Combobox runs again only when the query, the filter or the options change | At each render |
 | `renderContent` of a Tab Panel that stays mounted does not run again at a selection | It ran at each selection |
 | The tab entry and the arrow keys pass over Radios in a closed `details` or with `content-visibility: hidden`, while others are reachable | A hidden Radio could take both |
-| Corrected: content of a closed shadow root kept a removed Theme; an open Dialog lost its Theme when its opener left with it; Menu Trigger with an authored ID lost `aria-haspopup` and `aria-expanded`; a Button missed an element reference that arrived late; a label missed an Input when the control before it became hidden | |
+| Corrected: content of a closed shadow root kept a removed Theme; an open Dialog lost its Theme when its opener left with it; Menu Trigger with an authored ID lost `aria-haspopup` and `aria-expanded`; a Button missed an element reference that arrived late; a label missed an Input when the control before it became hidden; a removed component with texts stayed in memory | |
 
 ## Limits
 
