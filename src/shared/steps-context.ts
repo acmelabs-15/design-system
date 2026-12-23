@@ -1,5 +1,5 @@
 import { ContextConsumer, createContext } from "@lit/context";
-import { createAtom, type ReadonlyAtom } from "@tanstack/lit-store";
+import { createAtom, shallow, type ReadonlyAtom } from "@tanstack/lit-store";
 import type { ReactiveElement } from "lit";
 import { StoreSelector } from "./store-connection";
 
@@ -15,7 +15,19 @@ export interface StepsPart {
   reconnect(): void;
 }
 export type StepItemState = Readonly<{ part: StepsPart; value: string; disabled: boolean; completed?: boolean }>;
-export type StepsView = Readonly<{ value: number; linear: boolean; orientation: "horizontal" | "vertical"; items: readonly StepItemState[]; parts: readonly StepsPart[]; focused?: StepsPart }>;
+/** Where a value first occurs in the sequence, and how many steps carry it. */
+export type StepPosition = Readonly<{ index: number; count: number; completed?: boolean }>;
+export type StepsView = Readonly<{
+  value: number;
+  linear: boolean;
+  orientation: "horizontal" | "vertical";
+  items: readonly StepItemState[];
+  parts: readonly StepsPart[];
+  positions: ReadonlyMap<string, StepPosition>;
+  /** The first part of each kind and value, under `kind value`. */
+  counterparts: ReadonlyMap<string, StepsPart>;
+  focused?: StepsPart;
+}>;
 export interface StepsOwner {
   view: ReadonlyAtom<StepsView>;
   register(part: StepsPart): () => void;
@@ -46,6 +58,8 @@ export class StepsBinding {
   constructor(
     private host: ReactiveElement,
     options: Omit<StepsPart, "host" | "currentOwner" | "reconnect">,
+    /** What the part shows beyond the state that all parts share. */
+    shows?: () => unknown,
   ) {
     this.record = { ...options, host, currentOwner: () => this.current, reconnect: () => this.reconnect() };
     parts.set(host, this.record);
@@ -62,7 +76,8 @@ export class StepsBinding {
         host.requestUpdate();
       },
     });
-    const view = createAtom(() => this.current?.view.get());
+    // Only a change of what this part shows renders it.
+    const view = createAtom(() => this.presentation(options, shows?.()), { compare: shallow });
     this.updates = new StoreSelector(host, () => view);
     host.addController({
       hostDisconnected: () => {
@@ -75,6 +90,32 @@ export class StepsBinding {
   }
   get current() {
     return this.owner.get().value;
+  }
+  private presentation({ kind, value, disabled }: Pick<StepsPart, "kind" | "value" | "disabled">, shown: unknown) {
+    const owner = this.current;
+    if (!owner) {
+      return {};
+    }
+    if (kind === "previous" || kind === "next") {
+      return { owner, movable: owner.canMove(this.record) };
+    }
+    const { items, linear, orientation } = owner.view.get(),
+      key = value(),
+      index = owner.index(key);
+    return {
+      owner,
+      key,
+      index,
+      last: index === items.length - 1,
+      valid: owner.valid(key),
+      current: owner.current(key),
+      complete: owner.complete(key),
+      orientation,
+      linear,
+      disabled: disabled(),
+      counterpart: kind === "item" ? undefined : owner.counterpart(kind === "trigger" ? "content" : "trigger", key),
+      shown,
+    };
   }
   reconnect() {
     this.release?.();
