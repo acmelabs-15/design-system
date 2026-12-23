@@ -257,9 +257,12 @@ record(
 // The registry of the page itself. The browser accepts it in this document only, but its components also work in another window.
 registerButton(customElements);
 const otherWindow = frame.contentDocument!;
-const showsSpinner = async (button: AcmeButton) => {
+const newSpinnerOf = async (button: HTMLElement & { loading: boolean }) => {
+  button.loading = false;
   await settle(button);
-  const spinner = button.shadowRoot?.querySelector<AcmeSpinner>("acme-spinner");
+  button.loading = true;
+  await settle(button);
+  const spinner = button.shadowRoot?.querySelector<HTMLElement>("acme-spinner");
   await settle(spinner);
   return { constructor: spinner?.constructor.name, rendered: !!spinner?.shadowRoot?.firstElementChild, inOtherWindow: spinner?.ownerDocument === otherWindow };
 };
@@ -267,14 +270,15 @@ const shownFirst = document.createElement("acme-button");
 document.body.append(shownFirst);
 await settle(shownFirst);
 otherWindow.body.append(shownFirst);
-shownFirst.loading = true;
-const afterMove = await showsSpinner(shownFirst);
+const afterMove = await newSpinnerOf(shownFirst);
 record("page component creates its parts after a move to another window", afterMove.rendered && afterMove.inOtherWindow, afterMove);
 const shownThere = document.createElement("acme-button");
-shownThere.loading = true;
 otherWindow.body.append(shownThere);
-const firstRender = await showsSpinner(shownThere);
+const firstRender = await newSpinnerOf(shownThere);
 record("page component renders for the first time in another window", firstRender.rendered && firstRender.inOtherWindow, firstRender);
+document.body.append(shownThere);
+const afterReturn = await newSpinnerOf(shownThere);
+record("page component that rendered there first creates its parts after its way back", afterReturn.rendered && !afterReturn.inOtherWindow, afterReturn);
 registerJsonView(customElements);
 const pageJson = document.createElement("acme-json-view");
 document.body.append(pageJson);
@@ -323,7 +327,7 @@ const scopedTabs = scopedHost.shadowRoot!.querySelector("acme-tabs")!;
 await settle(scopedTabs);
 scopedTabs.value = "template";
 await settle(scopedTabs);
-const scopedContent = scopedTabs.querySelector("acme-button");
+const scopedContent = scopedTabs.querySelector<HTMLElement>("acme-button");
 await settle(scopedContent);
 record("scoped Tab Panel mounts its content with its own registry in another window", scopedContent instanceof classes[0].Button && !!scopedContent.shadowRoot, {
   constructor: scopedContent?.constructor.name,

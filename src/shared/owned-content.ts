@@ -1,5 +1,5 @@
 import { nothing, render, type ReactiveController, type ReactiveElement, type RootPart, type TemplateResult } from "lit";
-import { importForOwner } from "./scoped-render-root";
+import { importForHost } from "./scoped-render-root";
 
 export type ContentRenderer = () => TemplateResult | typeof nothing;
 export type ContentMount = Readonly<{
@@ -85,7 +85,7 @@ export class OwnedContent implements ReactiveController {
   }
   /** Another window does not know the elements of the page, so a copy for it brings their definitions along. */
   private copy({ content }: HTMLTemplateElement): DocumentFragment {
-    return this.host.ownerDocument === document ? (content.cloneNode(true) as DocumentFragment) : importForOwner(this.host, content, true);
+    return this.host.ownerDocument === document ? (content.cloneNode(true) as DocumentFragment) : importForHost(this.host, content, true);
   }
   render(mounted: boolean, renderer?: ContentRenderer, mountingRequested = false): boolean {
     const slot = this.options.slot ?? "";
@@ -128,6 +128,7 @@ export class OwnedContent implements ReactiveController {
       } else {
         this.fragment = undefined;
       }
+      // The page creates the content of a renderer too, as in `copy`. The document of the host can be the one of another window.
       this.part = render(value, this.container, { host: this.host, creationScope: document, isConnected: this.host.isConnected });
     } else {
       if (this.container.parentNode === this.host) {

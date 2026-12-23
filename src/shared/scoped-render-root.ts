@@ -5,34 +5,45 @@ import type { RenderOptions } from "lit";
 type RegistryNode = Node & { customElementRegistry?: CustomElementRegistry | null; customElements?: CustomElementRegistry };
 type PolyfilledRoot = ShadowRoot & { importNode?: (node: Node, deep?: boolean) => Node };
 
+const scopedRegistries = new WeakMap<HTMLElement, CustomElementRegistry>();
+
 /**
- * Copy a node with the definitions of its owner. A scoped registry works in every document. The registry of the page works in the
- * document of the page only, so the page also creates the parts of a component that stands in another window.
+ * Remember the registry that creates a component, if it is a scoped one. This runs in the constructor, because later the registry of
+ * an element says less: after a move, an element of the page can have the registry of any window that it was in.
  */
-export function importForOwner<T extends Node>(owner: HTMLElement | ShadowRoot, node: T, deep: boolean): T {
-  if (!("customElementRegistry" in (owner as object))) {
-    return document.importNode(node, deep);
+export function rememberScopedRegistry(host: HTMLElement): void {
+  const registry = (host as RegistryNode).customElementRegistry;
+  if (registry && registry !== customElements) {
+    scopedRegistries.set(host, registry);
   }
-  const registry = (owner as RegistryNode).customElementRegistry;
-  // A moved element keeps the registry of the page in some browsers and takes the one of its new window in others.
-  const scoped = registry && registry !== customElements && registry !== owner.ownerDocument.defaultView?.customElements;
-  return scoped ? owner.ownerDocument.importNode(node, { customElementRegistry: registry, selfOnly: !deep }) : document.importNode(node, { customElementRegistry: customElements, selfOnly: !deep });
 }
 
-/** Keep owned rendering in the host's registry and current document. */
+/**
+ * Copy a node for a host, so that the custom elements in it work. A scoped registry works in every document. The registry of the page
+ * works in the document of the page only. So the page makes the copy, also for a host in another window.
+ */
+export function importForHost<T extends Node>(host: HTMLElement, node: T, deep: boolean): T {
+  if (!("customElementRegistry" in (host as object))) {
+    return document.importNode(node, deep);
+  }
+  const scoped = scopedRegistries.get(host);
+  return (scoped ? host.ownerDocument : document).importNode(node, { customElementRegistry: scoped ?? customElements, selfOnly: !deep });
+}
+
+/** Keep owned rendering in the registry of the host, in every window. */
 export function scopedRenderRoot(host: HTMLElement, options: ShadowRootInit): { root: ShadowRoot; creationScope: NonNullable<RenderOptions["creationScope"]> } {
   const native = "customElementRegistry" in (host as object);
-  const registry = native ? (host as RegistryNode).customElementRegistry : (host.getRootNode() as RegistryNode).customElements;
-  // The browser refuses the registry of the page in the document of another window.
-  const accepted = registry && (registry !== customElements || host.ownerDocument === document);
-  const root = host.shadowRoot ?? host.attachShadow({ ...options, ...(accepted ? (native ? { customElementRegistry: registry } : { customElements: registry }) : {}) });
+  // In the document of another window, the browser refuses the registry of the page.
+  const pageRegistry = host.ownerDocument === document ? customElements : undefined;
+  const registry = native ? (scopedRegistries.get(host) ?? pageRegistry) : (host.getRootNode() as RegistryNode).customElements;
+  const root = host.shadowRoot ?? host.attachShadow({ ...options, ...(registry ? (native ? { customElementRegistry: registry } : { customElements: registry }) : {}) });
   const polyfilled = root as PolyfilledRoot;
   const creationScope: NonNullable<RenderOptions["creationScope"]> = {
     importNode(node, deep = false) {
       if (!native && polyfilled.importNode) {
         return polyfilled.importNode(node, deep);
       }
-      return importForOwner(root, node, deep);
+      return importForHost(host, node, deep);
     },
   };
   return { root, creationScope };
@@ -41,7 +52,7 @@ export function scopedRenderRoot(host: HTMLElement, options: ShadowRootInit): { 
 /** Create owned custom content in the same registry as the component. */
 export function createScopedElement<K extends keyof HTMLElementTagNameMap>(host: HTMLElement, name: K): HTMLElementTagNameMap[K] {
   if ("customElementRegistry" in (host as object)) {
-    return importForOwner(host, document.createElement("template").content.ownerDocument.createElement(name), false);
+    return importForHost(host, document.createElement("template").content.ownerDocument.createElement(name), false);
   }
   const scope = (host.shadowRoot ?? host.getRootNode()) as RegistryNode & { createElement?: (name: K) => HTMLElementTagNameMap[K] };
   if (scope.customElements && scope.createElement) {

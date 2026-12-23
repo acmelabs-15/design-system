@@ -3,7 +3,7 @@
 import { type CSSResultGroup, type CSSResultOrNative, LitElement } from "lit";
 import { classMap } from "lit/directives/class-map.js";
 import { baseCss } from "./generated/shared/base.styles";
-import { scopedRenderRoot } from "./shared/scoped-render-root";
+import { rememberScopedRegistry, scopedRenderRoot } from "./shared/scoped-render-root";
 import { applyStaticStyles } from "./shared/static-styles";
 import { registerStyleProperties } from "./shared/style-properties";
 import { ThemeContextController } from "./shared/theme-context";
@@ -26,6 +26,10 @@ export class AcmeElement extends LitElement {
     () => this.themeContext.scope.effective,
     (scope) => this.toggleAttribute("data-dark", scope.resolvedAppearance === "dark"),
   );
+  constructor() {
+    super();
+    rememberScopedRegistry(this);
+  }
   protected get scopedStyles(): readonly CSSResultOrNative[] {
     return (this.constructor as typeof AcmeElement).elementStyles;
   }
