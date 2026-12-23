@@ -1,6 +1,7 @@
 import { createAtom } from "@tanstack/lit-store";
 import type { PropertyDeclarations, ReactiveController } from "lit";
 import { AcmeElement } from "../base";
+import { attributeOf, elementsIn, isElement } from "./composed-tree";
 
 const attributes = ["role", "aria-label", "aria-labelledby", "aria-describedby", "aria-haspopup", "aria-expanded", "aria-controls", "aria-autocomplete", "aria-activedescendant"] as const;
 type Attribute = (typeof attributes)[number];
@@ -20,15 +21,10 @@ const empty: State = Object.freeze(Object.fromEntries(attributes.map((name) => [
 const isAttribute = (name: string): name is Attribute => (attributes as readonly string[]).includes(name);
 const idsIn = (text: string | null): string[] => [...new Set((text ?? "").split(/\s+/).filter(Boolean))];
 
-// A form control named "nodeType" or "id" hides that property of its form. These reads go past the form.
-const isElement = (node: Node): node is Element => Reflect.get(Node.prototype, "nodeType", node) === 1;
-const attributeOf = (element: Element, name: string): string | null => Element.prototype.getAttribute.call(element, name);
+// These reads go past the form too, as those of the composed tree do.
 const labelAt = (element: Element): Element | null => Element.prototype.closest.call(element, "label");
 /** The element and the elements inside it that match. */
-const matching = (element: Element, selector: string): Element[] => [
-  ...(Element.prototype.matches.call(element, selector) ? [element] : []),
-  ...(Element.prototype.querySelectorAll.call(element, selector) as NodeListOf<Element>),
-];
+const matching = (element: Element, selector: string): Element[] => [...(Element.prototype.matches.call(element, selector) ? [element] : []), ...elementsIn(element, selector)];
 /** Every label at or around a node. The nearest one is not enough, because labels can be nested. */
 function labelsAround(node: Node): Element[] {
   const labels: Element[] = [];

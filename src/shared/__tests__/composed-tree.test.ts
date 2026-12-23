@@ -1,5 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { composedOrder } from "../composed-tree";
+import { changedInside, composedContains, composedOrder } from "../composed-tree";
+import { hideBehind } from "./form-names";
 
 afterEach(() => document.body.replaceChildren());
 /** The unit DOM has no `assignedSlot`; the browser fixture of Radio covers the native one. */
@@ -33,4 +34,31 @@ test("the order leaves the given collection unchanged and accepts any iterable",
   const members = new Set([second, first]);
   expect(composedOrder(members)).toEqual([first, second]);
   expect([...members]).toEqual([second, first]);
+});
+
+test("a form control with the name of a DOM property does not misdirect a walk", () => {
+  document.body.innerHTML = "<section><form><input><b></b></form><i></i></section>";
+  const form = document.querySelector("form")!,
+    [control, inside] = form.children,
+    after = document.querySelector("i")!;
+  hideBehind(control, form, "parentNode", "assignedSlot");
+  expect(composedContains(document.body, inside)).toBe(true);
+  expect(composedContains(after, inside)).toBe(false);
+  expect(composedOrder([after, inside].map((host) => ({ host }))).map((member) => member.host)).toEqual([inside, after]);
+});
+
+test("a change lies inside an element around it, and a changed attribute outside its own element", () => {
+  document.body.innerHTML = "<main><section><form><input><b></b></form></section></main>";
+  const host = document.querySelector("main")!,
+    section = document.querySelector("section")!,
+    form = document.querySelector("form")!,
+    [control, inside] = form.children;
+  hideBehind(control, form, "parentNode");
+  const change = (type: MutationRecordType, target: Node) => ({ type, target }) as MutationRecord;
+  const inSection = (record: MutationRecord) => changedInside(record, host, (node) => node === section);
+  expect(inSection(change("attributes", inside))).toBe(true);
+  expect(inSection(change("childList", form))).toBe(true);
+  expect(inSection(change("childList", section))).toBe(true);
+  expect(inSection(change("attributes", section))).toBe(false);
+  expect(inSection(change("childList", host))).toBe(false);
 });

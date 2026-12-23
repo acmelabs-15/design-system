@@ -1,6 +1,7 @@
 import { ContextEvent, ContextProvider, ContextRoot, createContext } from "@lit/context";
 import { batch, createAtom, type ReadonlyAtom } from "@tanstack/lit-store";
 import type { ReactiveController, ReactiveControllerHost } from "lit";
+import { attributeOf, elementsIn, isElement, parentOf } from "./composed-tree";
 import { acquireSystemAppearance, type SystemAppearanceBinding } from "./system-appearance";
 import { createThemeScope, type EffectiveThemeScope, type ResolvedAppearance, type ThemeScope } from "./theme-scope";
 
@@ -21,7 +22,7 @@ const isShadowRoot = (node: Node): node is ShadowRoot => node.nodeType === 11 &&
 /** An SVG element can have the name slot too, but it receives no content. */
 const isSlot = (node: Node): node is HTMLSlotElement => (node as Element).localName === "slot" && (node as Element).namespaceURI === "http://www.w3.org/1999/xhtml";
 /** The slots of a subtree, with its first node. */
-const slotsIn = (node: Node): HTMLSlotElement[] => (node.nodeType === 1 ? [node, ...(node as Element).querySelectorAll("slot")].filter(isSlot) : []);
+const slotsIn = (node: Node): HTMLSlotElement[] => (isElement(node) ? [node, ...elementsIn(node, "slot")].filter(isSlot) : []);
 
 /** The shadow roots around a node, from the nearest one outwards. */
 function shadowRootsAround(node: Node): ShadowRoot[] {
@@ -70,33 +71,27 @@ function nearestSource(target: Element): ThemeSource | undefined {
  * inside it and in the content of its slots. The components inside a nearer Theme do not.
  */
 function visitInside(start: Element, nested: boolean, visit: (binding: ThemeBinding) => void): void {
-  let node: Element | null = start;
-  while (node) {
-    for (const binding of bindingsOf.get(node) ?? []) {
-      visit(binding);
-    }
-    let inside: Element | null = null;
-    if (!themes.has(node)) {
-      const root = node.shadowRoot ?? closedRoots.get(node);
-      for (let child = root?.firstElementChild ?? null; child; child = child.nextElementSibling) {
-        visitInside(child, true, visit);
-      }
-      // The content of a slot in a nested shadow root is a child of that host, so this walk meets it anyway.
-      if (!nested && isSlot(node)) {
-        for (const child of node.assignedElements()) {
-          visitInside(child, false, visit);
-        }
-      }
-      inside = node.firstElementChild;
-    }
-    if (inside) {
-      node = inside;
+  let nearer: Element | undefined;
+  for (const element of [start, ...elementsIn(start)]) {
+    if (nearer?.contains(element)) {
       continue;
     }
-    while (node !== start && !node.nextElementSibling) {
-      node = node.parentElement!;
+    for (const binding of bindingsOf.get(element) ?? []) {
+      visit(binding);
     }
-    node = node === start ? null : node.nextElementSibling;
+    if (themes.has(element)) {
+      nearer = element;
+      continue;
+    }
+    for (const child of (element.shadowRoot ?? closedRoots.get(element))?.children ?? []) {
+      visitInside(child, true, visit);
+    }
+    // The content of a slot in a nested shadow root is a child of that host, so this walk meets it anyway.
+    if (!nested && isSlot(element)) {
+      for (const child of element.assignedElements()) {
+        visitInside(child, false, visit);
+      }
+    }
   }
 }
 
@@ -230,7 +225,7 @@ class ThemeDocument {
           }
         }
         if (names.size) {
-          this.lookAgain([...host.children].filter((child) => manual || names.has(child.slot)));
+          this.lookAgain([...host.children].filter((child) => manual || names.has(attributeOf(child, "slot") ?? "")));
         }
       });
     observer?.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ["name"], attributeOldValue: true });
@@ -279,11 +274,14 @@ class OpenerPath {
       }
     });
     revealClosedRoots(this.opener);
-    for (let node: Node | null = this.opener; node; node = node.parentNode ?? (isShadowRoot(node) ? node.host : null)) {
+    let node: Node | null = this.opener;
+    while (node) {
+      const parent = parentOf(node);
       this.path.add(node);
-      if (!node.parentNode) {
+      if (!parent) {
         this.observer.observe(node, { childList: true, subtree: true });
       }
+      node = parent ?? (isShadowRoot(node) ? node.host : null);
     }
   }
   stop(): void {
@@ -301,9 +299,11 @@ class ThemeBinding {
   private document?: ThemeDocument;
   private active = false;
   private suppliedSource?: ThemeSource;
+  /** The source in `nearest`. A lookup inside a subscriber must not read the atom, because the store follows such a read. */
   private followed?: ThemeSource;
   private parent?: ThemeSource;
-  private copy?: { unsubscribe(): void };
+  /** An opener takes the scope from here while it is in the document. */
+  private reading?: { unsubscribe(): void };
   constructor(
     readonly target: HTMLElement,
     readonly isOpener = false,
@@ -366,7 +366,7 @@ class ThemeBinding {
       this.follow(undefined);
       if (this.isOpener) {
         // The overlay keeps the last scope while it closes.
-        this.copy?.unsubscribe();
+        this.reading?.unsubscribe();
       } else {
         this.inherit(undefined);
       }
@@ -410,17 +410,20 @@ class ThemeBinding {
       }
       return;
     }
-    // An opener gets a copy that stands still while it is out of the document. Its overlay then keeps the last scope,
-    // also when the Theme changes or leaves in the same step. Each lookup makes a new copy, so an opener that returns goes on.
-    this.copy?.unsubscribe();
-    this.copy = undefined;
-    const copy = parent && createAtom(parent.get());
-    this.scope.setParent(copy);
-    this.copy = parent?.subscribe((scope) => {
+    // An opener takes read-only snapshots, and none while it is out of the document. Its overlay then keeps the last scope,
+    // also when the Theme changes or leaves in the same step. Each lookup reads anew, so an opener that returns goes on.
+    const take = (scope: EffectiveThemeScope): void => this.scope.setParent(createAtom(() => scope));
+    this.reading?.unsubscribe();
+    this.reading = parent?.subscribe((scope) => {
       if (this.target.isConnected) {
-        copy!.set(scope);
+        take(scope);
       }
     });
+    if (parent) {
+      take(parent.get());
+    } else {
+      this.scope.setParent(undefined);
+    }
   }
 }
 

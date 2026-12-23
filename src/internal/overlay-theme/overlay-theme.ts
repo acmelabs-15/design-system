@@ -41,7 +41,7 @@ export class AcmeOverlayTheme extends AcmeTheme {
     this.requestUpdate("reference");
   }
   @atomState() private inUse = true;
-  /** False while the overlay is closed. It then keeps the tokens of its last opening, because an open Dialog can still read them, and does no work. */
+  /** False while the overlay is closed. It then does no work and keeps its tokens. A Dialog that a Menu Item opened reads them, and has them read again first. */
   @property({ noAccessor: true, attribute: false }) get active(): boolean {
     return this.inUse;
   }
@@ -112,6 +112,17 @@ export class AcmeOverlayTheme extends AcmeTheme {
     if (!this.inUse || (reference && !reference.isConnected)) {
       return;
     }
+    // From the outermost one inwards, because each closed overlay inherits from the ones around it.
+    for (const node of [...this.nodes].reverse()) {
+      if (node instanceof AcmeOverlayTheme && !node.inUse) {
+        node.read();
+      }
+    }
+    this.read();
+  };
+  /** Transfers the tokens that the reference has now. */
+  private read() {
+    const reference = this.referenceElement;
     const buffer = this.ownerDocument.createElement("span").style;
     if (reference) {
       const view = reference.ownerDocument.defaultView;
@@ -138,7 +149,7 @@ export class AcmeOverlayTheme extends AcmeTheme {
     this.text = text;
     this.transferred = text ? unsafeCSS(themeOverrideSelector + "{" + text + "}") : undefined;
     this.refreshScopedStyles();
-  };
+  }
   connectedCallback() {
     super.connectedCallback();
     this.observe();

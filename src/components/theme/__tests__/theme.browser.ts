@@ -58,6 +58,23 @@ const equal = (step: string, expected: unknown, actual: unknown) => {
   }
 };
 const token = (element: Element) => getComputedStyle(element).getPropertyValue("--ds-gray-1000").trim();
+/** WebKit gives old custom properties for the content of a closed popover, so nothing can read new ones there. Issue 016 has the consequence. */
+const readsClosedPopovers = () => {
+  const around = document.createElement("div");
+  around.innerHTML = '<div popover="manual"><i></i></div>';
+  stage.append(around);
+  const popover = around.firstElementChild as HTMLElement;
+  const read = () => getComputedStyle(popover.firstElementChild!).getPropertyValue("--probe");
+  around.style.setProperty("--probe", "old");
+  popover.showPopover();
+  read();
+  popover.hidePopover();
+  read();
+  around.style.setProperty("--probe", "new");
+  const current = read() === "new";
+  around.remove();
+  return current;
+};
 const shown = (element: Element) => element.matches(":popover-open");
 const visible = (element: Element) => element.getClientRects().length > 0;
 const button = (host: Element) => host.shadowRoot!.querySelector("button")!;
@@ -536,7 +553,7 @@ const cases: Record<string, () => Promise<void>> = {
   },
   async dialogFromMenuItem() {
     await show(
-      `<acme-theme appearance="light"><div style="--ds-gray-1000: ${custom}">${menu('<acme-menu-item id="i" value="a">Delete</acme-menu-item>', 'close-on-select="false"')}</div><acme-dialog id="g" heading="Sure?"><p id="p">text</p></acme-dialog></acme-theme>`,
+      `<acme-theme id="t" appearance="light"><div id="c" style="--ds-gray-1000: ${custom}">${menu('<acme-menu-item id="i" value="a">Delete</acme-menu-item>', 'close-on-select="false"')}</div><acme-dialog id="g" heading="Sure?"><p id="p">text</p></acme-dialog></acme-theme>`,
     );
     find("m").addEventListener("acme-request", (event) => {
       if ((event as CustomEvent<{ action: string }>).detail.action === "select") {
@@ -553,6 +570,18 @@ const cases: Record<string, () => Promise<void>> = {
     await until("the Menu closes", () => !shown(find("content")));
     await settle();
     equal("token in the Dialog after the Menu has closed", custom, token(find("p")));
+    if (!readsClosedPopovers()) {
+      return;
+    }
+    const tokens = (id: string) => ["--ds-background-100", "--ds-gray-1000"].map((name) => getComputedStyle(find(id)).getPropertyValue(name).trim()).join(" ");
+    const light = tokens("p");
+    find<AcmeTheme>("t").appearance = "dark";
+    await settle();
+    equal("tokens in the Dialog after a new appearance", tokens("c"), tokens("p"));
+    equal("whether the new appearance has other tokens", true, tokens("p") !== light);
+    find("c").style.setProperty("--ds-gray-1000", "rgb(4, 5, 6)");
+    await settle();
+    equal("tokens in the Dialog after a new custom token around the Menu", tokens("c"), tokens("p"));
   },
   async closedOverlays() {
     await show(`<main id="page">${menu('<acme-menu-item value="a">A</acme-menu-item>').repeat(10)}<acme-toast-viewport id="v"></acme-toast-viewport></main>`);
@@ -649,6 +678,22 @@ const cases: Record<string, () => Promise<void>> = {
     find("k").slot = "in";
     await settle();
     follows("with the opener in a closed root in the dark Theme", "dark", find("b"));
+  },
+  async formNames() {
+    const names = ["assignedSlot", "firstElementChild", "nextElementSibling", "nodeType", "parentElement", "parentNode", "shadowRoot", "slot"];
+    const form = (attributes: string) =>
+      `<form ${attributes}>${names.map((name) => `<input name="${name}">`).join("")}<acme-badge id="n">n</acme-badge><button type="button" id="o">Open</button></form>`;
+    await show(`<acme-theme appearance="dark">${form("")}<acme-badge id="after">a</acme-badge></acme-theme>${dialog}`);
+    follows("in the form and after it", "dark", find("n"), find("after"));
+    await openDialogFrom("o");
+    follows("in a Dialog that a button of the form opened", "dark", find("b"));
+    await closeDialog();
+    const host = application("open", '<slot name="in"></slot><acme-theme appearance="dark"></acme-theme>');
+    await show(inLight(host.tag, form('slot="in"')));
+    follows("in a slotted form", "light", find("n"));
+    host.root().querySelector("acme-theme")!.append(host.root().querySelector("slot")!);
+    await settle();
+    follows("in a slotted form whose slot moved into a Theme", "dark", find("n"));
   },
   async filledOutsideItsSlot() {
     const host = application("open", '<acme-theme appearance="dark"><slot id="s" name="in"></slot></acme-theme><slot name="out"></slot>');

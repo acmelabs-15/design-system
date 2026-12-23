@@ -24,8 +24,8 @@ export class BreadcrumbBinding {
   private release?: () => void;
   private readonly consumer: ContextConsumer<typeof breadcrumbsContext, ReactiveElement>;
   private readonly updates: StoreSelector<unknown>;
-  /** No separator follows: the member is the last one or has no Breadcrumbs. Only a change here renders it. */
-  readonly end = createAtom(() => {
+  /** Whether no separator follows, also without Breadcrumbs. Only a change here renders the member. */
+  readonly last = createAtom(() => {
     const members = this.current?.members.get();
     return !members || members.at(-1) === this.record;
   });
@@ -44,7 +44,7 @@ export class BreadcrumbBinding {
         this.release = owner.register(this.record);
       },
     });
-    this.updates = new StoreSelector(host, () => this.end);
+    this.updates = new StoreSelector(host, () => this.last);
     host.addController({
       hostDisconnected: () => {
         this.release?.();

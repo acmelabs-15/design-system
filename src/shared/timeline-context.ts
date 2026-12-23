@@ -28,7 +28,7 @@ export class TimelineBinding {
   readonly shows = createAtom(
     () => {
       const view = this.current?.view.get();
-      return { orientation: view?.orientation ?? "vertical", end: !view || view.members.at(-1) === this.record };
+      return { orientation: view?.orientation ?? "vertical", last: !view || view.members.at(-1) === this.record };
     },
     { compare: shallow },
   );
