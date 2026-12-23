@@ -146,15 +146,22 @@ class ThemeDocument {
       }
     });
     themes.add(theme);
+    // A Theme answers before it is connected. Whoever asked earlier in this step can have another place by now.
+    for (const binding of followersOf.get(source) ?? []) {
+      this.schedule(binding);
+    }
     return () => {
       themes.delete(theme);
       for (const root of roots) {
         this.unwatch(root, theme);
       }
       // The Theme resets its own scope after this step. The components that stay look again now, so none of them takes that scope.
+      // The content of a Theme that only moves looks again by itself. A plain opener has no callback for that.
       batch(() => {
         for (const binding of [...(followersOf.get(source) ?? [])]) {
-          if (binding.target.isConnected) {
+          if (theme.isConnected && !binding.isOpener) {
+            this.schedule(binding);
+          } else if (binding.target.isConnected) {
             binding.refresh();
           }
         }

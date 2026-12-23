@@ -683,12 +683,36 @@ const cases: Record<string, () => Promise<void>> = {
     await settle();
     follows("around an element with its own assignedElements", "dark", theme, theme.querySelector("acme-badge")!);
   },
+  async changeBeforeTheThemeConnects() {
+    const host = application("open", '<slot name="out"></slot>');
+    await show(inLight(host.tag, '<div id="w" slot="in"></div>'));
+    registry.define(
+      "x-first",
+      class extends HTMLElement {
+        connectedCallback() {
+          find("w").innerHTML = '<acme-badge id="b">b</acme-badge>';
+          find("w").slot = "out";
+        }
+      },
+    );
+    const theme = document.createElement("acme-theme");
+    theme.appearance = "dark";
+    theme.innerHTML = '<slot name="in"></slot>';
+    host.root().append(document.createElement("x-first"), theme);
+    await settle();
+    follows("outside the Theme that arrived last", "light", find("b"));
+  },
   async oneLookup() {
     for (const count of [10, 40]) {
       await show(`<acme-theme id="page" appearance="dark">${badges(count)}</acme-theme>`);
       equal(`lookups for a new component beside ${count} others`, 1, (await lookups(() => addBadge(find("page")))).length);
       equal(`lookups for a new Theme beside ${count} components`, 1, (await lookups(() => find("page").append(document.createElement("acme-theme")))).length);
     }
+  },
+  async movedTheme() {
+    await show(`<acme-theme id="t">${badges(10)}</acme-theme><div id="to"></div>`);
+    const asked = await lookups(() => find("to").append(find("t")));
+    equal("lookups of the 10 components in a Theme that moves", 10, asked.filter((element) => element.localName === "acme-badge").length);
   },
   async quietNeighbors() {
     await show(
