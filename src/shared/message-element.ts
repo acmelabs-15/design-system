@@ -3,10 +3,9 @@ import { property } from "lit/decorators.js";
 import { sharedCss } from "../base";
 import { messageSurfaceCss } from "../generated/shared/message-surface.styles";
 import { atomState } from "./atom-state";
-import { message, messageCatalogs } from "./messages";
+import { message, MessageUpdates } from "./messages";
 import { Places } from "./places";
 import { AcmeSemanticElement } from "./semantic-element";
-import { StoreSelector } from "./store-connection";
 
 export type MessageVariant = "default" | "success" | "error" | "warning" | "secondary" | "violet" | "cyan";
 export type MessageSize = "small" | "medium" | "large";
@@ -43,8 +42,7 @@ export abstract class AcmeMessageElement extends AcmeSemanticElement {
   @atomState() @property({ noAccessor: true, type: Boolean }) dismissible = false;
   @atomState() @property({ noAccessor: true, useDefault: true }) heading = "";
   private readonly places = new Places(this, { places: ["heading", "start", "end", "actions"] });
-  private readonly localeUpdates = new StoreSelector(this, () => this.themeContext.scope.effective);
-  private readonly messageUpdates = new StoreSelector(this, () => messageCatalogs);
+  private readonly messageUpdates = new MessageUpdates(this);
   private dismiss = () => {
     this.dispatchEvent(new CustomEvent("acme-request", { detail: Object.freeze({ action: "dismiss" }), bubbles: true, composed: true, cancelable: true }));
   };

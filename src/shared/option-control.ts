@@ -24,7 +24,7 @@ import { textControlCss } from "../generated/shared/text-control.styles";
 import { singleLineControlCss } from "../generated/shared/single-line-control.styles";
 import { optionControlCss } from "../generated/shared/option-control.styles";
 import { ComposedParticipants } from "./composed-participants";
-import { message, messageCatalogs } from "./messages";
+import { message, MessageUpdates } from "./messages";
 
 const empty: readonly string[] = Object.freeze([]);
 /** Shared popup and native-form mechanics; public families expose their own value shape. */
@@ -72,8 +72,7 @@ export abstract class AcmeOptionControl extends AcmeFormElement<readonly string[
   }
   protected readonly appearance = createInheritedAppearance({ size: { supported: ["small", "medium", "large"] as const, defaultValue: "medium" } });
   private readonly appearanceUpdates = new StoreSelector(this, () => this.appearance.effective);
-  private readonly messages = new StoreSelector(this, () => messageCatalogs);
-  private readonly localeUpdates = new StoreSelector(this, () => this.themeContext.scope.effective);
+  private readonly messageUpdates = new MessageUpdates(this);
   private text(key: string, fallback: string): string {
     return message(this.themeContext.scope.effective.get().locale, key, fallback);
   }

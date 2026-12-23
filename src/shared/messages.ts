@@ -1,5 +1,7 @@
 import { createAtom } from "@tanstack/lit-store";
+import type { AcmeElement } from "../base";
 import { isPlainRecord } from "./plain-record";
+import { StoreSelector } from "./store-connection";
 
 export type Messages = Readonly<Record<string, string>>;
 const catalogs = createAtom<ReadonlyMap<string, Messages>>(new Map<string, Messages>());
@@ -44,4 +46,13 @@ export function message(locale: string | undefined, key: string, fallback: strin
     name = at < 0 ? "" : name.slice(0, at);
   }
   return fallback;
+}
+
+/** Renders a component again when a message catalog or its inherited locale changes. */
+export class MessageUpdates {
+  // The atom holds only the locale, so another change of the Theme scope stops here.
+  private readonly locale = createAtom(() => this.host["themeContext"].scope.effective.get().locale);
+  private readonly localeUpdates = new StoreSelector(this.host, () => this.locale);
+  private readonly catalogUpdates = new StoreSelector(this.host, () => messageCatalogs);
+  constructor(private readonly host: AcmeElement) {}
 }
