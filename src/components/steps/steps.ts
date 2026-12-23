@@ -11,7 +11,7 @@ import { ComposedParticipants } from "../../shared/composed-participants";
 import { RovingTabindex } from "../../shared/roving-tabindex";
 import { deepActiveElement, composedContains } from "../../shared/composed-tree";
 import { focusAvailable } from "../../shared/focus-recovery";
-import { message, messageCatalogs } from "../../shared/messages";
+import { message, MessageUpdates } from "../../shared/messages";
 import { stepsContext, stepsPartFor, isStepsBoundary, registerStepsBoundary, type StepsOwner, type StepPosition, type StepsPart, type StepsView } from "../../shared/steps-context";
 import { stepsCss } from "../../generated/components/steps/steps.styles";
 /** Coordinates a named sequence of interactive steps and application-owned validation.
@@ -113,8 +113,7 @@ export class AcmeSteps extends AcmeSemanticElement {
   };
   private readonly provider = new ContextProvider(this, { context: stepsContext, initialValue: this.owner });
   private readonly updates = new StoreSelector(this, () => this.view);
-  private readonly localeUpdates = new StoreSelector(this, () => this.themeContext.scope.effective);
-  private readonly messageUpdates = new StoreSelector(this, () => messageCatalogs);
+  private readonly messageUpdates = new MessageUpdates(this);
   private readonly participants = new ComposedParticipants(this, {
     owner: this.owner,
     parts: () => this.parts.get(),

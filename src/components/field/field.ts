@@ -6,8 +6,7 @@ import { atomState } from "../../shared/atom-state";
 import { optionalString } from "../../shared/attributes";
 import { FieldRegistry, type FieldDescription } from "../../shared/field-association";
 import { fieldControlChange, fieldControlFor, type RegisteredFieldControl } from "../../shared/field-control";
-import { message, messageCatalogs } from "../../shared/messages";
-import { StoreSelector } from "../../shared/store-connection";
+import { message, MessageUpdates } from "../../shared/messages";
 import { fieldStructureCss } from "../../generated/components/field/field-structure.styles";
 
 const fields = new WeakSet<Element>();
@@ -90,8 +89,7 @@ export class AcmeField extends AcmeElement {
   private readonly registry = new FieldRegistry((message) => console.warn(this.localName, { code: "ambiguous-field", message }));
   private readonly registrations = new Map<RegisteredFieldControl, () => void>();
   private observer?: MutationObserver;
-  private readonly messages = new StoreSelector(this, () => messageCatalogs);
-  private readonly themeUpdates = new StoreSelector(this, () => this.themeContext.scope.effective);
+  private readonly messageUpdates = new MessageUpdates(this);
   private nodes(name: string): Node[] {
     const slot = [...(this.renderRoot?.querySelectorAll("slot") ?? [])].find((slot) => slot.name === name);
     return slot ? slot.assignedNodes({ flatten: true }) : [...this.childNodes].filter((node) => (node.nodeType === 1 ? ((node as Element).getAttribute("slot") ?? "") === name : name === ""));

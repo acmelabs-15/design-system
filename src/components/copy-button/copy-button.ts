@@ -4,8 +4,7 @@ import { AcmeActionElement } from "../../shared/action-element";
 import { actionContent } from "../../shared/action-content";
 import { atomState } from "../../shared/atom-state";
 import { Places } from "../../shared/places";
-import { StoreSelector } from "../../shared/store-connection";
-import { message, messageCatalogs } from "../../shared/messages";
+import { message, MessageUpdates } from "../../shared/messages";
 /** Copies an exact string and reports completion after the clipboard operation.
  * @slot - Optional action label.
  * @slot start - Leading content.
@@ -44,8 +43,7 @@ export class AcmeCopyButton extends AcmeActionElement {
   }
   @atomState() private done = false;
   private readonly content = new Places(this, { places: [""] });
-  private readonly labels = new StoreSelector(this, () => messageCatalogs);
-  private readonly localeChanges = new StoreSelector(this, () => this.themeContext.scope.effective);
+  private readonly messageUpdates = new MessageUpdates(this);
   private timer?: { view: Window; id: number };
   private generation = 0;
   get copied(): boolean {

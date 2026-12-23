@@ -9,7 +9,7 @@ import { atomState } from "../../shared/atom-state";
 import { numberAttribute } from "../../shared/attributes";
 import { Places } from "../../shared/places";
 import { tokenLines } from "../../shared/highlight";
-import { message, messageCatalogs } from "../../shared/messages";
+import { message, MessageUpdates } from "../../shared/messages";
 import { StoreSelector } from "../../shared/store-connection";
 import { codeBlockSurfaceCss } from "../../generated/components/code-block/code-block-surface.styles";
 import { syntaxCss } from "../../generated/shared/syntax.styles";
@@ -87,7 +87,7 @@ export class AcmeCodeBlock extends AcmeSemanticElement {
   }
   @atomState() private focusedLine = 1;
   private readonly places = new Places(this, { places: ["header", "start", "end", "footer", "empty"] });
-  private readonly messages = new StoreSelector(this, () => messageCatalogs);
+  private readonly messageUpdates = new MessageUpdates(this);
   private readonly highlighted = createAtom(() => {
     try {
       return { lines: tokenLines(this.code, this.language), error: undefined };

@@ -6,7 +6,7 @@ import { atomState } from "../../shared/atom-state";
 import { OwnedContent, type ContentRenderer } from "../../shared/owned-content";
 import { composedContains, deepActiveElement } from "../../shared/composed-tree";
 import { focusAvailable } from "../../shared/focus-recovery";
-import { message } from "../../shared/messages";
+import { message, MessageUpdates } from "../../shared/messages";
 import { showCss } from "../../generated/components/show/show.styles";
 
 /** Mounts one explicit content branch, or preserves both branches on request.
@@ -43,6 +43,7 @@ export class AcmeShow extends AcmeElement {
     this.fallbackRenderer = value;
     this.requestUpdate("renderFallback", previous);
   }
+  private readonly messageUpdates = new MessageUpdates(this);
   private readonly content = new OwnedContent(this);
   private readonly fallback = new OwnedContent(this, { slot: "fallback" });
   private contentManaged = false;

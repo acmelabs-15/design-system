@@ -1,16 +1,15 @@
 import { html } from "lit";
 import { AcmeElement, sharedCss } from "../../base";
 import { paginationPartsCss } from "../../generated/shared/pagination-parts.styles";
-import { message, messageCatalogs } from "../../shared/messages";
+import { message, MessageUpdates } from "../../shared/messages";
 import { PaginationBinding } from "../../shared/pagination-context";
-import { StoreSelector } from "../../shared/store-connection";
 /** Localized current page and known total; unknown totals remain unspecified.
  * @csspart position - Page position text.
  */
 export class AcmePaginationPosition extends AcmeElement {
   static styles = [sharedCss, paginationPartsCss];
   private readonly binding = new PaginationBinding(this, { target: () => this.renderRoot?.querySelector<HTMLElement>("[part=position]") ?? undefined });
-  private readonly messages = new StoreSelector(this, () => messageCatalogs);
+  private readonly messageUpdates = new MessageUpdates(this);
   render() {
     const view = this.binding.current?.view.get();
     if (!view) {

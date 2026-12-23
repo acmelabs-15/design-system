@@ -8,8 +8,7 @@ import { ResponsiveStyleRenderer } from "../../shared/style-renderer";
 import { responsiveStyleDelivery } from "../../generated/responsive-styles";
 import type { ResponsiveInput } from "../../shared/responsive";
 import type { StyleScalar } from "../../shared/style-input-schema";
-import { message, messageCatalogs } from "../../shared/messages";
-import { StoreSelector } from "../../shared/store-connection";
+import { message, MessageUpdates } from "../../shared/messages";
 import { videoSurfaceCss } from "../../generated/components/video/video-surface.styles";
 
 type NativeInputs = Pick<HTMLVideoElement, "controls" | "playsInline" | "muted" | "defaultMuted" | "loop" | "preload" | "autoplay">;
@@ -107,7 +106,7 @@ export class AcmeVideo extends AcmeResponsiveElement {
     state: () => ({ inputs: this.dimensions.entries.get(), target: this.responsiveTarget, container: this.responsiveContainer }),
   });
   private readonly media = this.ownerDocument.createElement("video");
-  private readonly messages = new StoreSelector(this, () => messageCatalogs);
+  private readonly messageUpdates = new MessageUpdates(this);
   @atomState() private ready = false;
   @atomState() private userPaused = false;
   @atomState() private failed = false;

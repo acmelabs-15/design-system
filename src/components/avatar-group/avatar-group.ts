@@ -4,8 +4,7 @@ import { repeat } from "lit/directives/repeat.js";
 import { styleMap } from "lit/directives/style-map.js";
 import { AcmeElement, sharedCss } from "../../base";
 import { atomState } from "../../shared/atom-state";
-import { StoreSelector } from "../../shared/store-connection";
-import { message, messageCatalogs } from "../../shared/messages";
+import { message, MessageUpdates } from "../../shared/messages";
 import { isPlainRecord } from "../../shared/plain-record";
 import type { AvatarSize } from "../avatar/avatar";
 import { avatarGroupStructureCss } from "../../generated/components/avatar-group/avatar-group-structure.styles";
@@ -91,8 +90,7 @@ export class AcmeAvatarGroup extends AcmeElement {
   }
   @atomState() @property({ noAccessor: true, type: Boolean }) reverse = false;
   @atomState() @property({ noAccessor: true, useDefault: true }) overlap = "auto";
-  private readonly localeChanges = new StoreSelector(this, () => this.themeContext.scope.effective);
-  private readonly messages = new StoreSelector(this, () => messageCatalogs);
+  private readonly messageUpdates = new MessageUpdates(this);
   render() {
     const total = this.members.length + this.extra;
     const overflows = this.extra > 0 || (this.limit > 0 && total > this.limit);
