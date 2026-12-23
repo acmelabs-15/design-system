@@ -688,12 +688,15 @@ const cases: Record<string, () => Promise<void>> = {
     await openDialogFrom("o");
     follows("in a Dialog that a button of the form opened", "dark", find("b"));
     await closeDialog();
-    const host = application("open", '<slot name="in"></slot><acme-theme appearance="dark"></acme-theme>');
+    const host = application("open", '<slot name="in"></slot><acme-theme appearance="dark"></acme-theme><slot name="out"></slot>');
     await show(inLight(host.tag, form('slot="in"')));
     follows("in a slotted form", "light", find("n"));
     host.root().querySelector("acme-theme")!.append(host.root().querySelector("slot")!);
     await settle();
     follows("in a slotted form whose slot moved into a Theme", "dark", find("n"));
+    find("n").parentElement!.setAttribute("slot", "out");
+    await settle();
+    follows("in a slotted form that got another slot", "light", find("n"));
   },
   async filledOutsideItsSlot() {
     const host = application("open", '<acme-theme appearance="dark"><slot id="s" name="in"></slot></acme-theme><slot name="out"></slot>');

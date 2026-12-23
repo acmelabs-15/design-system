@@ -166,7 +166,7 @@ export class AcmeTabs extends AcmeSemanticElement {
       tab = tabs.get(value),
       focused = this.focused.get().member;
     const first = (accepts: (member: TabPart) => boolean) => [focused, tab].find((member) => member && accepts(member)) ?? ordered.find((member) => member.kind === "tab" && accepts(member));
-    const entry = first((member) => this.isAvailable(member)) ?? first((member) => this.isEnabled(member));
+    const entry = first((member) => this.isAvailable(member)) ?? first((member) => this.isEnabled(member) && !member.host.hidden);
     return { tabs, panels, tab, panel: tab && panels.get(value), entry };
   }
   private synchronize() {
