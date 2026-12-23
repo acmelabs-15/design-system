@@ -19,8 +19,9 @@ const closedRoots = new WeakMap<Element, ShadowRoot>();
 
 const isShadowRoot = (node: Node): node is ShadowRoot => node.nodeType === 11 && "host" in node;
 /** An SVG element can have the name slot too, but it receives no content. */
-const isSlot = (node: Node): node is HTMLSlotElement => "assignedElements" in node;
-const slotsIn = (parent: ParentNode): HTMLSlotElement[] => [...parent.querySelectorAll("slot")].filter(isSlot);
+const isSlot = (node: Node): node is HTMLSlotElement => (node as Element).localName === "slot" && (node as Element).namespaceURI === "http://www.w3.org/1999/xhtml";
+/** The slots of a subtree, with its first node. */
+const slotsIn = (node: Node): HTMLSlotElement[] => (node.nodeType === 1 ? [node, ...(node as Element).querySelectorAll("slot")].filter(isSlot) : []);
 
 /** The shadow roots around a node, from the nearest one outwards. */
 function shadowRootsAround(node: Node): ShadowRoot[] {
@@ -29,6 +30,14 @@ function shadowRootsAround(node: Node): ShadowRoot[] {
     roots.push(root);
   }
   return roots;
+}
+
+function revealClosedRoots(node: Node): void {
+  for (const root of shadowRootsAround(node)) {
+    if (root.mode === "closed") {
+      closedRoots.set(root.host, root);
+    }
+  }
 }
 
 function register<Key extends object>(map: WeakMap<Key, Set<ThemeBinding>>, key: Key, binding: ThemeBinding): void {
@@ -41,7 +50,7 @@ function register<Key extends object>(map: WeakMap<Key, Set<ThemeBinding>>, key:
 }
 
 /** Asks for the nearest Theme around an element. It keeps no subscription, because a Theme reports its own arrival and departure. */
-function nearestSource(target: HTMLElement): ThemeSource | undefined {
+function nearestSource(target: Element): ThemeSource | undefined {
   let nearest: ThemeSource | undefined;
   target.dispatchEvent(
     new ContextEvent(
@@ -94,14 +103,13 @@ function visitInside(start: Element, nested: boolean, visit: (binding: ThemeBind
 /** What the components of one document share. A component looks up its Theme again only when its answer can change. */
 class ThemeDocument {
   readonly system: SystemAppearanceBinding;
-  private readonly contextRoot = new ContextRoot();
-  private readonly openers = new Set<ThemeBinding>();
-  /** Shadow roots with a Theme in them, or in a shadow root inside them. Their slots decide which content a Theme surrounds. */
-  private readonly roots = new Map<ShadowRoot, { themes: Set<Element>; stop(): void }>();
-  /** Elements that entered or left a slot, or whose slot moved. */
-  private readonly moved = new Set<Element>();
   /** Bindings with a planned lookup. */
   readonly pending = new Set<ThemeBinding>();
+  private readonly contextRoot = new ContextRoot();
+  /** Shadow roots with a Theme in them, or in a shadow root inside them. Their slots decide which content a Theme surrounds. */
+  private readonly roots = new Map<ShadowRoot, { themes: Set<Element>; stop(): void }>();
+  /** Elements that can have another slot, or whose slot can have another place. */
+  private readonly moved = new Set<Element>();
   private bindings = 0;
   private queued = false;
   constructor(private readonly document: Document) {
@@ -109,14 +117,10 @@ class ThemeDocument {
     // It serves every context: a part that is defined before its owner asks again when the owner arrives.
     this.contextRoot.attach(document.documentElement);
   }
-  enter(binding: ThemeBinding): void {
+  enter(): void {
     this.bindings++;
-    if (binding.isOpener) {
-      this.openers.add(binding);
-    }
   }
-  leave(binding: ThemeBinding): void {
-    this.openers.delete(binding);
+  leave(): void {
     if (--this.bindings) {
       return;
     }
@@ -135,22 +139,26 @@ class ThemeDocument {
     for (const root of roots) {
       this.watch(root).add(theme);
     }
-    visitInside(theme, false, this.schedule);
+    visitInside(theme, false, (binding) => {
+      // The arrival of a Theme cannot change the answer to its own lookup.
+      if (binding.target !== theme) {
+        this.schedule(binding);
+      }
+    });
     themes.add(theme);
     return () => {
-      // An opener that leaves together with its Theme keeps its last scope. The Theme resets its own scope after this step.
-      for (const opener of this.openers) {
-        if (!opener.target.isConnected) {
-          opener.refresh();
-        }
-      }
       themes.delete(theme);
       for (const root of roots) {
         this.unwatch(root, theme);
       }
-      for (const binding of followersOf.get(source) ?? []) {
-        this.schedule(binding);
-      }
+      // The Theme resets its own scope after this step. The components that stay look again now, so none of them takes that scope.
+      batch(() => {
+        for (const binding of [...(followersOf.get(source) ?? [])]) {
+          if (binding.target.isConnected) {
+            binding.refresh();
+          }
+        }
+      });
     };
   }
   private queue(): void {
@@ -159,15 +167,19 @@ class ThemeDocument {
     }
     this.queued = true;
     queueMicrotask(() => {
-      for (const element of this.moved) {
-        if (element.isConnected) {
-          visitInside(element, false, this.schedule);
-        }
-      }
+      this.queued = false;
+      const moved = [...this.moved].filter((element) => element.isConnected);
       this.moved.clear();
+      for (const element of moved) {
+        const nearest = nearestSource(element);
+        visitInside(element, false, (binding) => {
+          if (binding.misses(nearest)) {
+            this.pending.add(binding);
+          }
+        });
+      }
       const bindings = [...this.pending];
       this.pending.clear();
-      this.queued = false;
       batch(() => {
         for (const binding of bindings) {
           binding.refresh();
@@ -181,68 +193,52 @@ class ThemeDocument {
       this.queue();
     }
   }
+  /**
+   * Follows the slots of a shadow root. Every change of a slot, of its name and of the slot that an element asks for leaves
+   * a record, also when a later change in the same step goes back. A component that arrived in between has a wrong answer then.
+   */
   private watch(root: ShadowRoot): Set<Element> {
     const watched = this.roots.get(root);
     if (watched) {
       return watched.themes;
     }
-    // What each slot contained at the last look. Only content that enters or leaves a slot can get another Theme.
-    const contents = new Map<HTMLSlotElement, readonly Element[]>();
-    const look = (slot: HTMLSlotElement): readonly Element[] => {
-      const content = slot.assignedElements();
-      contents.set(slot, content);
-      return content;
-    };
-    for (const slot of slotsIn(root)) {
-      look(slot);
-    }
-    const redistributed = (event: Event): void => {
-      const slot = event.target as HTMLSlotElement;
-      const previous = contents.get(slot);
-      // The event of a slot in an outer root passes here too. The watch of that root handles it.
-      if (!previous) {
-        return;
-      }
-      const content = new Set(look(slot));
-      this.lookAgain(previous.filter((element) => !content.has(element)));
-      for (const element of previous) {
-        content.delete(element);
-      }
-      this.lookAgain(content);
-    };
+    const { host } = root;
+    const manual = root.slotAssignment === "manual";
     const Observer = this.document.defaultView?.MutationObserver;
     const observer =
       Observer &&
       new Observer((records) => {
-        const arrived = new Set<HTMLSlotElement>();
-        for (const node of records.flatMap((record) => [...record.addedNodes])) {
-          if (node.nodeType === 1) {
-            for (const slot of [...(isSlot(node) ? [node] : []), ...slotsIn(node as Element)]) {
-              arrived.add(slot);
+        const names = new Set<string>();
+        for (const { type, target, attributeName, oldValue, addedNodes, removedNodes } of records) {
+          if (type === "childList") {
+            for (const slot of [...addedNodes, ...removedNodes].flatMap(slotsIn)) {
+              names.add(slot.name);
             }
+          } else if (attributeName === "slot") {
+            if (target.parentNode === host) {
+              this.lookAgain([target as Element]);
+            }
+          } else if (isSlot(target)) {
+            names.add(oldValue ?? "").add(target.name);
           }
         }
-        for (const [slot, content] of records.some((record) => record.removedNodes.length) ? contents : []) {
-          if (arrived.has(slot) || slot.getRootNode() !== root) {
-            this.lookAgain(content);
-            contents.delete(slot);
-          }
-        }
-        for (const slot of arrived) {
-          if (slot.getRootNode() === root) {
-            this.lookAgain(look(slot));
-          }
+        if (names.size) {
+          this.lookAgain([...host.children].filter((child) => manual || names.has(child.slot)));
         }
       });
-    observer?.observe(root, { childList: true, subtree: true });
-    // The root hears the event before an application can stop it at the slot.
-    root.addEventListener("slotchange", redistributed, true);
+    observer?.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ["name"], attributeOldValue: true });
+    observer?.observe(host, { subtree: true, attributes: true, attributeFilter: ["slot"] });
+    // A manual assignment leaves no record, only this event.
+    const assigned = (): void => this.lookAgain(host.children);
+    if (manual) {
+      root.addEventListener("slotchange", assigned, true);
+    }
     const themesInside = new Set<Element>();
     this.roots.set(root, {
       themes: themesInside,
       stop: () => {
         observer?.disconnect();
-        root.removeEventListener("slotchange", redistributed, true);
+        root.removeEventListener("slotchange", assigned, true);
       },
     });
     return themesInside;
@@ -275,6 +271,7 @@ class OpenerPath {
         this.changed();
       }
     });
+    revealClosedRoots(this.opener);
     for (let node: Node | null = this.opener; node; node = node.parentNode ?? (isShadowRoot(node) ? node.host : null)) {
       this.path.add(node);
       if (!node.parentNode) {
@@ -299,6 +296,7 @@ class ThemeBinding {
   private suppliedSource?: ThemeSource;
   private followed?: ThemeSource;
   private parent?: ThemeSource;
+  private copy?: { unsubscribe(): void };
   constructor(
     readonly target: HTMLElement,
     readonly isOpener = false,
@@ -320,12 +318,12 @@ class ThemeBinding {
   connect(): void {
     this.active = true;
     register(bindingsOf, this.target, this);
-    for (const root of shadowRootsAround(this.target)) {
-      if (root.mode === "closed") {
-        closedRoots.set(root.host, root);
-      }
-    }
+    revealClosedRoots(this.target);
     this.refresh();
+  }
+  /** Whether a new lookup is necessary, when the given Theme is the nearest one now. */
+  misses(nearest: ThemeSource | undefined): boolean {
+    return !this.suppliedSource && this.followed !== nearest;
   }
   /** Reports the element as a Theme for the components inside it, while it is connected. */
   provide(): (() => void) | undefined {
@@ -356,15 +354,18 @@ class ThemeBinding {
     this.active = false;
     this.path?.stop();
     bindingsOf.get(this.target)?.delete(this);
-    const last = this.scope.effective.get();
-    const appearance = this.document?.system.appearance.get() ?? last.resolvedAppearance;
+    const appearance = this.document?.system.appearance.get() ?? this.scope.effective.get().resolvedAppearance;
     batch(() => {
       this.follow(undefined);
-      // The overlay of an opener keeps the last scope while it closes.
-      this.inherit(this.isOpener ? createAtom(() => last) : undefined);
+      if (this.isOpener) {
+        // The overlay keeps the last scope while it closes.
+        this.copy?.unsubscribe();
+      } else {
+        this.inherit(undefined);
+      }
       this.scope.setSystemAppearance(createAtom<ResolvedAppearance>(appearance));
     });
-    this.document?.leave(this);
+    this.document?.leave();
     this.document = undefined;
   }
   private enterDocument(): void {
@@ -375,9 +376,9 @@ class ThemeBinding {
       documents.set(ownerDocument, document);
     }
     if (document !== this.document) {
-      this.document?.leave(this);
+      this.document?.leave();
       this.document = document;
-      document.enter(this);
+      document.enter();
       this.scope.setSystemAppearance(document.system.appearance);
     }
   }
@@ -395,10 +396,24 @@ class ThemeBinding {
     this.nearest.set({ source });
   }
   private inherit(parent: ThemeSource | undefined): void {
-    if (parent !== this.parent) {
-      this.parent = parent;
-      this.scope.setParent(parent);
+    if (!this.isOpener) {
+      if (parent !== this.parent) {
+        this.parent = parent;
+        this.scope.setParent(parent);
+      }
+      return;
     }
+    // An opener gets a copy that stands still while it is out of the document. Its overlay then keeps the last scope,
+    // also when the Theme changes or leaves in the same step. Each lookup makes a new copy, so an opener that returns goes on.
+    this.copy?.unsubscribe();
+    this.copy = undefined;
+    const copy = parent && createAtom(parent.get());
+    this.scope.setParent(copy);
+    this.copy = parent?.subscribe((scope) => {
+      if (this.target.isConnected) {
+        copy!.set(scope);
+      }
+    });
   }
 }
 
