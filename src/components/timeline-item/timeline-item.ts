@@ -24,9 +24,8 @@ export class AcmeTimelineItem extends AcmeSemanticElement {
     return this.renderRoot?.querySelector<HTMLElement>("[part=item]") ?? undefined;
   }
   render() {
-    const view = this.binding.current?.view.get();
-    const last = view?.members.at(-1) === this.binding.record;
-    return html`<li part="item" data-orientation=${view?.orientation ?? "vertical"}><span part="indicator" aria-hidden="true"><slot name="indicator"><span class="dot"></span></slot></span><span part="connector" aria-hidden="true" ?hidden=${last || !view}></span><div part="content"><div part="date"><slot name="date"></slot></div><div part="heading"><slot name="heading"></slot></div><div part="description"><slot name="description"></slot></div><slot></slot></div></li>`;
+    const { orientation, end } = this.binding.shows.get();
+    return html`<li part="item" data-orientation=${orientation}><span part="indicator" aria-hidden="true"><slot name="indicator"><span class="dot"></span></slot></span><span part="connector" aria-hidden="true" ?hidden=${end}></span><div part="content"><div part="date"><slot name="date"></slot></div><div part="heading"><slot name="heading"></slot></div><div part="description"><slot name="description"></slot></div><slot></slot></div></li>`;
   }
 }
 declare global {

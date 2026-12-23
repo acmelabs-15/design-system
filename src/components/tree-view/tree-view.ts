@@ -79,6 +79,7 @@ export class AcmeTreeView extends AcmeSemanticElement {
   private readonly parts = createAtom<readonly TreePart[]>([]);
   private readonly revision = createAtom(0);
   private readonly entries = createAtom(() => treeEntries(this.items));
+  private readonly byId = createAtom(() => new Map(this.entries.get().map((entry) => [entry.node.id, entry])));
   private readonly content = createAtom(() => {
     this.revision.get();
     const result = new Map<string, TreePart>();
@@ -102,6 +103,7 @@ export class AcmeTreeView extends AcmeSemanticElement {
   private readonly state = createAtom(() => ({ entries: this.entries.get(), expanded: this.expanded, value: this.value, selection: this.selection, disabled: this.disabled }));
   private readonly owner: TreeOwner = {
     state: this.state,
+    byId: this.byId,
     register: (part) => {
       this.parts.set((parts) => [...parts, part]);
       return () => this.parts.set((parts) => parts.filter((item) => item !== part));
@@ -152,7 +154,7 @@ export class AcmeTreeView extends AcmeSemanticElement {
     row.scrollIntoView({ block: "nearest", inline: "nearest" });
   }
   expand(value: string) {
-    const entry = this.entries.get().find((entry) => entry.node.id === value);
+    const entry = this.byId.get().get(value);
     if (entry?.node.children?.length && !this.expanded.includes(value)) {
       this.expanded = [...this.expanded, value];
     }
@@ -202,7 +204,7 @@ export class AcmeTreeView extends AcmeSemanticElement {
     if (!row || row.getRootNode() !== this.renderRoot) {
       return;
     }
-    const entry = this.entries.get().find((item) => item.node.id === row.dataset.treeRow);
+    const entry = this.byId.get().get(row.dataset.treeRow!);
     if (!entry) {
       return;
     }
@@ -236,7 +238,7 @@ export class AcmeTreeView extends AcmeSemanticElement {
           if (target) {
             break;
           }
-          parent = this.entries.get().find((item) => item.node.id === parent)?.parent;
+          parent = this.byId.get().get(parent)?.parent;
         }
       }
     } else if (event.key === "Enter" || (event.key === " " && !this.typeahead.active)) {
@@ -316,7 +318,7 @@ export class AcmeTreeView extends AcmeSemanticElement {
         row.parentElement.ariaDescribedByElements = descriptions.length ? descriptions : null;
       }
     }
-    const known = new Set(this.entries.get().map((entry) => entry.node.id));
+    const known = this.byId.get();
     const invalid = this.parts
       .get()
       .filter((part) => part.host.parentNode === this && (!known.has(part.value()) || !content.has(part.value())))
@@ -339,29 +341,29 @@ export class AcmeTreeView extends AcmeSemanticElement {
     const key = entry.node.id;
     return html`<span part="indicator" aria-hidden="true">${entry.node.children?.length ? html`<acme-chevron-right-icon size="16px"></acme-chevron-right-icon>` : nothing}</span><slot data-node=${key}>${entry.node.label}</slot>`;
   }
-  private renderRow(entry: TreeEntry, branch: boolean) {
+  private renderRow(entry: TreeEntry, branch: boolean, tab: string | undefined) {
     const disabled = this.unavailable(entry),
       selected = this.selection === "single" && this.value === entry.node.id;
     return entry.node.href
-      ? html`<a part=${branch ? "content" : "item content"} role=${branch ? "button" : "treeitem"} href=${entry.node.href && !disabled ? entry.node.href : nothing} data-tree-row=${entry.node.id} data-selected=${String(selected)} data-expanded=${String(this.expanded.includes(entry.node.id))} aria-label=${entry.node.label} aria-disabled=${disabled ? "true" : nothing} aria-selected=${!branch && this.selection === "single" && !disabled ? String(selected) : nothing} aria-level=${branch ? nothing : entry.level} aria-posinset=${branch ? nothing : entry.position} aria-setsize=${branch ? nothing : entry.size} tabindex=${!disabled && entry.node.id === this.entryId() ? 0 : -1} @focus=${() => {
+      ? html`<a part=${branch ? "content" : "item content"} role=${branch ? "button" : "treeitem"} href=${entry.node.href && !disabled ? entry.node.href : nothing} data-tree-row=${entry.node.id} data-selected=${String(selected)} data-expanded=${String(this.expanded.includes(entry.node.id))} aria-label=${entry.node.label} aria-disabled=${disabled ? "true" : nothing} aria-selected=${!branch && this.selection === "single" && !disabled ? String(selected) : nothing} aria-level=${branch ? nothing : entry.level} aria-posinset=${branch ? nothing : entry.position} aria-setsize=${branch ? nothing : entry.size} tabindex=${!disabled && entry.node.id === tab ? 0 : -1} @focus=${() => {
           this.focused = entry.node.id;
         }} @click=${(event: MouseEvent) => this.activate(entry, event)}>${this.contentFor(entry)}</a>`
-      : html`<div part=${branch ? "content" : "item content"} role=${branch ? "button" : "treeitem"} href=${entry.node.href && !disabled ? entry.node.href : nothing} data-tree-row=${entry.node.id} data-selected=${String(selected)} data-expanded=${String(this.expanded.includes(entry.node.id))} aria-label=${entry.node.label} aria-disabled=${disabled ? "true" : nothing} aria-selected=${!branch && this.selection === "single" && !disabled ? String(selected) : nothing} aria-level=${branch ? nothing : entry.level} aria-posinset=${branch ? nothing : entry.position} aria-setsize=${branch ? nothing : entry.size} tabindex=${!disabled && entry.node.id === this.entryId() ? 0 : -1} @focus=${() => {
+      : html`<div part=${branch ? "content" : "item content"} role=${branch ? "button" : "treeitem"} href=${entry.node.href && !disabled ? entry.node.href : nothing} data-tree-row=${entry.node.id} data-selected=${String(selected)} data-expanded=${String(this.expanded.includes(entry.node.id))} aria-label=${entry.node.label} aria-disabled=${disabled ? "true" : nothing} aria-selected=${!branch && this.selection === "single" && !disabled ? String(selected) : nothing} aria-level=${branch ? nothing : entry.level} aria-posinset=${branch ? nothing : entry.position} aria-setsize=${branch ? nothing : entry.size} tabindex=${!disabled && entry.node.id === tab ? 0 : -1} @focus=${() => {
           this.focused = entry.node.id;
         }} @click=${(event: MouseEvent) => this.activate(entry, event)}>${this.contentFor(entry)}</div>`;
   }
-  private renderNodes(nodes: readonly TreeNode[]): TemplateResult {
+  private renderNodes(nodes: readonly TreeNode[], tab: string | undefined): TemplateResult {
     return html`${repeat(
       nodes,
       (node) => node.id,
       (node) => {
-        const entry = this.entries.get().find((item) => item.node.id === node.id)!;
+        const entry = this.byId.get().get(node.id)!;
         if (!node.children?.length) {
-          return this.renderRow(entry, false);
+          return this.renderRow(entry, false, tab);
         }
         const open = this.expanded.includes(node.id),
           disabled = this.unavailable(entry);
-        return html`<div part="item" role="treeitem" aria-label=${node.label} aria-expanded=${String(open)} aria-selected=${this.selection === "single" && !disabled ? String(this.value === node.id) : nothing} aria-disabled=${disabled ? "true" : nothing} aria-level=${entry.level} aria-posinset=${entry.position} aria-setsize=${entry.size}>${this.renderRow(entry, true)}<div part="children" role="group" ?hidden=${!open} ?inert=${!open}>${this.renderNodes(node.children)}</div></div>`;
+        return html`<div part="item" role="treeitem" aria-label=${node.label} aria-expanded=${String(open)} aria-selected=${this.selection === "single" && !disabled ? String(this.value === node.id) : nothing} aria-disabled=${disabled ? "true" : nothing} aria-level=${entry.level} aria-posinset=${entry.position} aria-setsize=${entry.size}>${this.renderRow(entry, true, tab)}<div part="children" role="group" ?hidden=${!open} ?inert=${!open}>${this.renderNodes(node.children, tab)}</div></div>`;
       },
     )}`;
   }
@@ -370,7 +372,7 @@ export class AcmeTreeView extends AcmeSemanticElement {
       if (event.relatedTarget && !composedContains(this, event.relatedTarget as Node)) {
         this.focused = undefined;
       }
-    }}>${this.renderNodes(this.items)}</div>`;
+    }}>${this.renderNodes(this.items, this.entryId())}</div>`;
   }
   protected get semanticDefaults() {
     return { role: "tree" };

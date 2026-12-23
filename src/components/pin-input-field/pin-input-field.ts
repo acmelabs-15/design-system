@@ -1,5 +1,5 @@
 import { ContextConsumer } from "@lit/context";
-import { createAtom } from "@tanstack/lit-store";
+import { createAtom, shallow } from "@tanstack/lit-store";
 import { html } from "lit";
 import { property } from "lit/decorators.js";
 import { sharedCss } from "../../base";
@@ -8,7 +8,7 @@ import { atomState } from "../../shared/atom-state";
 import { StoreSelector } from "../../shared/store-connection";
 import { createInheritedAppearance } from "../../shared/inherited-appearance";
 import { GroupMemberController, groupMemberStyles } from "../../shared/group-member";
-import { pinInputContext, registerPinFieldPart, type PinFieldPart, type PinInputOwner } from "../../shared/pin-input-context";
+import { pinInputContext, registerPinFieldPart, type PinFieldPart, type PinInputOwner, type PinPresentation } from "../../shared/pin-input-context";
 import { textControlCss } from "../../generated/shared/text-control.styles";
 import { pinInputFieldStructureCss } from "../../generated/components/pin-input-field/pin-input-field-structure.styles";
 /** One indexed character field owned by the nearest Pin Input.
@@ -23,18 +23,6 @@ export class AcmePinInputField extends AcmeSemanticElement {
   private get owner() {
     return this.ownerState.get().owner;
   }
-  private readonly presentation = createAtom(() => this.ownerState.get().owner?.state.get());
-  private readonly presentationUpdates = new StoreSelector(this, () => this.presentation);
-  private readonly appearance = createInheritedAppearance(
-    { size: { supported: ["small", "medium", "large"] as const, defaultValue: "medium" } },
-    createAtom(() => ({ size: this.presentation.get()?.size })),
-  );
-  private readonly appearanceUpdates = new StoreSelector(this, () => this.appearance.effective);
-  private readonly group = new GroupMemberController(this, {
-    surface: () => this.renderRoot?.querySelector<HTMLElement>("[part=root]") ?? undefined,
-    appearance: this.appearance,
-    emphasized: () => this.presentation.get()?.invalid ?? false,
-  });
   @atomState() private position?: number;
   @property({ noAccessor: true, type: Number, converter: { fromAttribute: (value: string | null) => (value === null ? undefined : Number(value)) } }) get index(): number | undefined {
     return this.position;
@@ -47,6 +35,43 @@ export class AcmePinInputField extends AcmeSemanticElement {
     this.owner?.synchronize();
     this.requestUpdate("index");
   }
+  private labelNumbers?: { locale?: string; format: Intl.NumberFormat };
+  private label(state: PinPresentation | undefined): string {
+    if (!state || this.index === undefined) {
+      return "Code character";
+    }
+    if (!this.labelNumbers || this.labelNumbers.locale !== state.locale) {
+      this.labelNumbers = { locale: state.locale, format: new Intl.NumberFormat(state.locale, { useGrouping: false }) };
+    }
+    const format = this.labelNumbers.format;
+    return state.labelTemplate.replaceAll("{index}", format.format(this.index + 1)).replaceAll("{count}", format.format(state.count));
+  }
+  /** What the field shows. The owner writes value, tab entry and read-only state to the input without a render. */
+  private readonly presentation = createAtom(
+    () => {
+      const state = this.ownerState.get().owner?.state.get(),
+        index = this.index;
+      return {
+        size: state?.size,
+        disabled: !state || state.disabled || index === undefined || index >= state.count,
+        invalid: state?.invalid ?? false,
+        filled: index !== undefined && !!state?.value[index],
+        label: this.label(state),
+      };
+    },
+    { compare: shallow },
+  );
+  private readonly presentationUpdates = new StoreSelector(this, () => this.presentation);
+  private readonly appearance = createInheritedAppearance(
+    { size: { supported: ["small", "medium", "large"] as const, defaultValue: "medium" } },
+    createAtom(() => ({ size: this.presentation.get().size })),
+  );
+  private readonly appearanceUpdates = new StoreSelector(this, () => this.appearance.effective);
+  private readonly group = new GroupMemberController(this, {
+    surface: () => this.renderRoot?.querySelector<HTMLElement>("[part=root]") ?? undefined,
+    appearance: this.appearance,
+    emphasized: () => this.presentation.get().invalid,
+  });
   private readonly registration: PinFieldPart = { host: this, control: this.control, index: () => this.index, currentOwner: () => this.owner, reconnect: () => this.reconnectOwner() };
   private readonly context = new ContextConsumer(this, {
     context: pinInputContext,
@@ -70,14 +95,8 @@ export class AcmePinInputField extends AcmeSemanticElement {
   protected get semanticTarget() {
     return this.control;
   }
-  private labelNumbers?: { locale?: string; format: Intl.NumberFormat };
   protected get semanticDefaults() {
-    const state = this.presentation.get();
-    if (!this.labelNumbers || this.labelNumbers.locale !== state?.locale) {
-      this.labelNumbers = { locale: state?.locale, format: new Intl.NumberFormat(state?.locale, { useGrouping: false }) };
-    }
-    const format = this.labelNumbers.format;
-    return { label: state && this.index !== undefined ? state.labelTemplate.replaceAll("{index}", format.format(this.index + 1)).replaceAll("{count}", format.format(state.count)) : "Code character" };
+    return { label: this.presentation.get().label };
   }
   focus(options?: FocusOptions) {
     this.control.focus(options);
@@ -106,9 +125,8 @@ export class AcmePinInputField extends AcmeSemanticElement {
     this.owner?.synchronize();
   }
   render() {
-    const state = this.presentation.get(),
-      disabled = !state || state.disabled || this.index === undefined || this.index >= state.count;
-    return html`<form class="root" part="root" novalidate data-size=${this.appearance.effective.get().size} ?data-disabled=${disabled} ?data-invalid=${state?.invalid} ?data-filled=${this.index !== undefined && !!state?.value[this.index]} @submit=${(
+    const { disabled, invalid, filled } = this.presentation.get();
+    return html`<form class="root" part="root" novalidate data-size=${this.appearance.effective.get().size} ?data-disabled=${disabled} ?data-invalid=${invalid} ?data-filled=${filled} @submit=${(
       event: Event,
     ) => {
       event.preventDefault();
