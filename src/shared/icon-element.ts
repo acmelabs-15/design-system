@@ -8,7 +8,7 @@ import { optionalString } from "./attributes";
 import { ResponsiveStyleRenderer } from "./style-renderer";
 import { responsiveStyleDelivery } from "../generated/responsive-styles";
 import { iconCss } from "../generated/shared/icon.styles";
-import { message, messageCatalogs } from "./messages";
+import { message, MessageUpdates } from "./messages";
 
 /** Shared presentation for named SVG elements. Artwork identity belongs to the element class.
  * @csspart root - The native SVG, or an explicit missing-artwork marker.
@@ -22,8 +22,7 @@ export abstract class AcmeIconElement extends AcmeElement {
   @atomState() @property({ noAccessor: true, converter: optionalString }) label?: string;
   private readonly configuration = new StoreSelector(this, () => iconDefaults);
   private readonly assets = new StoreSelector(this, () => this.artwork.available);
-  private readonly labels = new StoreSelector(this, () => messageCatalogs);
-  private readonly locale = new StoreSelector(this, () => this.themeContext.scope.effective);
+  private readonly messageUpdates = new MessageUpdates(this);
   private readonly dimensions = new ResponsiveStyleRenderer(this, responsiveStyleDelivery, {
     root: () => (this.renderRoot?.nodeType === 11 ? (this.renderRoot as ShadowRoot) : undefined),
     state: () => ({

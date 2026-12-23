@@ -2,8 +2,7 @@ import { html } from "lit";
 import { AcmeActionElement } from "./action-element";
 import { actionContent } from "./action-content";
 import { StepsBinding } from "./steps-context";
-import { message, messageCatalogs } from "./messages";
-import { StoreSelector } from "./store-connection";
+import { message, MessageUpdates } from "./messages";
 import { deepActiveElement } from "./composed-tree";
 /** Shared action lifetime for relative step movement.
  * @acmeDefault variant "secondary"
@@ -14,8 +13,7 @@ export abstract class AcmeStepsAction extends AcmeActionElement {
     super();
     this.binding = new StepsBinding(this, { kind: direction, value: () => "", disabled: () => this.disabled, target: () => this.control });
   }
-  private readonly localeUpdates = new StoreSelector(this, () => this.themeContext.scope.effective);
-  private readonly messageUpdates = new StoreSelector(this, () => messageCatalogs);
+  private readonly messageUpdates = new MessageUpdates(this);
   protected get fallbackAppearance() {
     return { variant: "secondary" };
   }
