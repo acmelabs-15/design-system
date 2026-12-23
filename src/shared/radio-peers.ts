@@ -56,7 +56,7 @@ export class RadioPeers implements ReactiveController {
   }
   private inspect(items: RadioPeers[]): Findings {
     const visible = this.visible(items),
-      candidates = visible.length ? visible : items.filter((item) => !item.peer.member.disabled());
+      candidates = visible.length ? visible : items.filter((item) => !item.peer.member.disabled() && !item.host.hidden);
     return {
       required: items.some((item) => item.peer.required()),
       checked: items.some((item) => item.peer.checked()),

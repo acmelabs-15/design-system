@@ -217,7 +217,7 @@ class ThemeDocument {
               names.add(slot.name);
             }
           } else if (attributeName === "slot") {
-            if (target.parentNode === host) {
+            if (parentOf(target) === host) {
               this.lookAgain([target as Element]);
             }
           } else if (isSlot(target)) {

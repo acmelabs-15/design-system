@@ -68,7 +68,7 @@ export class RadioNavigation implements ReactiveController {
     const enabled = this.options.disabled() ? [] : (ordered ?? composedOrder(members)).filter((member) => !member.disabled()),
       available = this.available(enabled);
     this.reached = new Set(available);
-    const target = this.entry(available) ?? this.entry(enabled);
+    const target = this.entry(available) ?? this.entry(enabled.filter((member) => !member.host.hidden));
     for (const member of members) {
       const control = member.target();
       const index = control === target ? 0 : -1;
