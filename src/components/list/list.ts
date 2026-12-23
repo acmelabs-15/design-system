@@ -4,7 +4,7 @@ import { sharedCss } from "../../base";
 import { AcmeResponsiveElement } from "../../shared/responsive-element";
 import { atomState } from "../../shared/atom-state";
 import { RootStyles } from "../../shared/root-styles";
-import { copyResponsiveInput, parseResponsiveAttribute } from "../../shared/responsive-input";
+import { copyResponsiveInput, equalResponsiveInput, parseResponsiveAttribute } from "../../shared/responsive-input";
 import { numericTokenKeys, type NumericTokenKey } from "../../shared/numeric-tokens";
 import type { ResponsiveInput } from "../../shared/responsive";
 import { ResponsiveStyleRenderer } from "../../shared/style-renderer";
@@ -25,8 +25,12 @@ export class AcmeList extends AcmeResponsiveElement {
     return this.currentSpacing;
   }
   set spacing(value: ResponsiveInput<NumericTokenKey>) {
-    const previous = this.currentSpacing;
-    this.currentSpacing = copyResponsiveInput(value, spacingToken);
+    const spacing = copyResponsiveInput(value, spacingToken),
+      previous = this.currentSpacing;
+    if (equalResponsiveInput(previous, spacing)) {
+      return;
+    }
+    this.currentSpacing = spacing;
     this.requestUpdate("spacing", previous);
   }
   private readonly lightStyles = new RootStyles(this, [listLightCss]);

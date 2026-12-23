@@ -1,7 +1,7 @@
 import { property } from "lit/decorators.js";
 import { AcmeResponsiveElement } from "./responsive-element";
 import { atomState } from "./atom-state";
-import { copyResponsiveInput, parseResponsiveAttribute } from "./responsive-input";
+import { copyResponsiveInput, equalResponsiveInput, parseResponsiveAttribute } from "./responsive-input";
 import type { ResponsiveInput } from "./responsive";
 import { isAuthoredStyleScalar, isStyleScalar, type StyleInputKey, type StyleScalar } from "./style-input-schema";
 import { ResponsiveStyleRenderer } from "./style-renderer";
@@ -80,8 +80,11 @@ export abstract class AcmeTypographyElement extends AcmeResponsiveElement {
   };
   protected setTextStyle<Key extends TypographyKey>(key: Key, input: Value<Key>): void {
     const value = copyResponsiveInput(input, (value): value is StyleScalar<Key> => isAuthoredStyleScalar(key, value, this.supports));
-    const previous = this.textStyles[key],
-      next = { ...this.textStyles };
+    const previous = this.textStyles[key];
+    if (equalResponsiveInput(previous, value)) {
+      return;
+    }
+    const next = { ...this.textStyles };
     if (value === undefined) {
       delete next[key];
     } else {

@@ -25,6 +25,32 @@ export function copyResponsiveInput<Value extends ResponsiveScalar>(input: unkno
   return Object.freeze(Object.fromEntries(Object.entries(input!))) as ResponsiveInput<Value>;
 }
 
+/**
+ * Compares content, because each set makes a new copy and a caller can change its own object.
+ * The order of the keys counts: it is the order of the conditions.
+ */
+export function equalResponsiveInput(previous: unknown, next: unknown): boolean {
+  if (Object.is(previous, next)) {
+    return true;
+  }
+  if (previous === null || next === null || typeof previous !== "object" || typeof next !== "object" || Array.isArray(previous) !== Array.isArray(next)) {
+    return false;
+  }
+  if (Array.isArray(previous)) {
+    const other = next as readonly unknown[];
+    // A loop, because `every` passes over a skipped position.
+    for (let index = 0; index < previous.length; index++) {
+      if (!equalResponsiveInput(previous[index], other[index])) {
+        return false;
+      }
+    }
+    return previous.length === other.length;
+  }
+  const keys = Object.keys(previous),
+    others = Object.keys(next);
+  return keys.length === others.length && keys.every((key, index) => key === others[index] && equalResponsiveInput((previous as Record<string, unknown>)[key], (next as Record<string, unknown>)[key]));
+}
+
 /** Maps a validated current input without filling skipped positions or changing conditions. */
 export function mapResponsiveInput<Value extends ResponsiveScalar, Output extends ResponsiveScalar>(input: ResponsiveInput<Value>, convert: (value: Value) => Output): ResponsiveInput<Output> {
   if (input === undefined) {
