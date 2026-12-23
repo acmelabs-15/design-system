@@ -40,14 +40,14 @@ No public interface, appearance or specification changes.
 | 10 | Update only the options that change in Select, Multi Select and Combobox | task | resolved | 07 | 5cda3b1cb, merged in cd90c9f82; combobox suite passes in Chromium; one selection renders at most 4 elements |
 | 11 | Update only the members that change in Command Menu and Accordion | task | resolved | — | 706e3f2a3, merged on 2026-12-22; command-menu 16 of 16 and accordion 23 of 23 in Chromium; at most 5 renders each |
 | 12 | Update only the members that change in Tree View, Timeline, Breadcrumbs and Pin Input | task | resolved | — | 857d96260, merged in 9dc5cd0ea; 13 unit tests pass, no type error; one change with 40 members renders at most 4 members in each of the four |
-| 13 | Checkpoint: collections | checkpoint | open | 05, 06, 07, 08, 09, 10, 11, 12 | — |
+| 13 | Checkpoint: collections | checkpoint | resolved | 05, 06, 07, 08, 09, 10, 11, 12 | radio 14, checkbox-group 4, steps 16, combobox 1, command-menu 16, accordion 23, tree-view 15, pin-input 33 and stack 11 pass in Chromium and WebKit; the tabs check passes in both; 40 Radios are ready in 44 ms and 40 Tabs in 73 ms, in the release 754 and 1,275 ms. Cleared on 2026-12-23 with Peter's permission |
 | 14 | Repaint accessible names only when their source changes | task | resolved | — | e1658c2b7, merged in bcbf6766e; input 13 of 13 in Chromium and WebKit, calendar 28 of 28, tooltip 23 of 23; 698 unit tests pass, no type error |
 | 15 | Keep style rules once per layout component class | task | resolved | — | e447648ac, merged in f3d5b66c6; 679 unit tests pass, no type error |
 | 16 | Ignore equal responsive values | task | resolved | 15 | 3a91b7e5a, merged in 737551ab7; 141 unit tests of the touched files pass, no type error in the product; the React check passes 14 of 14 in Chromium and WebKit; equal values render nothing in 7 components |
 | 17 | Measure stacks and Groups in one shared step | task | resolved | — | f5983c6e2, merged in ce3fa1be2; stack suite 11 of 11, radio 14, feedback 14 and toolbar 13 in Chromium; 37 unit tests pass, no type error; 10 new Stacks and 10 new attached Groups cause at most 3 layouts each, before 21 and 11 |
 | 18 | Render texts only when the language changes: shared bases | task | resolved | — | 99dc9b6dd, merged in f856c6619; 28 unit tests of the touched files pass, no type error; an appearance or density change renders none of the six kinds, a locale change renders each once |
 | 19 | Render texts only when the language changes: all other components | task | resolved | 18 | 7b4b46bed, merged in 4ac5c0085; 731 unit tests pass, no type error in the product; 38 files follow only the language, and 16 kinds of text that stayed in the old language now change |
-| 20 | Complete checks, review and records | checkpoint | open | 04, 13, 14, 16, 17, 19 | — |
+| 20 | Complete checks, review and records | checkpoint | in-progress | 04, 13, 14, 16, 17, 19 | — |
 
 ## Order and parallel work
 

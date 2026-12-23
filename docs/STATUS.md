@@ -12,7 +12,7 @@ Brain is the only workflow plugin since 2026-12-22 ([DEC-171](decisions/DEC-171-
 
 ## Next step
 
-Peter approved checkpoint 04 on 2026-12-22. All 17 tasks are resolved; the table of the [plan](../tasks/plan.md) holds each result. Checkpoint 13 runs, then the end follows. The next word that the work needs from Peter is the one for the push.
+Peter approved checkpoint 04 on 2026-12-22. All 17 tasks are resolved; the table of the [plan](../tasks/plan.md) holds each result. Checkpoint 13 is clear since 2026-12-23. The review of the whole change runs now; the records and the complete gate in CI follow. The next word that the work needs from Peter is the one for the push.
 
 ## Red checks
 

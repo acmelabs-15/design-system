@@ -176,9 +176,9 @@ Every task: runs start only through the gate script of the [plan](plan.md#effort
 
 ## Checkpoint 13: Collections
 
-- [ ] The suites of tasks 05 to 12 pass once in both engines on the merged branch, with tree-view and pin-input.
-- [ ] One timing run: 40 Radios without a group and 40 Tabs are ready within 0.15 s. Today 1.9 s and 0.35 s.
-- [ ] Peter sees the result before a pull request.
+- [x] The suites of tasks 05 to 12 pass once in both engines on the merged branch, with tree-view and pin-input.
+- [x] One timing run: 40 Radios without a group and 40 Tabs are ready within 0.15 s. Today 1.9 s and 0.35 s.
+- [x] Peter sees the result before a pull request. Peter's permission of 2026-12-22 replaces this review; the note of the checkpoint shows the result.
 
 ## Task 14: Repaint accessible names only when their source changes
 
