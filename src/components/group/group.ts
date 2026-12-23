@@ -3,7 +3,7 @@ import { property } from "lit/decorators.js";
 import { AcmeFlexLayoutElement } from "../../shared/flex-layout-element";
 import { atomState } from "../../shared/atom-state";
 import { optionalString } from "../../shared/attributes";
-import { copyResponsiveInput, mapResponsiveInput, parseResponsiveAttribute } from "../../shared/responsive-input";
+import { copyResponsiveInput, equalResponsiveInput, mapResponsiveInput, parseResponsiveAttribute } from "../../shared/responsive-input";
 import type { ResponsiveInput } from "../../shared/responsive";
 import type { StyleInputKey } from "../../shared/style-input-schema";
 import type { AppearanceDefaults } from "../../shared/inherited-appearance";
@@ -30,8 +30,12 @@ export class AcmeGroup extends AcmeFlexLayoutElement {
     return this.authoredOrientation ?? "horizontal";
   }
   set orientation(value: ResponsiveInput<GroupOrientation>) {
-    const previous = this.orientation;
-    this.authoredOrientation = copyResponsiveInput(value, orientationValue);
+    const authored = copyResponsiveInput(value, orientationValue),
+      previous = this.orientation;
+    if (equalResponsiveInput(this.authoredOrientation, authored)) {
+      return;
+    }
+    this.authoredOrientation = authored;
     this.requestUpdate("orientation", previous);
   }
   @atomState()

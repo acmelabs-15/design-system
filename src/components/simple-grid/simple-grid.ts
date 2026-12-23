@@ -2,7 +2,7 @@ import { property } from "lit/decorators.js";
 import { AcmeGridLayoutElement } from "../../shared/grid-layout-element";
 import { atomState } from "../../shared/atom-state";
 import type { ResponsiveInput } from "../../shared/responsive";
-import { copyResponsiveInput, parseResponsiveAttribute } from "../../shared/responsive-input";
+import { copyResponsiveInput, equalResponsiveInput, parseResponsiveAttribute } from "../../shared/responsive-input";
 import { isColumnCount, isMinimumWidth, minimumTrack, simpleGridTracks } from "../../shared/simple-grid-sizing";
 import type { StyleInputKey } from "../../shared/style-input-schema";
 
@@ -17,6 +17,9 @@ export class AcmeSimpleGrid extends AcmeGridLayoutElement {
   set columns(value: ResponsiveInput<number>) {
     const columns = copyResponsiveInput(value, isColumnCount),
       previous = this.columns;
+    if (equalResponsiveInput(previous, columns)) {
+      return;
+    }
     this.sizing = Object.freeze({ ...this.sizing, columns });
     this.requestUpdate("columns", previous);
   }
@@ -28,6 +31,9 @@ export class AcmeSimpleGrid extends AcmeGridLayoutElement {
   set minChildWidth(value: ResponsiveInput<string | number>) {
     const minimum = copyResponsiveInput(value, isMinimumWidth),
       previous = this.minChildWidth;
+    if (equalResponsiveInput(previous, minimum)) {
+      return;
+    }
     this.sizing = Object.freeze({ ...this.sizing, minimum });
     this.requestUpdate("minChildWidth", previous);
   }

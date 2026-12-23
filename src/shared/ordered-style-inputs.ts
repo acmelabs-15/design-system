@@ -1,5 +1,6 @@
 import { createAtom, type ReadonlyAtom } from "@tanstack/lit-store";
 import { isPlainRecord } from "./plain-record";
+import { equalResponsiveInput } from "./responsive-input";
 
 export type StyleInputValue = string | number | boolean | null | undefined | readonly StyleInputValue[] | { readonly [key: string]: StyleInputValue };
 type StyleInputValidator<Context> = (value: unknown, context: Context) => StyleInputValue;
@@ -32,7 +33,7 @@ export function createOrderedStyleInputs<Validators extends StyleInputValidators
   type Entry = StyleInputEntry<Validators>;
   type StoredEntry = readonly [Key, Exclude<StyleInputValue, undefined>];
   const state = createAtom<readonly StoredEntry[]>(Object.freeze([]), {
-    compare: (previous, next) => previous.length === next.length && previous.every((entry, index) => entry[0] === next[index][0] && Object.is(entry[1], next[index][1])),
+    compare: (previous, next) => previous.length === next.length && previous.every((entry, index) => entry[0] === next[index][0] && equalResponsiveInput(entry[1], next[index][1])),
   });
   // Validators establish each key's value type; freezing gives the public view its readonly shape.
   const entries = createAtom(() => state.get()) as unknown as ReadonlyAtom<readonly Entry[]>;

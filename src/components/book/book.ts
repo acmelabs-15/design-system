@@ -9,7 +9,7 @@ import { createStore, StoreEffect, StoreSelector } from "../../shared/state";
 import { Interaction } from "../../shared/interaction";
 import { Places } from "../../shared/places";
 import { optionalString } from "../../shared/attributes";
-import { copyResponsiveInput, parseResponsiveAttribute } from "../../shared/responsive-input";
+import { copyResponsiveInput, equalResponsiveInput, parseResponsiveAttribute } from "../../shared/responsive-input";
 import type { ResponsiveInput } from "../../shared/responsive";
 import { isAuthoredStyleScalar, isStyleScalar, type StyleScalar } from "../../shared/style-input-schema";
 import { ResponsiveStyleRenderer } from "../../shared/style-renderer";
@@ -83,8 +83,12 @@ export class AcmeBook extends AcmeResponsiveElement {
   }
   set width(input: Width) {
     const value = copyResponsiveInput(input, (value): value is StyleScalar<"width"> => isAuthoredStyleScalar("width", value, this.supports)),
+      next = value ?? "196px",
       previous = this.dimension;
-    this.dimension = value ?? "196px";
+    if (equalResponsiveInput(previous, next)) {
+      return;
+    }
+    this.dimension = next;
     this.requestUpdate("width", previous);
   }
   @atomState() @property({ noAccessor: true, type: Boolean }) textured = false;
