@@ -1,4 +1,5 @@
 import { nothing, render, type ReactiveController, type ReactiveElement, type RootPart, type TemplateResult } from "lit";
+import { importForOwner } from "./scoped-render-root";
 
 export type ContentRenderer = () => TemplateResult | typeof nothing;
 export type ContentMount = Readonly<{
@@ -82,6 +83,10 @@ export class OwnedContent implements ReactiveController {
     });
     this.templateObserver.observe(this.template.content, { childList: true, subtree: true, attributes: true, characterData: true });
   }
+  /** Another window does not know the elements of the page, so a copy for it brings their definitions along. */
+  private copy({ content }: HTMLTemplateElement): DocumentFragment {
+    return this.host.ownerDocument === document ? (content.cloneNode(true) as DocumentFragment) : importForOwner(this.host, content, true);
+  }
   render(mounted: boolean, renderer?: ContentRenderer, mountingRequested = false): boolean {
     const slot = this.options.slot ?? "";
     const nodes = [...this.host.childNodes].filter(
@@ -115,7 +120,7 @@ export class OwnedContent implements ReactiveController {
       let value: TemplateResult | DocumentFragment | typeof nothing = nothing;
       if (mounted) {
         if (template) {
-          this.fragment ??= template.content.cloneNode(true) as DocumentFragment;
+          this.fragment ??= this.copy(template);
           value = this.fragment;
         } else {
           value = renderer!();
@@ -123,7 +128,7 @@ export class OwnedContent implements ReactiveController {
       } else {
         this.fragment = undefined;
       }
-      this.part = render(value, this.container, { host: this.host, creationScope: this.host.ownerDocument, isConnected: this.host.isConnected });
+      this.part = render(value, this.container, { host: this.host, creationScope: document, isConnected: this.host.isConnected });
     } else {
       if (this.container.parentNode === this.host) {
         if (this.part) {
