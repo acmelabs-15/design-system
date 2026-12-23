@@ -8,7 +8,7 @@ decided: 2026-12-19
 
 Bun 1.5.0 checks the types, writes the declarations and strips the types of the generated modules. TypeScript 5.9 stays for two steps that Bun does not offer: the Lit template compiler, which is a TypeScript transformer, and the analysis behind the component manifest and the entry modules.
 
-Decided 2026-12-19 by Peter. It replaces the TypeScript compiler check that [decision 0053](0053-lint-toolchain.md) kept until a native checker proved equivalent.
+Decided 2026-12-19 by Peter. It replaces the TypeScript compiler check that [DEC-053](DEC-053-lint-toolchain.md) kept until a native checker proved equivalent.
 
 ## Evidence
 

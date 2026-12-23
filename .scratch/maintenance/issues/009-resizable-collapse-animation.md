@@ -16,4 +16,4 @@ Completion needs a supported cause, a check that detects it, and passing browser
 
 ## Comments
 
-2026-12-19: closed. Firefox is no longer checked ([decision 0117](../../../docs/decisions/0117-browser-engines.md)). The cause stays unverified; reopen the issue if the case fails in Chromium or WebKit.
+2026-12-19: closed. Firefox is no longer checked ([DEC-117](../../../docs/decisions/DEC-117-browser-engines.md)). The cause stays unverified; reopen the issue if the case fails in Chromium or WebKit.

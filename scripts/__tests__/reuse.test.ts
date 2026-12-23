@@ -6,9 +6,9 @@ import { jobInputs, jobKeys, mayReuse, planJobs, reusableArtifact, verifyJobs } 
 const contents: Record<string, string> = {
   "src/button.ts": "export {};",
   "src/__tests__/button.test.ts": "test",
-  "site/recipes.ts": 'const references = ["spec/layout.md#stack"];',
-  "spec/layout.md": "1",
-  "spec/other.md": "1",
+  "site/recipes.ts": 'const references = ["specs/layout.md#stack"];',
+  "specs/layout.md": "1",
+  "specs/other.md": "1",
   "docs/STATUS.md": "1",
   "scripts/verification/engines.ts": "1",
   "scripts/verification/react/browser-check.ts": "1",
@@ -30,10 +30,10 @@ const everyBrowserJob: string[] = browserShards.map((shard) => shard.name);
 const everyJob = ["strict-types", "unit", ...everyBrowserJob];
 
 test("a record that neither the site nor a browser check names reruns no job", () => {
-  expect(rerun({ "docs/STATUS.md": "2", "spec/other.md": "2" })).toEqual([]);
+  expect(rerun({ "docs/STATUS.md": "2", "specs/other.md": "2" })).toEqual([]);
 });
 test("source, a workflow, the README and a record that code names rerun every job", () => {
-  for (const file of ["src/button.ts", "site/recipes.ts", ".github/workflows/quality.yml", "README.md", "spec/layout.md", "scripts/verification/engines.ts"]) {
+  for (const file of ["src/button.ts", "site/recipes.ts", ".github/workflows/quality.yml", "README.md", "specs/layout.md", "scripts/verification/engines.ts"]) {
     expect(rerun({ [file]: contents[file] + " " })).toEqual(everyJob);
   }
 });

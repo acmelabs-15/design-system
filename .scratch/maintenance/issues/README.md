@@ -14,5 +14,6 @@ These issues preserve unresolved work from the released design system. The maint
 | [008: Build folder in the published manifest](008-build-path-in-package.md) | needs-triage | Maintainer investigation |
 | [009: Resizable collapse animation in Firefox](009-resizable-collapse-animation.md) | wontfix | Maintainer investigation |
 | [010: Checkbox Card and Radio Card alignment and state outlines](010-selection-card-alignment-and-state-outlines.md) | resolved | Release 0.3.5 |
+| [011: Local changes saved from the main checkout](011-saved-local-changes.md) | ready-for-human | Peter |
 
-Each issue owns its evidence and completion condition. [STATUS](../../../docs/STATUS.md) owns the active task. The [tracker adapter](../../../docs/agents/issue-tracker.md) supplies file conventions.
+Each issue owns its evidence and completion condition. `brain status` names the active task. The [tracker adapter](../../../docs/agents/issue-tracker.md) supplies file conventions.

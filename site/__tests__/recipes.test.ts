@@ -39,7 +39,7 @@ describe("published recipe records", () => {
       expect(recipe.cleanup.length).toBeGreaterThan(0);
       for (const reference of recipe.references) {
         if (!reference.startsWith("https://")) {
-          expect(reference).toMatch(/^(?:docs|spec)\//);
+          expect(reference).toMatch(/^(?:docs|specs)\//);
           expect(existsSync(path.join(root, reference.split("#")[0]))).toBe(true);
         }
       }

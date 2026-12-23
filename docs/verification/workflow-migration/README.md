@@ -1,8 +1,8 @@
 # Maintainer workflow migration evidence
 
-These records account for the approved workflow migration. They preserve verification, corrections and limits. [STATUS](../../STATUS.md) owns the current handoff and publication boundary.
+These records account for the approved workflow migration. They preserve verification, corrections and limits. [STATUS](../../agents/history/STATUS.md) owns the current handoff and publication boundary.
 
-Follow the root agent instructions and [task list](../../../tasks/todo.md) for current work. These audit records describe source history, allocations and verification. Quoted old instructions and source paths are evidence, not a second workflow.
+Follow the root agent instructions and [task list](../../../tasks/done/shorter-ci-runs/todo.md) for current work. These audit records describe source history, allocations and verification. Quoted old instructions and source paths are evidence, not a second workflow.
 
 ## Acceptance records
 

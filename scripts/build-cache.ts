@@ -7,10 +7,10 @@ import { repositoryRoot } from "./core-package";
  * key, so a new file invalidates the cache until someone proves that the build ignores it.
  */
 const unreadByBuild = [
-  /^(?:docs|tasks|\.scratch|\.github|\.claude|\.codex|\.vscode|spec|site|examples|skills)\//,
+  /^(?:docs|tasks|\.scratch|\.github|\.claude|\.codex|\.vscode|specs|site|examples|skills)\//,
   /(?:^|\/)__tests__\//,
   /^scripts\/verification\//,
-  /^(?:AGENTS|CLAUDE|CONTEXT|CONTEXT-MAP|README)\.md$/,
+  /^(?:AGENTS|CLAUDE|GLOSSARY|GLOSSARY-MAP|README)\.md$/,
   /^scripts\/(?:check|lint|lint-[a-z-]+|component-browser-checks|dependency-audit|dev|release(?:-[a-z-]+)?|reuse|package|package-contents|tooling|docs-icons|consumer-skills|workflow-migration|test-setup|test-internals)\.ts$/,
 ];
 export const readByBuild = (file: string): boolean => !unreadByBuild.some((pattern) => pattern.test(file));

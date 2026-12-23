@@ -107,7 +107,7 @@ Implement the selected behavior in the authored styles, regenerate the styles an
 
 ## Result
 
-Implemented on 2026-12-20 in the [card styles](../../../styles/shared/selection-card.css) and the [checkbox structure styles](../../../styles/components/checkbox/checkbox-structure.css). The [selection specification](../../../spec/SPEC-selection.md#s-03-checkbox-card-and-radio-card) has the visual rules.
+Implemented on 2026-12-20 in the [card styles](../../../styles/shared/selection-card.css) and the [checkbox structure styles](../../../styles/components/checkbox/checkbox-structure.css). The [selection specification](../../../specs/SPEC-013-selection/spec.md#s-03-checkbox-card-and-radio-card) has the visual rules.
 
 The border and the ring read one private property, `--card-border`. Each state only sets its color, so the order of the rules decides: selected, invalid, disabled. The proposal used longer selectors instead. In forced colors, its rule for the disabled mark won over the system colors: the mark had an `rgb(242, 242, 242)` background and an `rgb(235, 235, 235)` border in place of Canvas and GrayText. The implementation keeps the specificity of the existing selectors, so the forced-colors rules still apply.
 
@@ -117,7 +117,7 @@ The checks are the `checkbox-card` suite of the [component browser checks](../..
 ACME_COMPONENT_SUITES=checkbox-card ACME_COMPONENT_ENGINES=chromium bun scripts/component-browser-checks.ts
 ```
 
-The [complete run in GitHub Actions](https://github.com/acmelabs-15/design-system/actions/runs/50591851701) passes in 4 min 8 s, with all 8 checks in Chromium and in WebKit. [Decision 0117](../../../docs/decisions/0117-browser-engines.md) removed the checks in Firefox. The check of forced colors runs only in Chromium. The first two open questions stay open. [Release 0.3.5](../../../docs/releases/0.3.5.md) published the fixes.
+The [complete run in GitHub Actions](https://github.com/acmelabs-15/design-system/actions/runs/50591851701) passes in 4 min 8 s, with all 8 checks in Chromium and in WebKit. [DEC-117](../../../docs/decisions/DEC-117-browser-engines.md) removed the checks in Firefox. The check of forced colors runs only in Chromium. The first two open questions stay open. [Release 0.3.5](../../../docs/releases/0.3.5.md) published the fixes.
 
 ## Comments
 

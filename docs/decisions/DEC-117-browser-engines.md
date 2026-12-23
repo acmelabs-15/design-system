@@ -8,7 +8,7 @@ decided: 2026-12-19
 
 Every browser check runs in Chromium and WebKit. Firefox is not checked, neither the Playwright build nor the official release.
 
-Decided 2026-12-19 by Peter. It supersedes [decision 0011](0011-browser-verification.md).
+Decided 2026-12-19 by Peter. It supersedes [DEC-011](DEC-011-browser-verification.md).
 
 Peter is the only user of the library at this time. Chromium covers Chrome and Edge. WebKit stands in for Safari on a Mac and for every browser on an iPhone, and the research records a layout boundary that failed only there. Firefox took more than half of the browser time: the Playwright build needed a new browser for each documentation page, and the official release visited the same pages again.
 

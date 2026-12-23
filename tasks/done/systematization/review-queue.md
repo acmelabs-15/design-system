@@ -6,10 +6,10 @@ Status: Completed pass history; open verification follow-ups have separate issue
 
 The queue records thirteen review groups, six engineering areas and completed implementation/release work. The release results retain their exact scope and dates. A later records commit has a Chromium Hover Card failure with an unverified cause. Actual-platform verification and credential rotation remain open issues; the completed queue is not a new execution plan.
 
-The dated findings below retain their source versions, measurements, corrections and verification limits. Old phase gates, source freezes, local-skill routing and task-specific permission grants describe the completed pass. They do not govern new work. The [current handoff](../../../docs/STATUS.md) owns the next action.
+The dated findings below retain their source versions, measurements, corrections and verification limits. Old phase gates, source freezes, local-skill routing and task-specific permission grants describe the completed pass. They do not govern new work. The [current handoff](../../../docs/agents/history/STATUS.md) owns the next action.
 
 
-The [central handoff](../../../docs/STATUS.md) owns current status. The [inventory index](../../../spec/SPEC-design-system.md#complete-proposal-set) and linked family files own detailed contracts. The [coverage map](../../../spec/component-coverage.md) accounts for all 150 original source tags and the selected additions.
+The [central handoff](../../../docs/agents/history/STATUS.md) owns current status. The [inventory index](../../../specs/SPEC-003-design-system/spec.md#complete-proposal-set) and linked family files own detailed contracts. The [coverage map](../../../docs/component-coverage.md) accounts for all 150 original source tags and the selected additions.
 
 ## Completion at the recorded release checkpoint
 
@@ -19,9 +19,9 @@ The [central handoff](../../../docs/STATUS.md) owns current status. The [invento
 | Phase 3 | Architecture responsibilities agreed; mechanism gates remain explicit |
 | Phase 4 | Complete design approved: all thirteen groups, conventions and documentation/tooling |
 | Complete inventory approval | Granted 2026-09-20 by Peter; technical verification is not implied |
-| User-owned decision queue | Original five recommendations approved in [the register](../../../docs/design/systematization-decisions.md); [explicit helper clearing](../../../docs/decisions/0052-layout-spacing-properties.md#explicit-clearing-for-the-style-helper) selected 2026-09-21; @lit/context selected under [delegated execution](../../../docs/decisions/0035-execution-delegation.md); remaining choices are agent-owned |
+| User-owned decision queue | Original five recommendations approved in [the register](../../../docs/design/systematization-decisions.md); [explicit helper clearing](../../../docs/decisions/DEC-052-layout-spacing-properties.md#explicit-clearing-for-the-style-helper) selected 2026-09-21; @lit/context selected under [delegated execution](../../../docs/decisions/DEC-035-execution-delegation.md); remaining choices are agent-owned |
 | Engineering gates | Six representative M00 technical areas verified; final implementation acceptance stays assigned |
-| Phase 5 | [Migration plan approved](../../../docs/decisions/0064-migration-approval.md); M00 closed after compiler selection |
+| Phase 5 | [Migration plan approved](../../../docs/decisions/DEC-064-migration-approval.md); M00 closed after compiler selection |
 | Phase 6 | M01–M25 and M26 automated acceptance are complete. All five 0.3.2 packages, CDN delivery and public Pages pass verification. The obsolete snapshot removal is merged. GitHub 0.3.2 is stable/latest; actual-platform limits stay explicit. See the [completed release record](../../../docs/releases/0.3.2.md). |
 
 These are review groups, not thirteen questions, equal-sized tasks or duration estimates. The groups describe the approved design decomposition. The recorded implementation status is above; technical acceptance remains distinct from design approval.
@@ -30,25 +30,25 @@ These are review groups, not thirteen questions, equal-sized tasks or duration e
 
 | Group | Proposal owner |
 | --- | --- |
-| R01 | [Shared rules and themes](../../../spec/SPEC-foundations.md) |
-| R02 | [Layout and attached groups](../../../spec/SPEC-layout.md) |
-| R03 | [Text and formatting](../../../spec/SPEC-typography.md) |
-| R04 | [Actions, icons and identity](../../../spec/SPEC-actions.md) |
-| R05 | [Selection and tabs](../../../spec/SPEC-selection.md) |
-| R06 | [Inputs and forms](../../../spec/SPEC-inputs-forms.md) |
-| R07 | [Surfaces and content composition](../../../spec/SPEC-surfaces.md) |
-| R08 | [Navigation and disclosure](../../../spec/SPEC-navigation-disclosure.md) |
-| R09 | [Messages, progress and statistics](../../../spec/SPEC-messages-statistics.md) |
-| R10 | [Overlays and help](../../../spec/SPEC-overlays-help.md) |
-| R11 | [Tables, charts and diagrams](../../../spec/SPEC-data-displays.md) |
-| R12 | [Rich content and media](../../../spec/SPEC-rich-content.md) |
-| R13 | [Documentation and public tooling](../../../spec/SPEC-documentation-tooling.md) |
+| R01 | [Shared rules and themes](../../../specs/SPEC-005-foundations/spec.md) |
+| R02 | [Layout and attached groups](../../../specs/SPEC-007-layout/spec.md) |
+| R03 | [Text and formatting](../../../specs/SPEC-015-typography/spec.md) |
+| R04 | [Actions, icons and identity](../../../specs/SPEC-001-actions/spec.md) |
+| R05 | [Selection and tabs](../../../specs/SPEC-013-selection/spec.md) |
+| R06 | [Inputs and forms](../../../specs/SPEC-006-inputs-forms/spec.md) |
+| R07 | [Surfaces and content composition](../../../specs/SPEC-014-surfaces/spec.md) |
+| R08 | [Navigation and disclosure](../../../specs/SPEC-010-navigation-disclosure/spec.md) |
+| R09 | [Messages, progress and statistics](../../../specs/SPEC-009-messages-statistics/spec.md) |
+| R10 | [Overlays and help](../../../specs/SPEC-011-overlays-help/spec.md) |
+| R11 | [Tables, charts and diagrams](../../../specs/SPEC-002-data-displays/spec.md) |
+| R12 | [Rich content and media](../../../specs/SPEC-012-rich-content/spec.md) |
+| R13 | [Documentation and public tooling](../../../specs/SPEC-004-documentation-tooling/spec.md) |
 
-R02 also uses the six existing [core layout entries](../../../spec/SPEC-design-system.md#core-layout-contract). Text and Heading have moved to the typography proposal, so the old partial drafts are no longer independent contract owners. Retired source tags map to replacement/recipe entries; their presence in coverage is not retention approval.
+R02 also uses the six existing [core layout entries](../../../specs/SPEC-003-design-system/spec.md#core-layout-contract). Text and Heading have moved to the typography proposal, so the old partial drafts are no longer independent contract owners. Retired source tags map to replacement/recipe entries; their presence in coverage is not retention approval.
 
 ## Historical review sequence
 
-Peter requested the whole proposal set before further questions. That assembly is now complete across all groups. The completed review applied [definitive reference behavior](../../../docs/decisions/0082-reference-systems.md#follow-the-established-reference-without-another-preference-question), preserved approved deviations and assigned ordinary engineering choices to the proposal.
+Peter requested the whole proposal set before further questions. That assembly is now complete across all groups. The completed review applied [definitive reference behavior](../../../docs/decisions/DEC-082-reference-systems.md#follow-the-established-reference-without-another-preference-question), preserved approved deviations and assigned ordinary engineering choices to the proposal.
 
 Peter approved all five recommendations with the complete set: role-specific density, read-only inspector, authored TOC IDs, core Tree scope and coordinated Pagination parts. The [decision register](../../../docs/design/systematization-decisions.md) is closed. Peter subsequently selected Lightning CSS 1.33.0 as the build-only compiler, closing M00.
 

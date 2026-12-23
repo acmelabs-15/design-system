@@ -2,7 +2,7 @@
 
 Adapted from mattpocock/skills, MIT, commit c55ee46, through brain's setup templates.
 
-Issues live under .scratch/. Specifications and plans stay in spec/ and tasks/.
+Issues live under .scratch/. Specifications and plans stay in specs/.
 
 ## Conventions
 

@@ -9,8 +9,8 @@ import { repositoryRoot } from "./core-package";
  * after the job and the key of its inputs, and a later run finds it by that name. A job runs without the files its key
  * leaves out, so a file that it needs but does not declare fails the job instead of hiding a stale result.
  */
-const records = /^(?:docs|tasks|\.scratch|spec|\.claude|\.codex|\.vscode)\/|^(?:AGENTS|CLAUDE|CONTEXT|CONTEXT-MAP)\.md$/;
-const recordNames = /(?:docs|spec|tasks|\.scratch)\/[A-Za-z0-9_./-]+\.[a-z]+/g;
+const records = /^(?:docs|tasks|\.scratch|specs|\.claude|\.codex|\.vscode)\/|^(?:AGENTS|CLAUDE|GLOSSARY|GLOSSARY-MAP)\.md$/;
+const recordNames = /(?:docs|specs|tasks|\.scratch)\/[A-Za-z0-9_./-]+\.[a-z]+/g;
 const readsRecords = /^(?:site|scripts\/verification)\/.*\.tsx?$/;
 
 /** Records that the site or a browser check names. Their content or their existence can change a result. */

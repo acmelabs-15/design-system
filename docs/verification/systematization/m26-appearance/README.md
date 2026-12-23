@@ -2,7 +2,7 @@
 
 The font and visual findings below are the original checkpoint. Current manual reruns use pinned Bun 1.4.2 and scratch outputs; new screenshots are not a new human visual review.
 
-The approved fonts are Google Sans Flex and Google Sans Code, per the [font decision](../../../decisions/0077-parity-scope.md). These checks allow the real Google Fonts stylesheet and font requests. They do not replace font files, install synthetic faces or block remote font endpoints.
+The approved fonts are Google Sans Flex and Google Sans Code, per the [font decision](../../../decisions/DEC-077-parity-scope.md). These checks allow the real Google Fonts stylesheet and font requests. They do not replace font files, install synthetic faces or block remote font endpoints.
 
 The runner covers Forms, Tabs, Table and Group in light/dark appearance at 1280, 768 and 320 pixels, sequentially in Chromium, Firefox and WebKit. It captures screenshots, loaded FontFace records, font request outcomes, document/example overflow, heading/navigation bounds and bottom content clearance. Chromium's native CSS.getPlatformFontsForNode reports the actual fonts used for headings, navigation branding and native code text. Other engines expose loaded face records and computed declarations; this is not a claim of an equivalent native font-usage API in those engines.
 

@@ -46,6 +46,8 @@ The [check runner](../../scripts/check.ts) owns the stage list and required brow
 
 The root [TypeScript configuration](../../tsconfig.json) covers source, reference tools and site code. The check runner adds a strict program for check, component-browser, declaration, audit and release scripts, plus every TypeScript file under `scripts/verification/`. This includes relocated drivers and their fixtures. A changed script outside both programs still needs an explicit strict typecheck. Preserve the applicable JSX and decorator settings, including experimental decorators and disabled define semantics for class fields. Apply lint/style checks to changed authored files as well.
 
+On Peter's Mac the verified browser runtime is `/Users/peterkloss/Library/Caches/acme-design-system/browser-checks`. Set `ACME_BROWSER_RUNTIME` to it for a local browser check, and verify the path before use.
+
 ## Build cache in CI
 
 CI restores the output of `bun run build` when an earlier run built the same inputs. The [cache module](../../scripts/build-cache.ts) computes the key from every tracked file, except a short list of files that this build never reads, plus the Bun version and platform. Documentation, tooling and the generated-source check always run. A tagged release never uses the cache.
@@ -54,7 +56,7 @@ A new file counts as a build input until that list names it. Before you add a na
 
 ## Reused results in CI
 
-CI skips the types, the unit tests and each browser job when an earlier run passed with the same inputs ([decision 0119](../decisions/0119-reuse-job-results.md)). The [reuse module](../../scripts/reuse.ts) owns the inputs of each job. The log of the `build` job names the run that each result comes from. A tag reuses results only when its commit is on main, and it still builds its archives from source. Start the quality workflow by hand to check everything again.
+CI skips the types, the unit tests and each browser job when an earlier run passed with the same inputs ([DEC-119](../decisions/DEC-119-reuse-job-results.md)). The [reuse module](../../scripts/reuse.ts) owns the inputs of each job. The log of the `build` job names the run that each result comes from. A tag reuses results only when its commit is on main, and it still builds its archives from source. Start the quality workflow by hand to check everything again.
 
 Each job runs without the files that its key leaves out. A job that fails on such a file needs a change of the rules in that module. A new folder below `scripts/verification/` needs its check in `checkDirectories`.
 
@@ -80,7 +82,7 @@ bun scripts/check.ts install-browsers --shard=webkit-1
 bun scripts/check.ts browser --shard=webkit-1
 ```
 
-Required engine coverage is Chromium and WebKit ([decision 0117](../decisions/0117-browser-engines.md)). [One module](../../scripts/verification/engines.ts) owns that list. The runner uses matching Playwright browsers. Its verified browser runtime policy currently requires Playwright 1.63.0. Packed checks use the coordinated archives and a fresh consumer. Source-mode success does not establish package success. The runner records all outcomes and rejects an empty plan.
+Required engine coverage is Chromium and WebKit ([DEC-117](../decisions/DEC-117-browser-engines.md)). [One module](../../scripts/verification/engines.ts) owns that list. The runner uses matching Playwright browsers. Its verified browser runtime policy currently requires Playwright 1.63.0. Packed checks use the coordinated archives and a fresh consumer. Source-mode success does not establish package success. The runner records all outcomes and rejects an empty plan.
 
 Runnable profiles live under [scripts/verification](../../scripts/verification/). Their durable summaries live under [verification evidence](../verification/systematization/). Keep manual appearance, action-label, table-isolation, inspector, workspace/install and fresh React type checks distinct from the required plan. Run them when their covered behavior changes. Write new captures to scratch output; preserve historical captures and their provenance.
 
@@ -88,7 +90,7 @@ Runnable profiles live under [scripts/verification](../../scripts/verification/)
 
 Regeneration can affect registration, exports, declarations, CEM, styles, site examples, consumer skills and tool packages. Verify each affected consumer through its actual delivery path. Keep controller registrations and live-collection behavior covered by applicable tests.
 
-A local browser pass does not diagnose an earlier CI failure. In particular, later local Hover Card success does not establish the cause of the earlier Linux CI failure. [STATUS](../STATUS.md) owns the current baseline; dated evidence owns each observed result.
+A local browser pass does not diagnose an earlier CI failure. In particular, later local Hover Card success does not establish the cause of the earlier Linux CI failure. Dated evidence owns each observed result.
 
 Automated WebKit is not an actual Safari session. Genuine OS IME, dictation, autofill, assistive technology and background-window behavior need their named platform checks. Record them as unperformed until evidence exists. For screenshots, record whether inspection occurred and who performed it. Agent image review and human inspection are distinct evidence.
 

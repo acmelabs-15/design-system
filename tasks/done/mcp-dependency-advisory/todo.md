@@ -1,6 +1,6 @@
 # Tasks: MCP dependency advisory
 
-Status: completed 2026-10-27. Approved by Peter on 2026-10-27 through the task-size, dependency-order and task-boundary questions. Current execution state belongs in [STATUS](../../../docs/STATUS.md). The [plan](plan.md) owns decisions, risks and authorization.
+Status: completed 2026-10-27. Approved by Peter on 2026-10-27 through the task-size, dependency-order and task-boundary questions. Current execution state belongs in [STATUS](../../../docs/agents/history/STATUS.md). The [plan](plan.md) owns decisions, risks and authorization.
 
 ## Checklist
 
