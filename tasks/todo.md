@@ -231,9 +231,9 @@ Every task: runs start only through the gate script of the [plan](plan.md#effort
 **Description:** Move the batch of Middle Truncate into its own shared module. All owners of one frame read first, then write, then read again. Stacks with `separator` and Groups use it. A Group whose members use no result does not measure. A failed or removed owner does not stop the others.
 
 **Acceptance criteria:**
-- [ ] 10 new HStacks with `separator` cause at most 3 layouts, and 10 new attached Groups at most 3. Today 21 and 11.
-- [ ] The separators have the same place and size as today, also with wrapping, right-to-left direction and responsive direction.
-- [ ] A Group that is not attached and does not grow reads no layout. Middle Truncate cuts its text as today.
+- [x] 10 new HStacks with `separator` cause at most 3 layouts, and 10 new attached Groups at most 3. Today 21 and 11.
+- [x] The separators have the same place and size as today, also with wrapping, right-to-left direction and responsive direction.
+- [x] A Group that is not attached and does not grow reads no layout. Middle Truncate cuts its text as today.
 
 **Verification:** a new stack suite; `bun test` for Stack, Group and Middle Truncate.
 
