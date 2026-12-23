@@ -14,7 +14,7 @@ import { SpringValue } from "./spring-value";
 import { readMotionSpring } from "./motion-spring";
 import { Typeahead } from "./typeahead";
 import { registerTextControl, submitImplicitly } from "./implicit-submit";
-import { composedContains, deepActiveElement } from "./composed-tree";
+import { composedContains, composedOrder, deepActiveElement } from "./composed-tree";
 import { createInheritedAppearance } from "./inherited-appearance";
 import { GroupMemberController, groupMemberStyles } from "./group-member";
 import { optionalString } from "./attributes";
@@ -23,7 +23,6 @@ import { sharedCss, boolish } from "../base";
 import { textControlCss } from "../generated/shared/text-control.styles";
 import { singleLineControlCss } from "../generated/shared/single-line-control.styles";
 import { optionControlCss } from "../generated/shared/option-control.styles";
-import { selectionOrder } from "./selection-member";
 import { ComposedParticipants } from "./composed-participants";
 import { message, messageCatalogs } from "./messages";
 
@@ -105,9 +104,7 @@ export abstract class AcmeOptionControl extends AcmeFormElement<readonly string[
   private readonly ordered = createAtom(() => {
     void this.structureVersion;
     return Object.freeze(
-      [...this.members].sort((a, b) =>
-        this.editable ? (a.host === b.host ? 0 : a.host.compareDocumentPosition(b.host) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1) : selectionOrder({ host: a.host }, { host: b.host }),
-      ),
+      this.editable ? [...this.members].sort((a, b) => (a.host === b.host ? 0 : a.host.compareDocumentPosition(b.host) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1)) : composedOrder(this.members),
     );
   });
   private readonly valueCounts = createAtom(() => {
