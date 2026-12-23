@@ -23,6 +23,16 @@ export type RovingOptions = {
   disabled?: (item: HTMLElement) => boolean;
 };
 
+/** Whether the keys can reach an item: it has a box and is visible. `checkVisibility` answers without a layout.
+ * Its second option is the older name of the first one.
+ */
+export function isReachable(item: HTMLElement): boolean {
+  if (typeof item.checkVisibility === "function") {
+    return item.checkVisibility({ visibilityProperty: true, checkVisibilityCSS: true });
+  }
+  return item.isConnected && item.getClientRects().length > 0 && item.ownerDocument.defaultView!.getComputedStyle(item).visibility === "visible";
+}
+
 export class RovingTabindex implements ReactiveController {
   constructor(
     host: ReactiveControllerHost,
