@@ -246,8 +246,8 @@ Every task: runs start only through the gate script of the [plan](plan.md#effort
 **Description:** One controller in `shared/messages.ts` renders a component when the message catalog or the inherited locale changes. The six shared bases use it. `shared/formatting-element.ts` is the model. Icons keep their text for missing artwork.
 
 **Acceptance criteria:**
-- [ ] A change of appearance or density renders no icon and no Input.
-- [ ] A change of the locale renders each user once.
+- [x] A change of appearance or density renders no icon and no Input.
+- [x] A change of the locale renders each user once.
 
 **Verification:** `bun test` for the messages, icon and formatting tests.
 

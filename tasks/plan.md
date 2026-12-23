@@ -45,7 +45,7 @@ No public interface, appearance or specification changes.
 | 15 | Keep style rules once per layout component class | task | resolved | — | e447648ac, merged in f3d5b66c6; 679 unit tests pass, no type error |
 | 16 | Ignore equal responsive values | task | open | 15 | — |
 | 17 | Measure stacks and Groups in one shared step | task | open | — | — |
-| 18 | Render texts only when the language changes: shared bases | task | open | — | — |
+| 18 | Render texts only when the language changes: shared bases | task | resolved | — | 99dc9b6dd, merged in f856c6619; 28 unit tests of the touched files pass, no type error; an appearance or density change renders none of the six kinds, a locale change renders each once |
 | 19 | Render texts only when the language changes: all other components | task | open | 18 | — |
 | 20 | Complete checks, review and records | checkpoint | open | 04, 13, 14, 16, 17, 19 | — |
 
