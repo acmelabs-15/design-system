@@ -18,5 +18,6 @@ These issues preserve unresolved work from the released design system. The maint
 | [012: Field label and help text](012-field-label-and-help.md) | needs-triage | Maintainer investigation |
 | [013: styleInputs without effect](013-style-inputs-without-effect.md) | needs-triage | Maintainer investigation |
 | [014: Performance findings outside the plan](014-performance-work-not-planned.md) | needs-triage | Peter |
+| [015: Another document before the first render](015-another-document-before-the-first-render.md) | needs-triage | Maintainer investigation |
 
 Each issue owns its evidence and completion condition. [STATUS](../../../docs/STATUS.md) owns the active task. The [tracker adapter](../../../docs/agents/issue-tracker.md) supplies file conventions.

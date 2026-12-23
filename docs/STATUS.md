@@ -12,7 +12,7 @@ Brain is the only workflow plugin since 2026-12-22 ([DEC-171](decisions/DEC-171-
 
 ## Next step
 
-Peter approved the plan on 2026-12-22. The build runs; the table of the [plan](../tasks/plan.md) holds the status of each task. At checkpoint 04 the build stops for his review.
+Checkpoint 04 waits for Peter's review. 12 of 17 tasks are resolved; the table of the [plan](../tasks/plan.md) holds each result. After his yes, tasks 12, 16, 17, 18 and 19 follow, then checkpoint 13 and the end.
 
 ## Red checks
 

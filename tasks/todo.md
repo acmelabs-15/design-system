@@ -120,9 +120,9 @@ Every task: runs start only through the gate script of the [plan](plan.md#effort
 **Description:** Each view of Steps looks up index, count and part once. Each part compares its own presentation. After a render, Steps updates only a trigger with a wrong tab entry.
 
 **Acceptance criteria:**
-- [ ] One change with 40 steps renders at most 6 elements. Today 82.
-- [ ] The search steps for 40 steps grow in proportion to the number of steps.
-- [ ] The steps suite passes.
+- [x] One change with 40 steps renders at most 6 elements. Today 82.
+- [x] The search steps for 40 steps grow in proportion to the number of steps.
+- [x] The steps suite passes.
 
 **Verification:** the steps suite; `bun test` for the Steps parts.
 
@@ -150,9 +150,9 @@ Every task: runs start only through the gate script of the [plan](plan.md#effort
 **Description:** Each command item and each accordion part compares its own presentation. Each owner computes the shared values once per change.
 
 **Acceptance criteria:**
-- [ ] One added item in a Command Menu with 40 items renders at most 5 elements. Today 86.
-- [ ] One expanded section of 40 renders at most 5 elements. Today 122.
-- [ ] The command-menu and accordion suites pass.
+- [x] One added item in a Command Menu with 40 items renders at most 5 elements. Today 86.
+- [x] One expanded section of 40 renders at most 5 elements. Today 122.
+- [x] The command-menu and accordion suites pass.
 
 **Verification:** both suites; `bun test` for both components.
 
