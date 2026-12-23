@@ -96,6 +96,26 @@ describe("a store selector across a move", () => {
     expect(el.renders).toBeGreaterThan(before + 2);
   });
 
+  test("stops following the store when its host leaves with a pending update, and starts again when it returns", async () => {
+    const el = document.createElement("store-reconnect-probe") as ReconnectProbe;
+    document.body.append(el);
+    await el.updateComplete;
+    el.requestUpdate();
+    el.remove();
+    await el.updateComplete;
+    const updates = spyOn(el, "requestUpdate");
+    store.setState(() => 20);
+    expect(updates).not.toHaveBeenCalled();
+    updates.mockRestore();
+    document.body.append(el);
+    await el.updateComplete;
+    expect(el.textContent!.trim()).toBe("20");
+    store.setState(() => 21);
+    await el.updateComplete;
+    expect(el.textContent!.trim()).toBe("21");
+    el.remove();
+  });
+
   test("schedules one connection update for a host with selectors and atom fields", async () => {
     document.body.innerHTML = "<div id='destination'></div>";
     const el = document.createElement("store-multiple-bindings-probe") as MultipleBindingsProbe;
