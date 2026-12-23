@@ -16,6 +16,7 @@ npm's review holds a new version for longer than that:
 | 0.3.3 | Publish run [40593827273](https://github.com/acmelabs-15/design-system/actions/runs/40593827273), 2026-10-27 | The core upload succeeds; the wait ends at release-registry.ts:54 and the job fails. No package is public at that point. |
 | 0.3.4 | Publish run [50584408493](https://github.com/acmelabs-15/design-system/actions/runs/50584408493), 2026-12-20 | Five uploads, one after the other. Reviews: core 8 min, React 10 min, devtools 2 min, MCP 1 min. Browser 25 min. |
 | 0.3.5 | Publish run [50596471416](https://github.com/acmelabs-15/design-system/actions/runs/50596471416), 2026-12-20 | The new order: all five packages public in one run, 22 minutes after the first upload. |
+| 0.3.6 | Publish run [51303757607](https://github.com/acmelabs-15/design-system/actions/runs/51303757607), 2026-12-23 | The same order: all five packages public in one run, 14 minutes after the first upload. |
 
 A rerun is safe only after npm serves every uploaded version. A rerun before that publishes the same version again, and npm rejects it. So each release needs a person or agent to watch the registry and rerun the job once per package.
 

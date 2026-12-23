@@ -1,6 +1,6 @@
 # Research 25: Component performance
 
-Status: audit of 2026-12-22 on release 0.3.5, source 217c2c59f. The [plan](../../tasks/done/component-performance/plan.md) selected findings 1 to 8; finding 9 stays out. The changes are built since 2026-12-23, see [Result](#result-2026-12-23). No release contains them yet.
+Status: audit of 2026-12-22 on release 0.3.5, source 217c2c59f. The [plan](../../tasks/done/component-performance/plan.md) selected findings 1 to 8; finding 9 stays out. The changes are built since 2026-12-23, see [Result](#result-2026-12-23). [Release 0.3.6](../releases/0.3.6.md) contains them.
 
 ## Scope
 
