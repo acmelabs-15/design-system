@@ -7,10 +7,19 @@ import { atomState } from "../../shared/atom-state";
 import { StoreSelector } from "../../shared/store-connection";
 import { StoreEffect } from "../../shared/state";
 import { optionalString } from "../../shared/attributes";
-import { TabRegistry, tabOrder, type TabPart, type TabOwner, type TabsState } from "../../shared/tab-parts";
-import { RovingTabindex } from "../../shared/roving-tabindex";
+import { composedOrder } from "../../shared/composed-tree";
+import { TabRegistry, type TabPart, type TabOwner, type TabsState } from "../../shared/tab-parts";
+import { isReachable, RovingTabindex } from "../../shared/roving-tabindex";
 import type { IndicatorGeometry } from "../../internal/selection-indicator/selection-indicator";
 import { tabsStructureCss } from "../../generated/components/tabs/tabs-structure.styles";
+/** What one pass finds out about all members: the first tab and panel of each value, the selected pair and the tab entry. */
+type Findings = Readonly<{
+  tabs: ReadonlyMap<string, TabPart>;
+  panels: ReadonlyMap<string, TabPart>;
+  tab?: TabPart;
+  panel?: TabPart;
+  entry?: TabPart;
+}>;
 /** One selected tab and its related content panels.
  * @slot - Tab members, optionally wrapped for presentation.
  * @slot panels - Tab Panel members.
@@ -89,13 +98,14 @@ export class AcmeTabs extends AcmeSemanticElement {
     }),
   );
   private readonly focused = createAtom<{ member?: TabPart }>({});
+  private readonly findings = createAtom<Findings>({ tabs: new Map(), panels: new Map() });
   private readonly owner: TabOwner = {
     state: this.state,
-    selected: (member) => (member.kind === "tab" ? this.selected() === member : !!this.selected() && this.counterpart(this.selected()!) === member),
+    selected: (member) => this.findings.get()[member.kind] === member,
     select: (member) => this.select(member),
     focus: (member) => this.focusedPart(member),
-    tabindex: (member) => (this.entry() === member ? 0 : -1),
-    counterpart: (member) => this.counterpart(member),
+    tabindex: (member) => (this.findings.get().entry === member ? 0 : -1),
+    counterpart: (member) => this.findings.get()[member.kind === "tab" ? "panels" : "tabs"].get(member.value()),
     synchronize: () => this.synchronize(),
     remove: (member) => this.registry.remove(member),
   };
@@ -112,7 +122,7 @@ export class AcmeTabs extends AcmeSemanticElement {
     () => this.synchronize(),
   );
   private readonly roving = new RovingTabindex(this, {
-    items: () => this.available().flatMap((member) => member.target() ?? []),
+    items: () => this.targets(),
     current: () => 0,
     orientation: () => this.orientation,
     rtl: () => getComputedStyle(this).direction === "rtl",
@@ -130,32 +140,30 @@ export class AcmeTabs extends AcmeSemanticElement {
   private list() {
     return this.renderRoot?.querySelector<HTMLElement>("[part=list]");
   }
-  private tabs() {
-    return [...this.registry.members.get()].filter((member) => member.kind === "tab").sort(tabOrder);
+  /** Whether the user can focus and select this tab. */
+  private available(member: TabPart) {
+    const target = member.target();
+    return !this.disabled && member.owner() === this.owner && !!member.value() && !member.disabled() && !!target && isReachable(target);
   }
-  private available() {
-    if (this.disabled) {
-      return [];
+  /** The buttons that the keys can reach, in document order. */
+  private targets() {
+    return composedOrder(this.registry.members.get().filter((member) => member.kind === "tab" && this.available(member))).flatMap((member) => member.target() ?? []);
+  }
+  private inspect(ordered: readonly TabPart[]): Findings {
+    const tabs = new Map<string, TabPart>(),
+      panels = new Map<string, TabPart>();
+    for (const member of ordered) {
+      const parts = member.kind === "tab" ? tabs : panels,
+        value = member.value();
+      if (value && !parts.has(value)) {
+        parts.set(value, member);
+      }
     }
-    return this.tabs().filter((member) => {
-      const target = member.target();
-      return !!member.value() && !member.disabled() && !!target?.isConnected && !!target.getClientRects().length && getComputedStyle(target).visibility === "visible";
-    });
-  }
-  private selected() {
-    return this.tabs().find((member) => !!member.value() && member.value() === this.value);
-  }
-  private entry() {
-    const available = this.available(),
+    const value = this.value ?? "",
+      tab = tabs.get(value),
       focused = this.focused.get().member;
-    return focused && available.includes(focused) ? focused : (available.find((member) => member === this.selected()) ?? available[0]);
-  }
-  private counterpart(member: TabPart) {
-    if (!member.value()) {
-      return undefined;
-    }
-    const kind = member.kind === "tab" ? "panel" : "tab";
-    return [...this.registry.members.get()].filter((part) => part.kind === kind && part.value() === member.value()).sort(tabOrder)[0];
+    const entry = [focused, tab].find((member) => member && this.available(member)) ?? ordered.find((member) => member.kind === "tab" && this.available(member));
+    return { tabs, panels, tab, panel: tab && panels.get(value), entry };
   }
   private synchronize() {
     if (this.syncing || !this.registry) {
@@ -163,17 +171,20 @@ export class AcmeTabs extends AcmeSemanticElement {
     }
     this.syncing = true;
     try {
-      const members = this.registry.members.get();
+      const members = this.registry.members.get(),
+        ordered = composedOrder(members);
       if (!this.selection.get().initialized) {
-        const first = this.disabled ? undefined : this.tabs().find((member) => member.value() && !member.disabled() && !member.host.hidden);
+        const first = this.disabled ? undefined : ordered.find((member) => member.kind === "tab" && member.value() && !member.disabled() && !member.host.hidden);
         if (first) {
           this.selection.set(Object.freeze({ value: first.value(), initialized: true }));
         }
       }
+      this.findings.set(this.inspect(ordered));
       for (const member of members) {
         member.synchronize();
       }
-      const targets = new Set<HTMLElement>(members.map((member) => member.host));
+      // Only the box of a tab can change the tab entry; panels and Tabs also resize with panel content.
+      const targets = new Set<HTMLElement>(members.filter((member) => member.kind === "tab").map((member) => member.host));
       if (this.observer) {
         for (const target of this.observed) {
           if (!targets.has(target)) {
@@ -204,7 +215,7 @@ export class AcmeTabs extends AcmeSemanticElement {
     }
   }
   private select(member: TabPart) {
-    if (!this.available().includes(member) || this.value === member.value()) {
+    if (!this.available(member) || this.value === member.value()) {
       return;
     }
     this.selection.set(Object.freeze({ value: member.value(), initialized: true }));
@@ -213,7 +224,7 @@ export class AcmeTabs extends AcmeSemanticElement {
     this.dispatchEvent(new CustomEvent<{ value: string }>("acme-change", { detail: { value: member.value() }, bubbles: true, composed: true }));
   }
   private focusedPart(member: TabPart) {
-    if (!this.available().includes(member)) {
+    if (!this.available(member)) {
       return;
     }
     this.focused.set({ member });
@@ -257,15 +268,18 @@ export class AcmeTabs extends AcmeSemanticElement {
       return;
     }
     const origin = event.composedPath()[0];
-    const available = this.available(),
-      index = available.findIndex((member) => member.target() === origin);
+    // A key inside a panel must not read the layout of the tabs.
+    if (!this.registry.members.get().some((member) => member.kind === "tab" && member.target() === origin)) {
+      return;
+    }
+    const index = this.targets().indexOf(origin as HTMLElement);
     if (index >= 0 && this.roving.handleKey(event, index)) {
       event.stopPropagation();
     }
   };
   private focusout = () =>
     queueMicrotask(() => {
-      if (!this.list()?.matches(":focus-within")) {
+      if (this.focused.get().member && !this.list()?.matches(":focus-within")) {
         this.focused.set({});
         this.synchronize();
       }
@@ -290,8 +304,10 @@ export class AcmeTabs extends AcmeSemanticElement {
     this.addEventListener("keydown", this.keydown);
     this.addEventListener("focusout", this.focusout);
     this.observer = new ResizeObserver(() => this.synchronize());
-    this.observer.observe(this);
-    this.mutation = new MutationObserver(() => {
+    this.mutation = new MutationObserver((records) => {
+      if (records.every((record) => this.registry.insidePanel(record.target.parentNode))) {
+        return;
+      }
       this.synchronize();
       this.renderRoot.querySelector("acme-selection-indicator")?.refresh();
     });
@@ -313,10 +329,10 @@ export class AcmeTabs extends AcmeSemanticElement {
     this.renderRoot.querySelector("acme-selection-indicator")?.refresh();
   }
   focus(options?: FocusOptions) {
-    this.entry()?.target()?.focus(options);
+    this.inspect(composedOrder(this.registry.members.get())).entry?.target()?.focus(options);
   }
   render() {
-    const selected = this.selected(),
+    const selected = this.findings.get().tab,
       inset = this.variant === "inset";
     return html`<div class="tabs" part="root" data-orientation=${this.orientation} data-variant=${this.variant}><div class="viewport" part="list" aria-orientation=${this.orientation} aria-disabled=${this.disabled ? "true" : nothing}><div class="list"><acme-group ?attached=${inset} ?outline=${inset} .orientation=${this.orientation} .gap=${inset ? 0 : 6}><slot></slot></acme-group><acme-selection-indicator exportparts="paint:indicator" .target=${inset ? selected?.target() : selected?.indicatorTarget()} .orientation=${this.orientation} .geometry=${this.geometry}></acme-selection-indicator></div></div><div class="panels" part="panels"><slot name="panels"></slot></div></div>`;
   }
