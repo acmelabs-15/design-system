@@ -18,7 +18,7 @@ None. The dependency audit passes with reviewed exceptions for `tar`, `http-cach
 
 ## Working tree
 
-The worktree `design-system-performance` holds the merged branch `release/0.3.6` and one untracked file of Peter in `.github/workflows/`. Peter's session moved to the worktree `design-system-performance-1` on 2026-12-23. No agent works in `design-system-performance-2` now. That worktree and the local branches `build/T12`, `build/T16` to `build/T19`, `build/review`, `claude/component-performance` and `release/0.3.6` can go when Peter agrees. The ignored folder `.artifacts/component-performance` of the first worktree holds the working notes and the probe scripts of the audit.
+The folders and branches of the component performance work are deleted since 2026-12-23. The worktree `design-system-issue-12` holds the finished research for [issue 12](https://github.com/acmelabs-15/design-system/issues/12) in 13 uncommitted files, which exist nowhere else. On 2026-12-23 Peter decided to leave it as it is. The local branch `claude/ci-speed` holds five commits of the first attempt at faster CI runs, which no other place has. The worktrees `design-system-v1` and `design-system-hosted-docs` belong to other work.
 
 The uncommitted changes that stood in the main checkout since 2026-10-22 are saved on the local branch `backup/main-checkout-2026-12-22`. Peter decides what to keep.
 
