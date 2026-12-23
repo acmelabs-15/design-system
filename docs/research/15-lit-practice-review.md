@@ -1007,3 +1007,38 @@ The source and rebuilt 0.3 matrices both pass all 17 cases per engine. Fresh pac
 The F-10 completion audit finds that the delivered managed form is Lit-only and lacks nested/array examples, although the earlier adapter probes cover those value shapes. The missing React consumer now uses the official typed React Form 1.33.5 API and generated component wrappers; both examples expose nested profile fields, editable contacts, native validity, managed errors, reset and application-owned disabled state.
 
 The first real array-removal check reproduces a Lit integration failure. The installed Lit FieldDirective captures its FieldApi options at creation and does not update its field name when the renderer reuses an item with a different array index. Keying the directive lifetime by the field path retains correct values without replacing the controller or accessing private state. React's useField updates its options and retains the stable item-key example. The fresh archive consumer verifies actual native FormData and submission before the next render, not only store snapshots. [Evidence, source references and remaining visual check](../verification/systematization/m26-managed-forms/README.md).
+
+## Components of the page in another window — 2026-12-23
+
+Peter reports that the panels of TanStack Devtools stay empty when he detaches them into their own window. They use release 0.3.6. TanStack moves the running elements into an empty window of the same origin.
+
+### Cause
+
+Each window has its own registry. The registry of the page works in the document of the page only. Release 0.3.6 always creates the parts of a component in the document where the component stands, and it always names a registry. In another window this fails in two ways:
+
+| Browser | Registry of a moved element | Result in release 0.3.6 |
+| --- | --- | --- |
+| Chromium 159, Firefox 162 | The one of the new window, as the DOM Standard says now | The new window does not know the parts, so they stay empty |
+| Chrome 154, WebKit 26.6 (checked in September) | The one of the page | The browser refuses it in the other document with a NotSupportedError |
+
+The [DOM Standard](https://dom.spec.whatwg.org/#dom-element-attachshadow) uses the registry of the document when none is named. A scoped registry works in every document. The name has a reason on the page: WebKit 26.6 leaves an element that is defined late without a registry, see [the helper lifecycle](#lit-helper-lifecycle-and-registry-boundary).
+
+### What others do
+
+- [Adobe Spectrum](https://github.com/adobe/spectrum-web-components/pull/6843) names a scoped registry only. Elements of the page render as before.
+- [Ignite UI](https://github.com/IgniteUI/igniteui-webcomponents/pull/2648), also built with Lit, adds moves to an iframe or a pop-out in December 2026. One window loads the library and creates all elements. Another window does not define them.
+- Fluent UI for React documents child windows with its `targetDocument`.
+- A [maintainer of Lit](https://github.com/lit/lit/discussions/2412) advises against such moves in general. He prefers to load the components in the new window. That fits a window with its own page. It does not fit a detached panel, which keeps its state.
+- A second definition of the same classes in the other window works in Firefox 162. It does not work in Chromium 159.
+
+The two pull requests were read as search excerpts, and the rule of Ignite UI in the README of a fork.
+
+### Result
+
+The page creates the parts of its components for every window. `importForHost` in `src/shared/scoped-render-root.ts` holds this rule for rendered parts, for the elements of JSON View and Markdown, and for content that is mounted later. A scoped registry goes along to the other window as before. On the page the calls stay the same.
+
+A component remembers in its constructor whether a scoped registry created it. Later the element does not tell this reliably. In Chromium 159 a part inside a component can keep the registry of a window that it has left, and an `instanceof` check does not tell the registries of two windows apart. In older browsers a shadow root keeps the registry of the window where it was attached.
+
+Seven new cases in `scripts/verification/scoped-registration` guard this. Five of them fail without the change. The other two, a component on its way back and a scoped Tab Panel, each failed with an earlier version of the change. On the page of the report, release 0.3.6 with this change shows 42 of 42, 11 of 11 and 106 of 106 working components in three detached panels. Without it, 34, 9 and 104 work.
+
+Limits: an element that the other window creates itself stays empty. The local runs used Chromium 159, once as it is and once with a script that imitates the rules of older browsers, and WebKit 26.6 on Linux. That WebKit build has no native scoped registries, so it covers the polyfill. A component of a scoped registry that renders first in another window still needs native registries. Nobody checked real Safari.

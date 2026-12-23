@@ -53,6 +53,24 @@ class SelectionProbe extends LitElement {
 }
 customElements.define("store-selection-reconnect-probe", SelectionProbe);
 
+class LeavingProbe extends LitElement {
+  state = createStore({ open: true });
+  renders = 0;
+  selector = new StoreSelector(this, () => this.state);
+  createRenderRoot() {
+    return this;
+  }
+  disconnectedCallback() {
+    this.state.setState(() => ({ open: false }));
+    super.disconnectedCallback();
+  }
+  render() {
+    this.renders++;
+    return html`${this.state.get().open}`;
+  }
+}
+customElements.define("store-leaving-probe", LeavingProbe);
+
 describe("a store selector across a move", () => {
   test("keeps following the store after its host is re-parented", async () => {
     document.body.innerHTML = "<div id='from'></div><div id='to'></div>";
@@ -113,6 +131,21 @@ describe("a store selector across a move", () => {
     store.setState(() => 21);
     await el.updateComplete;
     expect(el.textContent!.trim()).toBe("21");
+    el.remove();
+  });
+
+  test("does not render a host that resets its own state while it leaves, and shows that state when it returns", async () => {
+    const el = document.createElement("store-leaving-probe") as LeavingProbe;
+    document.body.append(el);
+    await el.updateComplete;
+    expect(el.renders).toBe(1);
+    el.remove();
+    await el.updateComplete;
+    expect(el.renders).toBe(1);
+    document.body.append(el);
+    await el.updateComplete;
+    expect(el.textContent).toBe("false");
+    expect(el.renders).toBe(2);
     el.remove();
   });
 

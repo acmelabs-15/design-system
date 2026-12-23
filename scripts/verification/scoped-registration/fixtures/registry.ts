@@ -8,6 +8,8 @@ import { AcmeButton } from "@acmelabs/design-system/components/button";
 import { AcmeSpinner } from "@acmelabs/design-system/components/spinner";
 import { AcmeInput } from "@acmelabs/design-system/components/input";
 import { AcmeBox } from "@acmelabs/design-system/components/box";
+import type { AcmeTabPanel } from "@acmelabs/design-system/components/tab-panel";
+import type { TemplateResult } from "lit";
 
 declare global {
   interface Window {
@@ -252,4 +254,83 @@ record(
   ["acme-button", "acme-spinner", "acme-input", "acme-box", "scope-late-box"].every((tag) => !customElements.get(tag)),
   {},
 );
+// The registry of the page itself. The browser accepts it in this document only, but its components also work in another window.
+registerButton(customElements);
+const otherWindow = frame.contentDocument!;
+const newSpinnerOf = async (button: HTMLElement & { loading: boolean }) => {
+  button.loading = false;
+  await settle(button);
+  button.loading = true;
+  await settle(button);
+  const spinner = button.shadowRoot?.querySelector<HTMLElement>("acme-spinner");
+  await settle(spinner);
+  return { constructor: spinner?.constructor.name, rendered: !!spinner?.shadowRoot?.firstElementChild, inOtherWindow: spinner?.ownerDocument === otherWindow };
+};
+const shownFirst = document.createElement("acme-button");
+document.body.append(shownFirst);
+await settle(shownFirst);
+otherWindow.body.append(shownFirst);
+const afterMove = await newSpinnerOf(shownFirst);
+record("page component creates its parts after a move to another window", afterMove.rendered && afterMove.inOtherWindow, afterMove);
+const shownThere = document.createElement("acme-button");
+otherWindow.body.append(shownThere);
+const firstRender = await newSpinnerOf(shownThere);
+record("page component renders for the first time in another window", firstRender.rendered && firstRender.inOtherWindow, firstRender);
+document.body.append(shownThere);
+const afterReturn = await newSpinnerOf(shownThere);
+record("page component that rendered there first creates its parts after its way back", afterReturn.rendered && !afterReturn.inOtherWindow, afterReturn);
+registerJsonView(customElements);
+const pageJson = document.createElement("acme-json-view");
+document.body.append(pageJson);
+await settle(pageJson);
+const earlierIcons = Array.from(pageJson.shadowRoot!.querySelectorAll("acme-chevron-right-icon"));
+otherWindow.body.append(pageJson);
+pageJson.value = { nested: { value: 1 } };
+await settle(pageJson);
+const laterIcons = Array.from(pageJson.shadowRoot!.querySelectorAll("acme-chevron-right-icon")).filter((icon) => !earlierIcons.includes(icon));
+await Promise.all(laterIcons.map(settle));
+record(
+  "JSONView of the page creates its disclosure icons in another window",
+  laterIcons.length > 0 && laterIcons.every((icon) => !!icon.shadowRoot?.querySelector("svg") && icon.ownerDocument === otherWindow),
+  laterIcons.map((icon) => ({ constructor: icon.constructor.name, rendered: !!icon.shadowRoot?.querySelector("svg") })),
+);
+registerTabs(customElements);
+registerTab(customElements);
+registerTabPanel(customElements);
+const pageTabs = Object.assign(document.createElement("acme-tabs"), { lazyMount: true, value: "first" });
+pageTabs.innerHTML =
+  '<acme-tab value="first">First</acme-tab><acme-tab value="template">Template</acme-tab><acme-tab value="renderer">Renderer</acme-tab><acme-tab-panel slot="panels" value="first">One</acme-tab-panel><acme-tab-panel slot="panels" value="template"><template><acme-button>Two</acme-button></template></acme-tab-panel><acme-tab-panel slot="panels" value="renderer"></acme-tab-panel>';
+// A Lit template without an import of Lit, which the CDN mode of this check cannot resolve.
+const html = (strings: TemplateStringsArray) => ({ _$litType$: 1, strings, values: [] }) as unknown as TemplateResult;
+pageTabs.querySelector<AcmeTabPanel>("acme-tab-panel[value=renderer]")!.renderContent = () => html`<acme-button>Three</acme-button>`;
+customElements.upgrade(pageTabs);
+otherWindow.body.append(pageTabs);
+await settle(pageTabs);
+for (const source of ["template", "renderer"]) {
+  pageTabs.value = source;
+  await settle(pageTabs);
+  const panel = pageTabs.querySelector<AcmeTabPanel>(`acme-tab-panel[value=${source}]`)!;
+  await settle(panel);
+  const content = panel.querySelector("acme-button");
+  await settle(content);
+  record(`Tab Panel mounts its content from a ${source} in another window`, !!content?.shadowRoot?.querySelector("button") && content.ownerDocument === otherWindow, {
+    constructor: content?.constructor.name,
+    rendered: !!content?.shadowRoot?.querySelector("button"),
+  });
+}
+const scopedHost = document.createElement("div");
+createRoot(scopedHost, registries[0]).innerHTML =
+  '<acme-tabs lazy-mount value="first"><acme-tab value="first">First</acme-tab><acme-tab value="template">Template</acme-tab><acme-tab-panel slot="panels" value="template"><template><acme-button>Two</acme-button></template></acme-tab-panel></acme-tabs>';
+document.body.append(scopedHost);
+const scopedTabs = scopedHost.shadowRoot!.querySelector("acme-tabs")!;
+await settle(scopedTabs);
+otherWindow.body.append(scopedHost);
+scopedTabs.value = "template";
+await settle(scopedTabs);
+const scopedContent = scopedTabs.querySelector<HTMLElement>("acme-button");
+await settle(scopedContent);
+record("scoped Tab Panel mounts its content with its own registry in another window", scopedContent instanceof classes[0].Button && !!scopedContent.shadowRoot, {
+  constructor: scopedContent?.constructor.name,
+  pageClass: scopedContent instanceof AcmeButton,
+});
 window.output = { mode: native ? "native" : "polyfill", results, lateAfterAdoption };
