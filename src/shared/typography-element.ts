@@ -17,7 +17,7 @@ const attributes = { weight: "fontWeight", color: "color", "text-align": "textAl
 /** Shared text styling and clipping. Components retain their own native meaning and size vocabulary. */
 export abstract class AcmeTypographyElement extends AcmeResponsiveElement {
   static styles = [sharedCss, typographyCss];
-  @atomState() private textStyles: Readonly<Partial<Record<TypographyKey, ResponsiveInput<string | number>>>> = Object.freeze({});
+  @atomState(undefined, { compare: equalResponsiveInput }) private textStyles: Readonly<Partial<Record<TypographyKey, ResponsiveInput<string | number>>>> = Object.freeze({});
   @atomState() private clamp?: number;
   @atomState()
   @property({ type: Boolean, reflect: true, noAccessor: true })
@@ -80,11 +80,8 @@ export abstract class AcmeTypographyElement extends AcmeResponsiveElement {
   };
   protected setTextStyle<Key extends TypographyKey>(key: Key, input: Value<Key>): void {
     const value = copyResponsiveInput(input, (value): value is StyleScalar<Key> => isAuthoredStyleScalar(key, value, this.supports));
-    const previous = this.textStyles[key];
-    if (equalResponsiveInput(previous, value)) {
-      return;
-    }
-    const next = { ...this.textStyles };
+    const previous = this.textStyles[key],
+      next = { ...this.textStyles };
     if (value === undefined) {
       delete next[key];
     } else {

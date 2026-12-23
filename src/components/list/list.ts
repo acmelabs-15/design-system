@@ -20,17 +20,13 @@ const spacingToken = (value: unknown): value is NumericTokenKey => typeof value 
 export class AcmeList extends AcmeResponsiveElement {
   static styles = [sharedCss, listStructureCss];
   @atomState() @property({ noAccessor: true, reflect: true, useDefault: true }) marker: "native" | "none" | "custom" = "native";
-  @atomState() private currentSpacing: ResponsiveInput<NumericTokenKey>;
+  @atomState(undefined, { compare: equalResponsiveInput }) private currentSpacing: ResponsiveInput<NumericTokenKey>;
   @property({ noAccessor: true }) get spacing(): ResponsiveInput<NumericTokenKey> {
     return this.currentSpacing;
   }
   set spacing(value: ResponsiveInput<NumericTokenKey>) {
-    const spacing = copyResponsiveInput(value, spacingToken),
-      previous = this.currentSpacing;
-    if (equalResponsiveInput(previous, spacing)) {
-      return;
-    }
-    this.currentSpacing = spacing;
+    const previous = this.currentSpacing;
+    this.currentSpacing = copyResponsiveInput(value, spacingToken);
     this.requestUpdate("spacing", previous);
   }
   private readonly lightStyles = new RootStyles(this, [listLightCss]);

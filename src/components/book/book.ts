@@ -76,19 +76,15 @@ export class AcmeBook extends AcmeResponsiveElement {
     this.foreground = next;
     this.requestUpdate("textColor", previous);
   }
-  @atomState() private dimension: Width = "196px";
+  @atomState(undefined, { compare: equalResponsiveInput }) private dimension: Width = "196px";
   /** Canonical size tokens, CSS width or responsive values. @default "196px" */
   @property({ noAccessor: true }) get width(): Width {
     return this.dimension;
   }
   set width(input: Width) {
     const value = copyResponsiveInput(input, (value): value is StyleScalar<"width"> => isAuthoredStyleScalar("width", value, this.supports)),
-      next = value ?? "196px",
       previous = this.dimension;
-    if (equalResponsiveInput(previous, next)) {
-      return;
-    }
-    this.dimension = next;
+    this.dimension = value ?? "196px";
     this.requestUpdate("width", previous);
   }
   @atomState() @property({ noAccessor: true, type: Boolean }) textured = false;
