@@ -99,6 +99,26 @@ test("a user of the messages renders for the locale and the catalog, not for app
   }
 });
 
+test.each([
+  ["before its first update", async (_element: HTMLElement) => {}],
+  ["with a pending update", async (element: HTMLElement) => (await settle(), (element as unknown as { requestUpdate(): void }).requestUpdate())],
+  ["from a Theme with a locale", async (_element: HTMLElement) => settle()],
+])("a component that leaves %s does not follow the message catalog any more", async (_when, prepare) => {
+  // The catalog lives as long as the page, so it would keep the component in memory.
+  for (const name of ["acme-home-icon", "acme-input", "acme-select", "acme-alert"]) {
+    document.body.innerHTML = '<acme-theme appearance="dark" locale="nl"></acme-theme>';
+    const element = document.createElement(name);
+    document.querySelector("acme-theme")!.append(element);
+    await prepare(element);
+    element.remove();
+    await (element as unknown as { updateComplete: Promise<boolean> }).updateComplete;
+    const updates = spyOn(element as unknown as { requestUpdate(): void }, "requestUpdate");
+    configureMessages("sv", { "test.leaves": name });
+    expect(updates).not.toHaveBeenCalled();
+  }
+  document.body.replaceChildren();
+});
+
 /** The text, the accessible names and the validation messages of an element and of all that it renders. */
 function shown(node: Node): string {
   const element = node instanceof Element ? node : undefined;
