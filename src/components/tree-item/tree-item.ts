@@ -30,8 +30,7 @@ export class AcmeTreeItem extends AcmeElement {
     return state?.selection === "single" && state.value === this.value;
   }
   render() {
-    const node = this.binding.current?.state.get().entries.find((entry) => entry.node.id === this.value)?.node;
-    return html`<span part="root"><span part="start" aria-hidden="true" ?hidden=${!this.places.has("start")}><slot name="start"></slot></span><span class="text"><span part="label"><slot>${node?.label}</slot></span><span part="description" ?hidden=${!this.places.has("description")}><slot name="description"></slot></span></span><span part="end" ?hidden=${!this.places.has("end")}><slot name="end"></slot></span></span>`;
+    return html`<span part="root"><span part="start" aria-hidden="true" ?hidden=${!this.places.has("start")}><slot name="start"></slot></span><span class="text"><span part="label"><slot>${this.binding.label.get()}</slot></span><span part="description" ?hidden=${!this.places.has("description")}><slot name="description"></slot></span></span><span part="end" ?hidden=${!this.places.has("end")}><slot name="end"></slot></span></span>`;
   }
 }
 declare global {

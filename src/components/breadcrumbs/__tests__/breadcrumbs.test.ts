@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import "../../../define/breadcrumbs";
 import "../../../define/breadcrumb";
+import { memberRenders } from "../../../shared/__tests__/member-renders";
 
 async function fixture() {
   document.body.innerHTML =
@@ -36,4 +37,17 @@ test("the last separator follows dynamic membership", async () => {
   await root.updateComplete;
   await crumbs[1].updateComplete;
   expect(crumbs[1].shadowRoot!.querySelector<HTMLElement>("[part=separator]")!.hidden).toBe(true);
+});
+
+test("one member added to 40 renders only the members whose end changes", async () => {
+  const root = document.createElement("acme-breadcrumbs");
+  root.append(...Array.from({ length: 40 }, () => document.createElement("acme-breadcrumb")));
+  document.body.append(root);
+  const members = () => [...root.querySelectorAll("acme-breadcrumb")];
+  try {
+    expect(await memberRenders("acme-breadcrumb", members, () => root.append(document.createElement("acme-breadcrumb")))).toBeLessThanOrEqual(4);
+    expect(members().map((member) => member.shadowRoot!.querySelector<HTMLElement>("[part=separator]")!.hidden)).toEqual([...Array(40).fill(false), true]);
+  } finally {
+    root.remove();
+  }
 });

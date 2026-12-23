@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import "../../../all";
+import { memberRenders } from "../../../shared/__tests__/member-renders";
 
 const mount = async () => {
   const c = document.createElement("acme-pin-input");
@@ -92,5 +93,28 @@ test("Pin Input fields transfer ownership on DOM moves and reconnect", async () 
     expect(input.value).toBe("");
   } finally {
     app.remove();
+  }
+});
+
+test("a change around a code of 40 renders only the fields that show it", async () => {
+  const theme = document.createElement("acme-theme");
+  theme.appearance = "light";
+  const code = document.createElement("acme-pin-input");
+  code.count = 40;
+  theme.append(code);
+  document.body.append(theme);
+  const members = () => [...code.shadowRoot!.querySelectorAll("acme-pin-input-field")];
+  try {
+    expect(
+      await memberRenders("acme-pin-input-field", members, () => {
+        const input = members()[0].shadowRoot!.querySelector("input")!;
+        input.value = "7";
+        input.dispatchEvent(new InputEvent("input", { bubbles: true, composed: true, inputType: "insertText", data: "7" }));
+      }),
+    ).toBeLessThanOrEqual(4);
+    expect(code.value[0]).toBe("7");
+    expect(await memberRenders("acme-pin-input-field", members, () => (theme.appearance = "dark"))).toBeLessThanOrEqual(4);
+  } finally {
+    theme.remove();
   }
 });
