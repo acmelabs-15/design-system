@@ -1,23 +1,18 @@
 # Project status
 
-Updated 2026-12-22. This file is the sole current handoff for the repository.
+Updated 2026-12-23. This file is the sole current handoff for the repository.
 
 ## Current work
 
-Peter asked on 2026-12-22 for an audit of the component performance before any change, and then for a plan. The audit is complete ([research 25](research/25-component-performance.md)). The [plan](../tasks/plan.md) and [tasks](../tasks/todo.md) hold 17 tasks and 3 checkpoints. The work lives in the branch `claude/component-performance` and its worktree `design-system-performance`, based on main c384bb0b1.
+No plan is active. The component performance work is built, reviewed and verified in [pull request 33](https://github.com/acmelabs-15/design-system/pull/33): one added, changed or removed component makes only the affected components work. [Research 25](research/25-component-performance.md#result-2026-12-23) holds the numbers and the behavior that a release note must name. The [plan](../tasks/done/component-performance/plan.md) and its [tasks](../tasks/done/component-performance/todo.md) are archived.
 
-The CI plan is complete and archived in [tasks/done/shorter-ci-runs](../tasks/done/shorter-ci-runs/plan.md). [Release 0.3.5](releases/0.3.5.md) is published.
+[Release 0.3.5](releases/0.3.5.md) is the latest release. It does not contain this work.
 
-Brain is the only workflow plugin since 2026-12-22 ([DEC-171](decisions/DEC-171-brain-only-workflow.md)). On the same day Peter stopped the move of these records to brain's current layout ([pull request 32](https://github.com/acmelabs-15/design-system/pull/32), closed). The records stay in this layout until he decides otherwise. `brain plan` and `brain status` cannot read it.
+Brain is the only workflow plugin since 2026-12-22 ([DEC-171](decisions/DEC-171-brain-only-workflow.md)). On the same day Peter stopped the move of these records to brain's current layout ([pull request 32](https://github.com/acmelabs-15/design-system/pull/32), closed). The records stay in this layout until Peter decides otherwise. `brain plan` and `brain status` cannot read it.
 
 ## Next step
 
-All 17 tasks are built, both checkpoints are clear, and the review has no open finding ([result](research/25-component-performance.md#result-2026-12-23)). What is left is the end of [checkpoint 20](../tasks/todo.md#checkpoint-20-complete-checks-review-and-records):
-
-1. Peter allows the push and one pull request. Nothing is pushed before that.
-2. The complete gate runs once in CI on that pull request.
-3. The plan and the tasks move to `tasks/done/component-performance/`.
-4. Peter decides on the merge and on a release. The result names the behavior that a release note must mention.
+Peter decides on a release with the performance work.
 
 ## Red checks
 
@@ -31,7 +26,7 @@ The uncommitted changes that stood in the main checkout since 2026-10-22 are sav
 
 ## Pending for Peter
 
-- His word before any push or pull request of the component performance work, and on the number of pull requests.
+- Whether a release carries the component performance work, and with which version number.
 - On 2026-10-27 Peter asks that questions use the `ask-user-question:ask-user-question` skill. [AGENTS.md](../AGENTS.md) still names `brain:ask-user-question`; changing that file is his decision.
 - On 2026-10-27, with Peter's approval, `Bash(gh release:*)` moves from `deny` to `ask` in his global `~/.claude/settings.json`, so each `gh release` command now asks first.
 
@@ -61,7 +56,7 @@ The verified local browser runtime is:
 
 These paths are machine-specific. Verify them before use. The [verification guide](agents/verification.md) owns check policy and dependency order.
 
-Peter's 2026-10-27 approvals covered release 0.3.3 only: its local work, the held-Pages publication order and the final records PR. They grant nothing for any other publication. On 2026-12-19 he approved the CI work of tasks 1 to 4 and task 6. On 2026-12-19 he also approved release 0.3.4 and pull request 21. That approval covers no other publication. On 2026-12-19 he approved release 0.3.5, which he published with the tag, and the workflow change that ends the manual pause of the site. On 2026-12-19 he approved the fix of the audit findings as a pull request; it changes no package and needs no release. On 2026-12-22 he approved the component performance plan with local commits and two extra worktrees, without a push. On the same day Peter allowed the main session to clear a later checkpoint itself when every item passes in a fresh run; the [plan](../tasks/plan.md#decisions) holds the rule.
+Peter's 2026-10-27 approvals covered release 0.3.3 only: its local work, the held-Pages publication order and the final records PR. They grant nothing for any other publication. On 2026-12-19 he approved the CI work of tasks 1 to 4 and task 6. On 2026-12-19 he also approved release 0.3.4 and pull request 21. That approval covers no other publication. On 2026-12-19 he approved release 0.3.5, which he published with the tag, and the workflow change that ends the manual pause of the site. On 2026-12-19 he approved the fix of the audit findings as a pull request; it changes no package and needs no release. On 2026-12-22 he approved the component performance plan with local commits and two extra worktrees, without a push. On the same day Peter allowed the main session to clear a later checkpoint itself when every item passes in a fresh run; the [plan](../tasks/done/component-performance/plan.md#decisions) holds the rule. On 2026-12-23 Peter approved the push of that work and one pull request, without its merge.
 
 ## Product checkpoint
 

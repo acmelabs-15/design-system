@@ -4,7 +4,7 @@ Status: needs-triage
 Type: enhancement
 Owner: Peter
 
-[Research 25](../../../docs/research/25-component-performance.md) found more than the [plan](../../../tasks/plan.md) changes. Each point is smaller, or it needs its own decision:
+[Research 25](../../../docs/research/25-component-performance.md) found more than the [plan](../../../tasks/done/component-performance/plan.md) changes. Each point is smaller, or it needs its own decision:
 
 - **One stylesheet for equal elements.** It saves about 2.5 KB per element with a style value. The [12 rules](../../../docs/verification/component-performance/responsive-values.md) make it costly; the test version broke four of them.
 - **Skeleton, Status, Spinner and Progress.** The animation package measures the layout at each start, and Skeleton does not use the result. A direct animation needs a change of [decision 0004](../../../docs/decisions/0004-animation-package.md).
@@ -17,8 +17,9 @@ Owner: Peter
 - **Steps** waits for its triggers after each render and repairs their tab entry from the page. Tabs computes the entry in one pass. The check of a trigger can cause a layout at each render.
 - **Tree View** searches the list of expanded nodes for each row.
 - **Dialog, Drawer, Toggle Tip, Tooltip and Hover Card** render at each change of their Theme scope, although they mostly pass it on.
+- **A field with a shared store**, `@atomState(sharedAtom)`, subscribes a removed host again when an update is pending, because the package makes that selector itself. `StoreSelector` does not do that any more. No component uses a shared store in a field.
 
-The last five points come from the review of 2026-12-23. The reviewers read them in the source, and nobody measured them.
+The last six points come from the review of 2026-12-23. The reviewers read them in the source, and nobody measured them.
 
 ## Completion
 
