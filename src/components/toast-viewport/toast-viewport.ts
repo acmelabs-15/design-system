@@ -377,7 +377,7 @@ export class AcmeToastViewport extends AcmeSemanticElement {
   render() {
     const view = this.view.get(),
       entries = view.active ? (this.runtime?.entries.get() ?? []) : [];
-    return html`<div part="root"><acme-overlay-theme density="normal" .source=${this.themeContext.scope.effective} .reference=${this}><div part="viewport" popover="manual" tabindex="-1" data-placement=${this.placement} data-expanded=${String(view.expanded)} @pointerenter=${(
+    return html`<div part="root"><acme-overlay-theme density="normal" .source=${this.themeContext.scope.effective} .active=${entries.length > 0} .reference=${this}><div part="viewport" popover="manual" tabindex="-1" data-placement=${this.placement} data-expanded=${String(view.expanded)} @pointerenter=${(
       event: PointerEvent,
     ) => {
       if (event.pointerType !== "touch") {

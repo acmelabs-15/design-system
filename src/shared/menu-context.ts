@@ -17,6 +17,8 @@ export interface MenuEntry extends HTMLElement {
 export interface MenuOwner {
   readonly host: HTMLElement;
   readonly state: ReadonlyAtom<{ open: boolean }>;
+  /** Open, or still closing. Only the content follows it, so that the other parts do not render at the end of the exit. */
+  readonly active: ReadonlyAtom<boolean>;
   readonly contentElement: HTMLElement | undefined;
   readonly triggerElement: HTMLElement | undefined;
   register(part: HTMLElement, kind: MenuPartKind): () => void;

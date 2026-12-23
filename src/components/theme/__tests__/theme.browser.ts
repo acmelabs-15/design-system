@@ -62,6 +62,29 @@ const shown = (element: Element) => element.matches(":popover-open");
 const visible = (element: Element) => element.getClientRects().length > 0;
 const button = (host: Element) => host.shadowRoot!.querySelector("button")!;
 
+/** Counts the calls of one method while an action runs. */
+const calls = async (owner: object, name: string, action: () => unknown, counts: (value: unknown) => boolean = () => true) => {
+  const methods = owner as Record<string, (...values: unknown[]) => unknown>;
+  const original = methods[name];
+  let count = 0;
+  methods[name] = function counted(this: unknown, ...values) {
+    if (counts(values[0])) {
+      count++;
+    }
+    return original.apply(this, values);
+  };
+  try {
+    await action();
+    await settle();
+  } finally {
+    methods[name] = original;
+  }
+  return count;
+};
+/** Reads of one token. An overlay that reads its tokens reads each of them once. */
+const tokenReads = (action: () => unknown) => calls(CSSStyleDeclaration.prototype, "getPropertyValue", action, (name) => name === "--ds-gray-1000");
+const addBadge = (parent: Element) => parent.append(document.createElement("acme-badge"));
+
 let serial = 0;
 /** An application element with its own shadow root. The test can also reach a closed root. */
 function application(mode: ShadowRootMode, shadow: string, options: Partial<ShadowRootInit> & { ready?(root: ShadowRoot): void } = {}) {
@@ -503,6 +526,44 @@ const cases: Record<string, () => Promise<void>> = {
     await until("the Menu closes", () => !shown(find("content")));
     await settle();
     equal("token in the Dialog after the Menu has closed", custom, token(find("p")));
+  },
+  async closedOverlays() {
+    await show(`<main id="page">${menu('<acme-menu-item value="a">A</acme-menu-item>').repeat(10)}<acme-toast-viewport id="v"></acme-toast-viewport></main>`);
+    find<AcmeToastViewport>("v").store = createToastStore();
+    await settle();
+    equal("token reads for a new component", 0, await tokenReads(() => addBadge(find("page"))));
+    equal("token reads for an attribute of an ancestor", 0, await tokenReads(() => find("page").setAttribute("data-state", "ready")));
+  },
+  async openMenuNeighbor() {
+    await show(`<main id="page">${menu('<acme-menu-item id="i" value="a">A</acme-menu-item>')}</main>`);
+    let entered = false;
+    find("m").addEventListener("acme-after-open", () => {
+      entered = true;
+    });
+    find<AcmeMenu>("m").open = true;
+    await until("the Menu has opened, and its animation rests", () => entered);
+    await settle();
+    equal("token reads for a new component beside an open Menu", 0, await tokenReads(() => addBadge(find("page"))));
+  },
+  async openMenuStyleSheet() {
+    const host = application("open", `<section>${menu('<acme-menu-item id="i" value="a">A</acme-menu-item>')}</section>`);
+    await show(`<${host.tag}></${host.tag}>`);
+    const [root, item] = [host.root(), host.root().getElementById("i")!];
+    root.querySelector("acme-menu")!.open = true;
+    await until("the Menu opens", () => visible(item));
+    const sheet = document.createElement("style");
+    sheet.textContent = `section { --ds-gray-1000: ${custom}; }`;
+    root.append(sheet);
+    await until("the token of the new style sheet arrives", () => token(item) === custom);
+  },
+  async menuItemRenders() {
+    await show(menu('<acme-menu-item value="a">A</acme-menu-item>'.repeat(5)));
+    const renders = (open: boolean) =>
+      calls(registry.get("acme-menu-item")!.prototype, "render", async () => {
+        find<AcmeMenu>("m").open = open;
+        await until("the Menu follows", () => shown(find("content")) === open);
+      });
+    equal("renders of 5 Menu Items when the Menu opens and closes", "6 and 6", `${await renders(true)} and ${await renders(false)}`);
   },
 };
 
