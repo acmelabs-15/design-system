@@ -135,9 +135,9 @@ Every task: runs start only through the gate script of the [plan](plan.md#effort
 **Description:** The owner computes the visible options once per change. Each option compares its own presentation. The owner listens only to the slots that hold options, not to the text of the trigger.
 
 **Acceptance criteria:**
-- [ ] One selection with 40 options renders at most 4 elements. Today 82 in Select, 41 in Combobox.
-- [ ] One edit of the search text in Combobox ranks the options once. Today 140 times.
-- [ ] The combobox suite passes.
+- [x] One selection with 40 options renders at most 4 elements. Today 82 in Select, 41 in Combobox.
+- [x] One edit of the search text in Combobox ranks the options once. Today 140 times.
+- [x] The combobox suite passes.
 
 **Verification:** the combobox suite; `bun test` for Select, Multi Select, Combobox and Option.
 
@@ -185,10 +185,10 @@ Every task: runs start only through the gate script of the [plan](plan.md#effort
 **Description:** Replace the watcher of each element with one watcher per root that follows the [exact rule](../docs/verification/component-performance/page-watchers.md), part 2. Menu Trigger and Menu Item set their state attributes again after such a repaint. The first commit adds the missing tests of part 3; the second changes the code.
 
 **Acceptance criteria:**
-- [ ] One unrelated new element with an ID causes no repaint of 20 Inputs. Today 20.
-- [ ] Every case of part 3 that is right today stays right, among them cases a to e of part 2. Tests read the accessibility tree.
-- [ ] Three cases that fail today pass: Menu Trigger with an authored ID, an element reference on a Button that is inserted late, and a label whose first input becomes hidden.
-- [ ] Resize Handle, Calendar, Tooltip and Table stay as they are; issue 011 owns them.
+- [x] One unrelated new element with an ID causes no repaint of 20 Inputs. Today 20.
+- [x] Every case of part 3 that is right today stays right, among them cases a to e of part 2. Tests read the accessibility tree.
+- [x] Three cases that fail today pass: Menu Trigger with an authored ID, an element reference on a Button that is inserted late, and a label whose first input becomes hidden.
+- [x] Resize Handle, Calendar, Tooltip and Table stay as they are; issue 011 owns them.
 
 **Verification:** the new input suite, the calendar and tooltip suites; `bun test src/shared/__tests__/semantic-element.test.ts`.
 

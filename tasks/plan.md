@@ -36,11 +36,11 @@ No public interface, appearance or specification changes.
 | 07 | Order the members of Radio Group, Checkbox Group and Segmented Control once | task | resolved | 05, 06 | 6c3a21423, merged in fcc1ac123; radio 14 of 14 and checkbox-group 4 of 4 in Chromium; 690 unit tests pass, no type error |
 | 08 | Update only the Tabs that change | task | resolved | 05, 06 | 0679fd43c, merged in 7c83243a9; tabs check passes in Chromium and WebKit; one selection renders at most 5 elements |
 | 09 | Update only the Steps that change | task | open | — | — |
-| 10 | Update only the options that change in Select, Multi Select and Combobox | task | open | 07 | — |
+| 10 | Update only the options that change in Select, Multi Select and Combobox | task | resolved | 07 | 5cda3b1cb, merged in cd90c9f82; combobox suite passes in Chromium; one selection renders at most 4 elements |
 | 11 | Update only the members that change in Command Menu and Accordion | task | open | — | — |
 | 12 | Update only the members that change in Tree View, Timeline, Breadcrumbs and Pin Input | task | open | — | — |
 | 13 | Checkpoint: collections | checkpoint | open | 05, 06, 07, 08, 09, 10, 11, 12 | — |
-| 14 | Repaint accessible names only when their source changes | task | open | — | — |
+| 14 | Repaint accessible names only when their source changes | task | resolved | — | e1658c2b7, merged in bcbf6766e; input 13 of 13 in Chromium and WebKit, calendar 28 of 28, tooltip 23 of 23; 698 unit tests pass, no type error |
 | 15 | Keep style rules once per layout component class | task | resolved | — | e447648ac, merged in f3d5b66c6; 679 unit tests pass, no type error |
 | 16 | Ignore equal responsive values | task | open | 15 | — |
 | 17 | Measure stacks and Groups in one shared step | task | open | — | — |
