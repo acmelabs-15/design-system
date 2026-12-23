@@ -12,6 +12,8 @@ type Options<Part extends ScopeParticipant> = {
   find(element: Element): Part | undefined;
   boundary(element: Element): boolean;
   slots(): readonly HTMLSlotElement[];
+  /** Ignores a slot change outside `slots()`, for a host that writes text into its other slots. */
+  ownSlotsOnly?: boolean;
   descend?(part: Part): boolean;
   changed?(): void;
 };
@@ -28,6 +30,15 @@ export class ComposedParticipants<Part extends ScopeParticipant> implements Reac
   private changed = () => {
     this.options.changed?.();
     this.scan();
+  };
+  private slotChanged = (event: Event) => {
+    if (this.options.ownSlotsOnly) {
+      const path = event.composedPath();
+      if (!this.options.slots().some((slot) => path.includes(slot))) {
+        return;
+      }
+    }
+    this.changed();
   };
   scan(): void {
     if (!this.host.isConnected) {
@@ -68,7 +79,7 @@ export class ComposedParticipants<Part extends ScopeParticipant> implements Reac
     }
   }
   hostConnected(): void {
-    this.host.addEventListener("slotchange", this.changed);
+    this.host.addEventListener("slotchange", this.slotChanged);
     this.observer = new MutationObserver(this.changed);
     this.observer.observe(this.host, { childList: true, subtree: true, attributes: true, attributeFilter: ["slot", "hidden"] });
   }
@@ -77,17 +88,17 @@ export class ComposedParticipants<Part extends ScopeParticipant> implements Reac
       return;
     }
     if (this.root !== this.host.renderRoot) {
-      this.root?.removeEventListener("slotchange", this.changed);
+      this.root?.removeEventListener("slotchange", this.slotChanged);
       this.root = this.host.renderRoot;
-      this.root.addEventListener("slotchange", this.changed);
+      this.root.addEventListener("slotchange", this.slotChanged);
     }
     this.scan();
   }
   hostDisconnected(): void {
     this.observer?.disconnect();
     this.observer = undefined;
-    this.host.removeEventListener("slotchange", this.changed);
-    this.root?.removeEventListener("slotchange", this.changed);
+    this.host.removeEventListener("slotchange", this.slotChanged);
+    this.root?.removeEventListener("slotchange", this.slotChanged);
     this.root = undefined;
     for (const part of [...this.options.parts()]) {
       part.reconnect();

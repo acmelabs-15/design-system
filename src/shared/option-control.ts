@@ -128,6 +128,11 @@ export abstract class AcmeOptionControl extends AcmeFormElement<readonly string[
     metadata: this.members.map((part) => [part.value(), part.text(), part.disabled(), part.section()]),
   }));
   private readonly ownerUpdates = new StoreSelector(this, () => this.presentation);
+  /** The options that show, found once for each owner change and read by every option. */
+  private readonly shown = createAtom(() => {
+    this.presentation.get();
+    return new Set(this.visibleOptions);
+  });
   private readonly owner: OptionOwner = {
     revision: this.presentation,
     register: (part) => {
@@ -149,9 +154,9 @@ export abstract class AcmeOptionControl extends AcmeFormElement<readonly string[
     },
     presentation: (part) => ({
       selected: this.validPart(part) && this.selectedValues.includes(part.value() ?? ""),
-      highlighted: this.open && this.active === part,
+      highlighted: this.open && this.presentation.get().active === part,
       disabled: this.nativeForm.effectiveDisabled || part.disabled() || !this.validPart(part),
-      hidden: !this.visibleOptions.includes(part),
+      hidden: !this.shown.get().has(part),
     }),
     choose: (part) => this.choose(part),
     highlight: (part) => this.highlight(part),
@@ -164,6 +169,8 @@ export abstract class AcmeOptionControl extends AcmeFormElement<readonly string[
     find: (element) => (this.editable ? undefined : optionPartFor(element)),
     boundary: isOptionBoundary,
     slots: () => Array.from(this.renderRoot?.querySelectorAll<HTMLSlotElement>("[part=list] slot") ?? []),
+    // The text of the trigger is in a slot too, and each selection changes it.
+    ownSlotsOnly: true,
     changed: () => {
       this.structureVersion++;
     },
