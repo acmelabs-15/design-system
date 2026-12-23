@@ -4,8 +4,7 @@ import { AcmeElement, boolish, sharedCss } from "../../base";
 import { atomState } from "../../shared/atom-state";
 import { optionalString } from "../../shared/attributes";
 import { Places } from "../../shared/places";
-import { message, messageCatalogs } from "../../shared/messages";
-import { StoreSelector } from "../../shared/store-connection";
+import { message, MessageUpdates } from "../../shared/messages";
 import { snippetSurfaceCss } from "../../generated/components/snippet/snippet-surface.styles";
 /** Plain command lines with an optional prompt and a composed copy action.
  * @slot start - Leading content.
@@ -62,7 +61,7 @@ export class AcmeSnippet extends AcmeElement {
     this.requestUpdate("size", old);
   }
   private readonly places = new Places(this, { places: ["start", "end"] });
-  private readonly messages = new StoreSelector(this, () => messageCatalogs);
+  private readonly messageUpdates = new MessageUpdates(this);
   private get sourceText() {
     return typeof this.text === "string" ? this.text : this.text.join("\n");
   }

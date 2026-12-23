@@ -5,12 +5,11 @@ import { sharedCss } from "../../base";
 import { AcmeFormElement, nativeValidation } from "../../shared/native-form-element";
 import { NativeFormController, type NativeFormState } from "../../shared/native-form";
 import { atomState } from "../../shared/atom-state";
-import { StoreSelector } from "../../shared/store-connection";
 import { SelectionRegistry, type SelectionOwner, type SelectionMember } from "../../shared/selection-member";
 import { composedOrder } from "../../shared/composed-tree";
 import { isReachable } from "../../shared/roving-tabindex";
 import { optionalString } from "../../shared/attributes";
-import { message, messageCatalogs } from "../../shared/messages";
+import { message, MessageUpdates } from "../../shared/messages";
 import { checkboxGroupStructureCss } from "../../generated/components/checkbox-group/checkbox-group-structure.styles";
 
 const values = (value: readonly string[]): readonly string[] => {
@@ -44,8 +43,7 @@ export class AcmeCheckboxGroup extends AcmeFormElement<readonly string[], Member
     return this.registry.members.get();
   }
   private readonly constraint = this.ownerDocument.createElement("input");
-  private readonly messageChanges = new StoreSelector(this, () => messageCatalogs);
-  private readonly locale = new StoreSelector(this, () => this.themeContext.scope.effective);
+  private readonly messageUpdates = new MessageUpdates(this);
   private readonly context = createAtom(() => Object.freeze({ disabled: this.nativeForm.effectiveDisabled, invalid: this.invalid, size: this.size }), {
     compare: (a, b) => a.disabled === b.disabled && a.invalid === b.invalid && a.size === b.size,
   });

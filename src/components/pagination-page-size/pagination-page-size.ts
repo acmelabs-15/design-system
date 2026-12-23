@@ -3,9 +3,8 @@ import { property } from "lit/decorators.js";
 import { AcmeElement, sharedCss } from "../../base";
 import { paginationPartsCss } from "../../generated/shared/pagination-parts.styles";
 import { atomState } from "../../shared/atom-state";
-import { message, messageCatalogs } from "../../shared/messages";
+import { message, MessageUpdates } from "../../shared/messages";
 import { PaginationBinding } from "../../shared/pagination-context";
-import { StoreSelector } from "../../shared/store-connection";
 /** Optional application-owned result page-size selection.
  * @csspart page-size - Label/control layout.
  */
@@ -25,7 +24,7 @@ export class AcmePaginationPageSize extends AcmeElement {
     this.requestUpdate("options", previous);
   }
   private readonly binding = new PaginationBinding(this, { target: () => this.renderRoot?.querySelector<HTMLElement>("acme-select") ?? undefined });
-  private readonly messages = new StoreSelector(this, () => messageCatalogs);
+  private readonly messageUpdates = new MessageUpdates(this);
   private change = (event: CustomEvent<{ value: string }>) => {
     event.stopPropagation();
     this.binding.current?.pageSize(Number(event.detail.value));

@@ -12,7 +12,7 @@ import { commandContext, commandPartFor, isCommandBoundary, registerCommandBound
 import { rankCommands, type CommandMenuFilter, type SearchableCommand } from "../../shared/command-ranking";
 import { Places } from "../../shared/places";
 import { optionalString } from "../../shared/attributes";
-import { message, messageCatalogs } from "../../shared/messages";
+import { message, MessageUpdates } from "../../shared/messages";
 import type { DialogReason } from "../../shared/dialog-context";
 import type { AcmeDialog } from "../dialog/dialog";
 import type { AcmeInput } from "../input/input";
@@ -154,8 +154,7 @@ export class AcmeCommandMenu extends AcmeElement {
   private readonly provider = new ContextProvider(this, { context: commandContext, initialValue: this.owner });
   private readonly updates = new StoreSelector(this, () => this.state);
   private readonly rankingUpdates = new StoreSelector(this, () => this.ranked);
-  private readonly localeUpdates = new StoreSelector(this, () => this.themeContext.scope.effective);
-  private readonly messageUpdates = new StoreSelector(this, () => messageCatalogs);
+  private readonly messageUpdates = new MessageUpdates(this);
   private readonly participants = new ComposedParticipants(this, {
     owner: this.owner,
     parts: () => this.parts.get(),

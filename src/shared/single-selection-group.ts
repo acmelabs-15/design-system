@@ -8,7 +8,7 @@ import { SelectionRegistry, type SelectionOwner, type SelectionMember } from "./
 import { composedOrder } from "./composed-tree";
 import { RadioNavigation } from "./radio-navigation";
 import { optionalString } from "./attributes";
-import { message, messageCatalogs } from "./messages";
+import { message, MessageUpdates } from "./messages";
 
 type Members = readonly SelectionMember[];
 const valueOf = (value: string | undefined) => {
@@ -38,7 +38,7 @@ export abstract class AcmeSingleSelectionGroup extends AcmeFormElement<string | 
     return this.registry.members.get();
   }
   private readonly constraint = this.ownerDocument.createElement("input");
-  private readonly messages = new StoreSelector(this, () => messageCatalogs);
+  private readonly messageUpdates = new MessageUpdates(this);
   private readonly context = createAtom(() => Object.freeze({ disabled: this.nativeForm.effectiveDisabled, invalid: false, size: this.collectionSize }), {
     compare: (a, b) => a.disabled === b.disabled && a.size === b.size,
   });

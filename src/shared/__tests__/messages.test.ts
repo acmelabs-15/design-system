@@ -10,7 +10,25 @@ import "../../define/dialog-close";
 import "../../define/steps";
 import "../../define/step";
 import "../../define/steps-next";
+import "../../define/show";
+import "../../define/disabled-wall";
+import "../../define/pagination";
+import "../../define/pagination-next";
+import "../../define/pagination-page-size";
+import "../../define/pagination-position";
+import "../../define/code-block";
+import "../../define/snippet";
+import "../../define/feedback";
+import "../../define/sparkline";
+import "../../define/markdown";
+import "../../define/video";
+import "../../define/toast-viewport";
+import "../../define/toast";
+import "../../define/flow-diagram";
+import "../../define/radio-group";
+import "../../define/radio";
 import { configureMessages, message } from "../messages";
+import { createToastStore } from "../toast-store";
 
 test("message catalogs own string data and fall back through locale ancestry", () => {
   const source = { greeting: "Bonjour" };
@@ -78,5 +96,63 @@ test("a user of the messages renders for the locale and the catalog, not for app
       render.mockRestore();
     }
     document.body.replaceChildren();
+  }
+});
+
+/** The text, the accessible names and the validation messages of an element and of all that it renders. */
+function shown(node: Node): string {
+  const element = node instanceof Element ? node : undefined;
+  const own = node instanceof Text ? node.data : [element?.getAttribute("aria-label"), (element as { validationMessage?: string } | undefined)?.validationMessage].join(" ");
+  return [own, ...[...(element?.shadowRoot?.childNodes ?? []), ...node.childNodes].map(shown)].join(" ");
+}
+
+const paged = (part: string) => `<acme-pagination count="30"><${part}></${part}></acme-pagination>`;
+
+test.each([
+  ["show.content", `<acme-show></acme-show>`],
+  ["disabledWall.unavailable", `<acme-disabled-wall disabled></acme-disabled-wall>`],
+  ["pagination.label", `<acme-pagination count="30"></acme-pagination>`],
+  ["pagination.next", paged("acme-pagination-next")],
+  ["pagination.pageSize", paged("acme-pagination-page-size")],
+  ["pagination.position", paged("acme-pagination-position")],
+  ["codeBlock.empty", `<acme-code-block></acme-code-block>`],
+  ["snippet.commands", `<acme-snippet text="bun test"></acme-snippet>`],
+  ["feedback.heading", `<acme-feedback></acme-feedback>`],
+  ["stat.sentiment.neutral", `<acme-sparkline label="Load" values="[1,2]"></acme-sparkline>`],
+  ["markdown.code", `<acme-markdown text="\`\`\`&#10;bun test&#10;\`\`\`"></acme-markdown>`],
+  ["video.unavailable", `<acme-video></acme-video>`],
+  ["toast.region", `<acme-toast-viewport></acme-toast-viewport>`],
+  ["toast.notification", `<acme-toast-viewport></acme-toast-viewport>`],
+  ["flow.fit", `<acme-flow-diagram></acme-flow-diagram>`],
+  ["radioGroup.required", `<acme-radio-group required aria-label="Plan"><acme-radio value="a">A</acme-radio></acme-radio-group>`],
+])("shows %s in the new language after a locale change", async (key, markup) => {
+  const text = `Ny tekst for ${key}`;
+  const popover = Object.getOwnPropertyDescriptors(HTMLElement.prototype);
+  configureMessages("da", { [key]: text });
+  document.body.innerHTML = `<acme-theme locale="nl">${markup}</acme-theme>`;
+  const theme = document.querySelector("acme-theme")!;
+  const viewport = document.querySelector<HTMLElementTagNameMap["acme-toast-viewport"]>("acme-toast-viewport");
+  if (viewport) {
+    // The test DOM has no popover, which a Toast viewport with an entry opens.
+    Object.assign(HTMLElement.prototype, { showPopover() {}, hidePopover() {} });
+    viewport.store = createToastStore();
+    viewport.store.add({ description: "Saved", duration: 0 });
+  }
+  try {
+    await settle();
+    expect(shown(theme)).not.toContain(text);
+    theme.locale = "da";
+    await settle();
+    expect(shown(theme)).toContain(text);
+  } finally {
+    document.body.replaceChildren();
+    configureMessages("da", {});
+    for (const name of ["showPopover", "hidePopover"] as const) {
+      if (popover[name]) {
+        Object.defineProperty(HTMLElement.prototype, name, popover[name]);
+      } else {
+        Reflect.deleteProperty(HTMLElement.prototype, name);
+      }
+    }
   }
 });

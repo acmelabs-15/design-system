@@ -3,8 +3,7 @@ import { property } from "lit/decorators.js";
 import { keyed } from "lit/directives/keyed.js";
 import { AcmeElement, sharedCss } from "../../base";
 import { atomState } from "../../shared/atom-state";
-import { StoreSelector } from "../../shared/store-connection";
-import { message, messageCatalogs } from "../../shared/messages";
+import { message, MessageUpdates } from "../../shared/messages";
 import { optionalString } from "../../shared/attributes";
 import { ResponsiveStyleRenderer } from "../../shared/style-renderer";
 import { responsiveStyleDelivery } from "../../generated/responsive-styles";
@@ -47,8 +46,7 @@ export class AcmeAvatar extends AcmeElement {
   @atomState() @property({ noAccessor: true, useDefault: true }) shape: "circle" | "square" = "circle";
   @atomState() @property({ noAccessor: true, type: Boolean }) loading = false;
   @atomState() @property({ noAccessor: true, converter: optionalString }) width?: string;
-  private readonly localeChanges = new StoreSelector(this, () => this.themeContext.scope.effective);
-  private readonly messages = new StoreSelector(this, () => messageCatalogs);
+  private readonly messageUpdates = new MessageUpdates(this);
   private readonly dimensions = new ResponsiveStyleRenderer(this, responsiveStyleDelivery, {
     root: () => (this.renderRoot?.nodeType === 11 ? (this.renderRoot as ShadowRoot) : undefined),
     state: () => ({ inputs: [["width", this.width]] }),

@@ -5,7 +5,7 @@ import { sharedCss } from "../../base";
 import { AcmeSemanticElement } from "../../shared/semantic-element";
 import { StoreSelector } from "../../shared/store-connection";
 import { ComposedParticipants } from "../../shared/composed-participants";
-import { message, messageCatalogs } from "../../shared/messages";
+import { message, MessageUpdates } from "../../shared/messages";
 import { breadcrumbsContext, breadcrumbFor, isBreadcrumbsBoundary, registerBreadcrumbsBoundary, type BreadcrumbOwner, type BreadcrumbMember } from "../../shared/breadcrumbs-context";
 import { breadcrumbsStructureCss } from "../../generated/components/breadcrumbs/breadcrumbs-structure.styles";
 /** A named navigation landmark containing the page's ordered ancestry.
@@ -30,8 +30,7 @@ export class AcmeBreadcrumbs extends AcmeSemanticElement {
   };
   private readonly provider = new ContextProvider(this, { context: breadcrumbsContext, initialValue: this.owner });
   private readonly updates = new StoreSelector(this, () => this.ordered);
-  private readonly localeUpdates = new StoreSelector(this, () => this.themeContext.scope.effective);
-  private readonly messageUpdates = new StoreSelector(this, () => messageCatalogs);
+  private readonly messageUpdates = new MessageUpdates(this);
   private readonly participants = new ComposedParticipants(this, {
     owner: this.owner,
     parts: () => this.members.get(),

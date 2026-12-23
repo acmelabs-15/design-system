@@ -3,8 +3,7 @@ import { property } from "lit/decorators.js";
 import { AcmeActionElement } from "../../shared/action-element";
 import { actionContent } from "../../shared/action-content";
 import { atomState } from "../../shared/atom-state";
-import { message, messageCatalogs } from "../../shared/messages";
-import { StoreSelector } from "../../shared/store-connection";
+import { message, MessageUpdates } from "../../shared/messages";
 import { SpringValue } from "../../shared/spring-value";
 import { readMotionSpring } from "../../shared/motion-spring";
 import { showMoreStructureCss } from "../../generated/components/show-more/show-more-structure.styles";
@@ -19,8 +18,7 @@ import { showMoreStructureCss } from "../../generated/components/show-more/show-
 export class AcmeShowMore extends AcmeActionElement {
   static styles = [...AcmeActionElement.styles, showMoreStructureCss];
   @atomState() @property({ noAccessor: true, type: Boolean, reflect: true }) expanded = false;
-  private readonly localeUpdates = new StoreSelector(this, () => this.themeContext.scope.effective);
-  private readonly messageUpdates = new StoreSelector(this, () => messageCatalogs);
+  private readonly messageUpdates = new MessageUpdates(this);
   private readonly rotation = new SpringValue(
     this,
     () => (this.expanded ? 180 : 0),
