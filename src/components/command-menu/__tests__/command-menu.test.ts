@@ -1,4 +1,5 @@
-import { expect, test } from "bun:test";
+import { expect, spyOn, test } from "bun:test";
+import { ReactiveElement } from "lit";
 import "../../../define/command-menu";
 import "../../../define/command-item";
 import "../../../define/command-group";
@@ -62,4 +63,32 @@ test("disabled actions do not request selection and hotkeys are opt-in", async (
   expect(requests).toBe(0);
   expect(root.open).toBe(true);
   root.remove();
+});
+test("one added item with 40 items renders at most 5 elements", async () => {
+  document.body.innerHTML = `<acme-command-menu>${Array.from({ length: 40 }, (_, i) => `<acme-command-item value="${i}">Action ${i}</acme-command-item>`).join("")}</acme-command-menu>`;
+  const root = document.querySelector("acme-command-menu")!;
+  const settle = async () => {
+    for (let i = 0; i < 4; i++) {
+      await new Promise<void>((resolve) => {
+        setTimeout(resolve, 0);
+      });
+      await Promise.all([root, ...root.querySelectorAll("*")].map((el) => (el as any).updateComplete));
+    }
+  };
+  await settle();
+  const active = () => [...root.querySelectorAll("acme-command-item")].filter((item) => item.shadowRoot!.querySelector("[part=item]")!.hasAttribute("data-active")).map((item) => item.value);
+  expect(active()).toEqual(["0"]);
+  const added = Object.assign(document.createElement("acme-command-item"), { value: "40", textContent: "Action 40" });
+  const renders = spyOn(ReactiveElement.prototype as unknown as { performUpdate(): void }, "performUpdate");
+  try {
+    root.append(added);
+    await settle();
+    expect(added.assignedSlot).not.toBeNull();
+    expect(renders.mock.contexts).toContain(added);
+    expect(renders.mock.calls.length).toBeLessThanOrEqual(5);
+    expect(active()).toEqual(["0"]);
+  } finally {
+    renders.mockRestore();
+    root.remove();
+  }
 });

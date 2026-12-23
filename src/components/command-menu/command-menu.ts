@@ -139,6 +139,8 @@ export class AcmeCommandMenu extends AcmeElement {
   private readonly ranked = createAtom(() => Object.freeze(rankCommands(this.entries.get(), this.query, this.filter)));
   private readonly visible = createAtom(() => this.ranked.get().map((entry) => entry.part));
   private readonly state = createAtom(() => ({ open: this.open, active: this.highlighted.get().part, visible: this.visible.get() }));
+  /** The items that a user can select, found once for each change and read by every item. */
+  private readonly selectable = createAtom(() => new Set(this.enabled()));
   private readonly owner: CommandOwner = {
     state: this.state,
     register: (part) => {
@@ -146,7 +148,7 @@ export class AcmeCommandMenu extends AcmeElement {
       return () => this.parts.set((parts) => parts.filter((p) => p !== part));
     },
     highlight: (part) => this.highlight(part),
-    canSelect: (part) => this.enabled().includes(part),
+    canSelect: (part) => this.selectable.get().has(part),
     select: (part) => this.select(part),
   };
   private readonly provider = new ContextProvider(this, { context: commandContext, initialValue: this.owner });

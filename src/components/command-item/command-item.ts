@@ -77,7 +77,11 @@ export class AcmeCommandItem extends AcmeElement {
   connectedCallback() {
     super.connectedCallback();
     this.read();
-    this.observer = new MutationObserver(this.read);
+    // New content in a slot changes the description references, not only the label.
+    this.observer = new MutationObserver(() => {
+      this.read();
+      this.requestUpdate();
+    });
     this.observer.observe(this, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["slot"] });
   }
   disconnectedCallback() {
@@ -89,11 +93,11 @@ export class AcmeCommandItem extends AcmeElement {
     this.read();
   }
   protected updated() {
-    const state = this.binding.current?.state.get();
+    const { active, selectable } = this.binding.presentation.get();
     this.internals.role = "option";
     this.internals.ariaLabel = this.label;
-    this.internals.ariaSelected = String(state?.active === this.binding.record);
-    this.internals.ariaDisabled = String(!this.binding.current?.canSelect(this.binding.record));
+    this.internals.ariaSelected = String(active);
+    this.internals.ariaDisabled = String(!selectable);
     this.internals.ariaDescribedByElements = ["description", "end"].flatMap((name) => [
       ...(this.renderRoot.querySelector<HTMLSlotElement>(`slot[name=${name}]`)?.assignedElements({ flatten: true }) ?? []),
     ]);
@@ -110,7 +114,7 @@ export class AcmeCommandItem extends AcmeElement {
     }
   };
   render() {
-    const active = this.binding.current?.state.get().active === this.binding.record;
+    const { active } = this.binding.presentation.get();
     return html`<div part="item" ?data-active=${active} ?data-disabled=${this.disabled} @pointermove=${() => {
       if (!this.disabled) {
         this.binding.current?.highlight(this.binding.record);
