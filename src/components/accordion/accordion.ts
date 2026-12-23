@@ -35,6 +35,15 @@ export class AcmeAccordion extends AcmeElement {
   @atomState() @property({ noAccessor: true, type: Boolean, attribute: "lazy-mount" }) lazyMount = false;
   @atomState() @property({ noAccessor: true, type: Boolean, attribute: "unmount-on-exit" }) unmountOnExit = false;
   private readonly members = createAtom<readonly AccordionMember[]>([]);
+  /** The members with a usable key, found once for each change and read by every member. */
+  private readonly keyed = createAtom(() => {
+    const byKey = new Map<string, AccordionMember | undefined>();
+    for (const member of this.members.get()) {
+      const key = member.value();
+      byKey.set(key, byKey.has(key) ? undefined : member);
+    }
+    return new Set([...byKey].flatMap(([key, member]) => (key.trim() && member ? [member] : [])));
+  });
   private readonly state = createAtom(() => ({
     expanded: this.expanded,
     multiple: this.multiple,
@@ -45,7 +54,7 @@ export class AcmeAccordion extends AcmeElement {
   }));
   private readonly owner: AccordionOwner = {
     state: this.state,
-    valid: (member) => !!member.value().trim() && this.members.get().filter((item) => item.value() === member.value()).length === 1,
+    valid: (member) => this.keyed.get().has(member),
     register: (member) => {
       this.members.set((items) => [...items, member]);
       return () => this.members.set((items) => items.filter((item) => item !== member));

@@ -1,5 +1,5 @@
 import { ContextConsumer, createContext } from "@lit/context";
-import { createAtom, type ReadonlyAtom } from "@tanstack/lit-store";
+import { createAtom, shallow, type ReadonlyAtom } from "@tanstack/lit-store";
 import type { ReactiveElement } from "lit";
 import { StoreSelector } from "./store-connection";
 import { ComposedParticipants } from "./composed-participants";
@@ -29,7 +29,8 @@ export class DisclosureScope {
         this.releaseFocus = undefined;
       },
     });
-    this.state = createAtom(read);
+    // An owner change renders a part only when it changes what that section shows.
+    this.state = createAtom(read, { compare: shallow });
     this.view = createAtom(() => ({ state: this.state.get(), parts: this.parts.get() }));
     this.participants = new ComposedParticipants(host, {
       owner: this,
