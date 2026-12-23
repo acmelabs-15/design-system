@@ -1,11 +1,8 @@
 {
+  "enabledPlugins": {
+    "brain@acmelabs": true
+  },
   "extraKnownMarketplaces": {
-    "addy-agent-skills": {
-      "source": {
-        "source": "github",
-        "repo": "addyosmani/agent-skills"
-      }
-    },
     "acmelabs": {
       "source": {
         "source": "github",
@@ -13,8 +10,11 @@
       }
     }
   },
-  "enabledPlugins": {
-    "agent-skills@addy-agent-skills": true,
-    "brain@acmelabs": true
+  "pluginConfigs": {
+    "brain@acmelabs": {
+      "options": {
+        "statusline": "on"
+      }
+    }
   }
 }

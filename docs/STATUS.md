@@ -1,22 +1,24 @@
 # Project status
 
-Updated 2026-12-20. This file is the sole current handoff for the repository.
+Updated 2026-12-22. This file is the sole current handoff for the repository.
 
 ## Current work
+
+On 2026-12-22 Peter selects brain as the only workflow plugin ([DEC-171](decisions/DEC-171-brain-only-workflow.md)). The settings, the agent instructions and the maintainer workflow specification follow it.
 
 Peter asked on 2026-12-19 for much faster CI. The [plan](../tasks/plan.md) and [tasks](../tasks/todo.md) hold the parts. Parallel jobs, the build cache, checks without Firefox and shared checks without repeated builds are merged ([pull request 17](https://github.com/acmelabs-15/design-system/pull/17)); a ruleset requires `verify` for main. So is the move to Bun 1.5 ([decision 0118](decisions/0118-bun-build.md), [pull request 18](https://github.com/acmelabs-15/design-system/pull/18)). The reuse of job results ([decision 0119](decisions/0119-reuse-job-results.md), [pull request 19](https://github.com/acmelabs-15/design-system/pull/19)) is merged too. The publish job uploads packages in the order of their dependencies ([pull request 21](https://github.com/acmelabs-15/design-system/pull/21)), a tag reuses the results of its commit ([pull request 23](https://github.com/acmelabs-15/design-system/pull/23)), and the site deploys by itself after a release ([decision 0120](decisions/0120-site-follows-npm.md)). All parts are complete. [Release 0.3.5](releases/0.3.5.md) is published, with the fixes of Checkbox Card and Radio Card.
 
 ## Next step
 
-No new work is approved. Every task of the CI plan is done, and [release 0.3.5](releases/0.3.5.md) confirmed the last ones. Peter publishes the GitHub release v0.3.5.
+Peter starts `/brain:setup-brain` to move this workspace to brain's current layout. After that, the component performance work continues on the local branch `claude/component-performance`; its plan waits for his approval.
 
 ## Red checks
 
-None in the dependency audit: the findings of December 2026 are resolved, and [issue 004](../.scratch/maintenance/issues/004-advisory-review-deadline.md) holds each resolution. The disposition for the `tar` copy inside npm expires on 2027-01-20.
+None. The dependency audit passes with reviewed exceptions for `tar`, `http-cache-semantics` and `promzard`, which npm bundles, and for `parse5` of the Lit compiler. They expire on 2027-01-20; [issue 004](../.scratch/maintenance/issues/004-advisory-review-deadline.md) holds each reason.
 
 ## Working tree
 
-Another session owns uncommitted changes from 2026-10-22 and 2026-10-23: `.vscode/settings.json`, `src/components/checkbox-card/checkbox-card.ts`, `AGENTS_proposal.md`, `CLAUDE_proposal.md` and `README_proposal.md`. They stay in the working tree and are never staged with other work.
+The uncommitted changes that stood in the main checkout since 2026-10-22 are saved on the local branch `backup/main-checkout-2026-12-22`. Peter decides what to keep.
 
 ## Pending for Peter
 

@@ -14,7 +14,7 @@ From a package directory, find the Git repository root and use it for this workf
 
 ## Work through brain
 
-Load brain:using-brain at session start, then select the applicable skill. Agent-skills remains available. When both plugins provide the same skill, use brain's version. The plugins own the lifecycle and engineering procedures; this repository supplies its facts and record locations.
+Load brain:using-brain at session start, then select the applicable skill. Brain owns the lifecycle and engineering procedures; this repository supplies its facts and record locations.
 
 Before composing a user-owned decision or permission question, load brain:ask-user-question and read its applicable host reference in full. Keep approval scoped to the actual task and action. The status file records current authorization; a completed pass or another repository grants no standing permission here.
 

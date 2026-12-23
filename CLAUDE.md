@@ -4,7 +4,7 @@
 
 When starting below the repository root, read AGENTS.md beside this CLAUDE.md in full. Complete its startup instructions before assessing the request. Claude can omit that import outside the starting directory.
 
-The imported project rules are shared with other coding agents. Both workflow plugins are enabled in the project settings.
+The imported project rules are shared with other coding agents.
 
 | Phase | Claude command |
 | --- | --- |
@@ -17,4 +17,4 @@ The imported project rules are shared with other coding agents. Both workflow pl
 
 The shared instructions define the user-started boundary. Its Claude commands are /brain:setup-brain, /brain:wait-what, /brain:handoff, /brain:triage and /brain:wayfinder.
 
-Project settings name the addy-agent-skills and acmelabs marketplaces. Installed plugin versions come from the host, not a cached version in this file.
+Project settings enable brain from the acmelabs marketplace. Installed plugin versions come from the host, not a cached version in this file. Auto-update is off: update brain in `/plugin`, under Marketplaces, with Update marketplace.
