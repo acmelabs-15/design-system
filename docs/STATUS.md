@@ -6,11 +6,13 @@ Updated 2026-12-23. This file is the sole current handoff for the repository.
 
 [Release 0.3.6](releases/0.3.6.md) is published since 2026-12-23. It carries the component performance work: one added, changed or removed component makes only the affected components work. [Research 25](research/25-component-performance.md#result-2026-12-23) holds its numbers. No plan is active.
 
+The branch `fix/second-window-and-removed-renders` holds two fixes that came from an application on 0.3.6. Components of the page now work in another window, such as a pop-out ([research 15](research/15-lit-practice-review.md#components-of-the-page-in-another-window--2026-12-23)). A component no longer renders after its removal ([research 25](research/25-component-performance.md#renders-after-a-removal-2026-12-23)). No public interface changes.
+
 Brain is the only workflow plugin since 2026-12-22 ([DEC-171](decisions/DEC-171-brain-only-workflow.md)). On the same day Peter stopped the move of these records to brain's current layout ([pull request 32](https://github.com/acmelabs-15/design-system/pull/32), closed). The records stay in this layout until Peter decides otherwise. `brain plan` and `brain status` cannot read it.
 
 ## Next step
 
-None is planned. Peter chooses the next work, for example from the follow-ups below.
+Peter reviews the pull request of that branch and decides about its merge. A release of the two fixes is a separate decision. No other work is planned; Peter chooses it, for example from the follow-ups below.
 
 ## Red checks
 
@@ -53,7 +55,7 @@ The verified local browser runtime is:
 
 These paths are machine-specific. Verify them before use. The [verification guide](agents/verification.md) owns check policy and dependency order.
 
-Peter's 2026-10-27 approvals covered release 0.3.3 only: its local work, the held-Pages publication order and the final records PR. They grant nothing for any other publication. On 2026-12-19 he approved the CI work of tasks 1 to 4 and task 6. On 2026-12-19 he also approved release 0.3.4 and pull request 21. That approval covers no other publication. On 2026-12-19 he approved release 0.3.5, which he published with the tag, and the workflow change that ends the manual pause of the site. On 2026-12-19 he approved the fix of the audit findings as a pull request; it changes no package and needs no release. On 2026-12-22 he approved the component performance plan with local commits and two extra worktrees, without a push. On the same day Peter allowed the main session to clear a later checkpoint itself when every item passes in a fresh run; the [plan](../tasks/done/component-performance/plan.md#decisions) holds the rule. On 2026-12-23 Peter approved the push of that work and one pull request, then its merge. On the same day he asked for a release of it, prepared as the README describes and without Changesets. He then approved the merge of pull request 34, the tag v0.3.6 and the GitHub release. That approval covers no other publication.
+Peter's 2026-10-27 approvals covered release 0.3.3 only: its local work, the held-Pages publication order and the final records PR. They grant nothing for any other publication. On 2026-12-19 he approved the CI work of tasks 1 to 4 and task 6. On 2026-12-19 he also approved release 0.3.4 and pull request 21. That approval covers no other publication. On 2026-12-19 he approved release 0.3.5, which he published with the tag, and the workflow change that ends the manual pause of the site. On 2026-12-19 he approved the fix of the audit findings as a pull request; it changes no package and needs no release. On 2026-12-22 he approved the component performance plan with local commits and two extra worktrees, without a push. On the same day Peter allowed the main session to clear a later checkpoint itself when every item passes in a fresh run; the [plan](../tasks/done/component-performance/plan.md#decisions) holds the rule. On 2026-12-23 Peter approved the push of that work and one pull request, then its merge. On the same day he asked for a release of it, prepared as the README describes and without Changesets. He then approved the merge of pull request 34, the tag v0.3.6 and the GitHub release. That approval covers no other publication. Later on 2026-12-23 he approved the two fixes for components in another window and after a removal, with a push and one pull request. That approval covers no merge and no release.
 
 ## Product checkpoint
 

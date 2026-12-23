@@ -90,6 +90,10 @@ render(html`<acme-button>Save</acme-button>`, root, {
 
 For a browser without native scoped registries, the tested compatibility path uses `@webcomponents/scoped-custom-element-registry` version `0.0.10`. Install and load it before importing component classes or registration modules. Use its `attachShadow({ mode: "open", customElements: registry })` option and pass the resulting shadow root as Lit's `creationScope`. The library does not install a global polyfill automatically. With this polyfill, define elements before adopting them into another document: upgrading a previously undefined element after adoption does not work. Same-origin active-document adoption is tested; inert and cross-origin documents are outside that verification.
 
+## Another window
+
+A component can move to another window of the same origin, such as a pop-out or an iframe, and back. Load the design system and create the components on one page, then move them. Load the token stylesheet in the other window too. An element that the other window creates itself stays empty, because that window does not know the components.
+
 ## React
 
 Install matching core and React package versions. Individual wrappers register their component and expose typed properties, custom-event callbacks and an element ref.

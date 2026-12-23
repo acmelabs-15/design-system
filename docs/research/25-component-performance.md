@@ -103,6 +103,18 @@ Five independent reviewers read the whole change on 2026-12-23. They found four 
 - A Dialog that a Menu Item had opened kept old colors after a change of the Theme.
 - An open overlay held a writable copy of the Theme scope, which decision 0109 excludes.
 
+### Renders after a removal, 2026-12-23
+
+An application on release 0.3.6 counted renders and found some of components that had left the page. Many components reset their state while they leave, for example the animation of Status, Progress, Spinner and Skeleton. Their `StoreSelector` still follows that state at this moment, so each of them rendered once more. A selector now asks for no update once its host has left. A host that returns gets one update, as before.
+
+| Step on a page with 213 items | Release 0.3.6: after the removal, of all | With the change |
+|---|---|---|
+| Scroll a virtual list by 100 rows | 106 of 1,101 | 0 of 995 |
+| Change from the list to the board | 99 of 476 | 10 of 387 |
+| Change from the board to the list | 58 of 584 | 13 of 539 |
+
+The time did not change measurably. The rest comes from direct update requests in `selection-member.ts`, `option-control.ts` and `semantic-element.ts`.
+
 ### Behavior that a release note must name
 
 | Change | Before |
