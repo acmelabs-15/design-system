@@ -1,4 +1,5 @@
-import { expect, test } from "bun:test";
+import { expect, spyOn, test } from "bun:test";
+import { ReactiveElement } from "lit";
 import "../../../define/accordion";
 import "../../../define/accordion-item";
 import "../../../define/accordion-trigger";
@@ -54,4 +55,21 @@ test("Collapsible has one boolean owner and a silent programmatic path", async (
   root.querySelector("acme-collapsible-trigger")!.shadowRoot!.querySelector("button")!.click();
   expect(root.expanded).toBe(false);
   expect(changes).toBe(1);
+});
+test("one expanded section of 40 renders at most 5 elements", async () => {
+  document.body.innerHTML = `<acme-accordion>${Array.from({ length: 40 }, (_, i) => item(String(i))).join("")}</acme-accordion>`;
+  const root = document.querySelector("acme-accordion")!;
+  await settle(root);
+  const renders = spyOn(ReactiveElement.prototype as unknown as { performUpdate(): void }, "performUpdate");
+  try {
+    root.expanded = ["20"];
+    await settle(root);
+    expect(renders.mock.calls.length).toBeGreaterThan(0);
+    expect(renders.mock.calls.length).toBeLessThanOrEqual(5);
+  } finally {
+    renders.mockRestore();
+  }
+  const expanded = [...root.querySelectorAll("acme-accordion-item")].filter((section) => section.shadowRoot!.querySelector("[part=item]")!.hasAttribute("data-expanded"));
+  expect(expanded.map((section) => section.value)).toEqual(["20"]);
+  root.remove();
 });
