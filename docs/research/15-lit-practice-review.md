@@ -1041,4 +1041,4 @@ A component remembers in its constructor whether a scoped registry created it. L
 
 Seven new cases in `scripts/verification/scoped-registration` guard this. Five of them fail without the change. The other two, a component on its way back and a scoped Tab Panel, each failed with an earlier version of the change. On the page of the report, release 0.3.6 with this change shows 42 of 42, 11 of 11 and 106 of 106 working components in three detached panels. Without it, 34, 9 and 104 work.
 
-Limits: an element that the other window creates itself stays empty. The local runs used Chromium 159 only, once as it is and once with a script that imitates the rules of older browsers. WebKit runs in CI. Nobody checked real Safari.
+Limits: an element that the other window creates itself stays empty. The local runs used Chromium 159, once as it is and once with a script that imitates the rules of older browsers, and WebKit 26.6 on Linux. That WebKit build has no native scoped registries, so it covers the polyfill. A component of a scoped registry that renders first in another window still needs native registries. Nobody checked real Safari.

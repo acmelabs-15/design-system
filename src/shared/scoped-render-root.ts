@@ -3,7 +3,7 @@ import type { RenderOptions } from "lit";
 // The browser types declare the registry on every element, but older browsers do not have it. Each `in` check therefore
 // tests a plain object: the types would otherwise rule the fallback out.
 type RegistryNode = Node & { customElementRegistry?: CustomElementRegistry | null; customElements?: CustomElementRegistry };
-type PolyfilledRoot = ShadowRoot & { importNode?: (node: Node, deep?: boolean) => Node };
+type PolyfilledRoot = RegistryNode & Pick<Document, "createElement" | "importNode">;
 
 const scopedRegistries = new WeakMap<HTMLElement, CustomElementRegistry>();
 
@@ -19,12 +19,21 @@ export function rememberScopedRegistry(host: HTMLElement): void {
 }
 
 /**
+ * The root that creates the parts of a host in a browser without the native registries, when the polyfill gave it a scoped one. A root
+ * that was made in another window lacks the methods of the polyfill.
+ */
+function polyfilledRoot(host: HTMLElement): PolyfilledRoot | undefined {
+  const root = (host.shadowRoot ?? host.getRootNode()) as PolyfilledRoot;
+  return root.customElements && "importNode" in root ? root : undefined;
+}
+
+/**
  * Copy a node for a host, so that the custom elements in it work. A scoped registry works in every document. The registry of the page
  * works in the document of the page only. So the page makes the copy, also for a host in another window.
  */
 export function importForHost<T extends Node>(host: HTMLElement, node: T, deep: boolean): T {
   if (!("customElementRegistry" in (host as object))) {
-    return document.importNode(node, deep);
+    return (polyfilledRoot(host) ?? document).importNode(node, deep);
   }
   const scoped = scopedRegistries.get(host);
   return (scoped ? host.ownerDocument : document).importNode(node, { customElementRegistry: scoped ?? customElements, selfOnly: !deep });
@@ -37,16 +46,7 @@ export function scopedRenderRoot(host: HTMLElement, options: ShadowRootInit): { 
   const pageRegistry = host.ownerDocument === document ? customElements : undefined;
   const registry = native ? (scopedRegistries.get(host) ?? pageRegistry) : (host.getRootNode() as RegistryNode).customElements;
   const root = host.shadowRoot ?? host.attachShadow({ ...options, ...(registry ? (native ? { customElementRegistry: registry } : { customElements: registry }) : {}) });
-  const polyfilled = root as PolyfilledRoot;
-  const creationScope: NonNullable<RenderOptions["creationScope"]> = {
-    importNode(node, deep = false) {
-      if (!native && polyfilled.importNode) {
-        return polyfilled.importNode(node, deep);
-      }
-      return importForHost(host, node, deep);
-    },
-  };
-  return { root, creationScope };
+  return { root, creationScope: { importNode: (node, deep = false) => importForHost(host, node, deep) } };
 }
 
 /** Create owned custom content in the same registry as the component. */
@@ -54,9 +54,5 @@ export function createScopedElement<K extends keyof HTMLElementTagNameMap>(host:
   if ("customElementRegistry" in (host as object)) {
     return importForHost(host, document.createElement("template").content.ownerDocument.createElement(name), false);
   }
-  const scope = (host.shadowRoot ?? host.getRootNode()) as RegistryNode & { createElement?: (name: K) => HTMLElementTagNameMap[K] };
-  if (scope.customElements && scope.createElement) {
-    return scope.createElement(name);
-  }
-  return document.createElement(name);
+  return (polyfilledRoot(host) ?? document).createElement(name);
 }

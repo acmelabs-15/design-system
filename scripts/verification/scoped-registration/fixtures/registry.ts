@@ -322,9 +322,9 @@ const scopedHost = document.createElement("div");
 createRoot(scopedHost, registries[0]).innerHTML =
   '<acme-tabs lazy-mount value="first"><acme-tab value="first">First</acme-tab><acme-tab value="template">Template</acme-tab><acme-tab-panel slot="panels" value="template"><template><acme-button>Two</acme-button></template></acme-tab-panel></acme-tabs>';
 document.body.append(scopedHost);
-otherWindow.body.append(scopedHost);
 const scopedTabs = scopedHost.shadowRoot!.querySelector("acme-tabs")!;
 await settle(scopedTabs);
+otherWindow.body.append(scopedHost);
 scopedTabs.value = "template";
 await settle(scopedTabs);
 const scopedContent = scopedTabs.querySelector<HTMLElement>("acme-button");
