@@ -123,6 +123,33 @@ try {
           console.log(engine, variant, orientation, "PASS");
         }
       }
+      // A moved tab: arrow keys and panels follow the new order, not the order of arrival.
+      await page.goto(server.url.href);
+      await page.locator("acme-tab button").first().waitFor();
+      await page.locator("acme-tabs").evaluate((tabs: AcmeTabs) => {
+        tabs.activation = "automatic";
+        const tab = Object.assign(document.createElement("acme-tab"), { value: "log", textContent: "Log" });
+        tabs.append(tab, Object.assign(document.createElement("acme-tab-panel"), { slot: "panels", value: "log", textContent: "Build log" }));
+      });
+      await page.locator("acme-tab button").nth(2).waitFor();
+      await page.locator("acme-tabs").evaluate((tabs: AcmeTabs) => tabs.prepend(tabs.querySelectorAll("acme-tab")[2]));
+      await page.locator("acme-tab button").nth(1).click();
+      const moved = [];
+      for (const key of ["ArrowLeft", "ArrowLeft", "ArrowRight", "ArrowRight"]) {
+        await page.keyboard.press(key);
+        moved.push(
+          await page.evaluate(() => ({
+            focused: document.activeElement?.closest("acme-tab")?.value,
+            panels: [...document.querySelectorAll("acme-tab-panel")].filter((panel) => panel.checkVisibility()).map((panel) => panel.value),
+          })),
+        );
+      }
+      assert.deepEqual(
+        moved,
+        ["log", "output", "log", "source"].map((value) => ({ focused: value, panels: [value] })),
+        `${engine}: arrow keys and panels must follow a moved tab`,
+      );
+      console.log(engine, "moved tab", "PASS");
       assert.deepEqual(errors, []);
     } finally {
       await browser.close();
