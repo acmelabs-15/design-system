@@ -216,9 +216,9 @@ Every task: runs start only through the gate script of the [plan](plan.md#effort
 **Description:** A new value that is equal in content causes no update. The comparison uses the stored copy, not the reference, because a caller can change its own object. The order of properties stays significant.
 
 **Acceptance criteria:**
-- [ ] A second render with equal scalars, objects or arrays updates no Box, HStack, Text or Simple Grid, in Lit, with `styleInputs` and in React. Today 20 of 20 for objects.
-- [ ] A caller that changes its object in place and renders again gets the new value.
-- [ ] `styleInputs` still restores its values at each render.
+- [x] A second render with equal scalars, objects or arrays updates no Box, HStack, Text or Simple Grid, in Lit, with `styleInputs` and in React. Today 20 of 20 for objects.
+- [x] A caller that changes its object in place and renders again gets the new value.
+- [x] `styleInputs` still restores its values at each render.
 
 **Verification:** `bun test` for the touched files; one browser run with the React wrappers.
 

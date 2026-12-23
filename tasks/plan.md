@@ -43,7 +43,7 @@ No public interface, appearance or specification changes.
 | 13 | Checkpoint: collections | checkpoint | open | 05, 06, 07, 08, 09, 10, 11, 12 | — |
 | 14 | Repaint accessible names only when their source changes | task | resolved | — | e1658c2b7, merged in bcbf6766e; input 13 of 13 in Chromium and WebKit, calendar 28 of 28, tooltip 23 of 23; 698 unit tests pass, no type error |
 | 15 | Keep style rules once per layout component class | task | resolved | — | e447648ac, merged in f3d5b66c6; 679 unit tests pass, no type error |
-| 16 | Ignore equal responsive values | task | open | 15 | — |
+| 16 | Ignore equal responsive values | task | resolved | 15 | 3a91b7e5a, merged in 737551ab7; 141 unit tests of the touched files pass, no type error in the product; the React check passes 14 of 14 in Chromium and WebKit; equal values render nothing in 7 components |
 | 17 | Measure stacks and Groups in one shared step | task | resolved | — | f5983c6e2, merged in ce3fa1be2; stack suite 11 of 11, radio 14, feedback 14 and toolbar 13 in Chromium; 37 unit tests pass, no type error; 10 new Stacks and 10 new attached Groups cause at most 3 layouts each, before 21 and 11 |
 | 18 | Render texts only when the language changes: shared bases | task | resolved | — | 99dc9b6dd, merged in f856c6619; 28 unit tests of the touched files pass, no type error; an appearance or density change renders none of the six kinds, a locale change renders each once |
 | 19 | Render texts only when the language changes: all other components | task | open | 18 | — |
