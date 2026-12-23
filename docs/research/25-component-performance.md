@@ -110,7 +110,7 @@ Five independent reviewers read the whole change on 2026-12-23. They found four 
 | Pagination and its parts, Code Block, Snippet, Show, Disabled Wall, Feedback, Sparkline, Markdown, Video, Toast, Toast Viewport and Flow Diagram show the new language after a change of the locale | They kept the old one |
 | Checkbox Group names its first invalid member in document order | In the order of arrival |
 | A supplied `filter` of Combobox runs again only when the query, the filter or the options change | At each render |
-| `renderContent` of a Tab Panel that stays mounted does not run again at a selection | It ran at each selection |
+| A selection runs `renderContent` only in a Tab Panel that it mounts or opens for the first time | It ran in every mounted panel |
 | The tab entry and the arrow keys pass over Radios in a closed `details` or with `content-visibility: hidden`, while others are reachable | A hidden Radio could take both |
 | Corrected: content of a closed shadow root kept a removed Theme; an open Dialog lost its Theme when its opener left with it; Menu Trigger with an authored ID lost `aria-haspopup` and `aria-expanded`; a Button missed an element reference that arrived late; a label missed an Input when the control before it became hidden; a removed component with texts stayed in memory | |
 
