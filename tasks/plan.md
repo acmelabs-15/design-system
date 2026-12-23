@@ -27,12 +27,12 @@ No public interface, appearance or specification changes.
 
 | # | Task | Type | Status | Blocked by | Result |
 |---|---|---|---|---|---|
-| 01 | Test the Theme lookup of today in a browser suite | task | open | — | — |
-| 02 | Stop the work of closed Menus and empty Toast Viewports | task | open | 01 | — |
+| 01 | Test the Theme lookup of today in a browser suite | task | resolved | — | 71a5b4fd4; theme suite: 34 of 34 in Chromium and WebKit on unchanged product code |
+| 02 | Stop the work of closed Menus and empty Toast Viewports | task | resolved | 01 | d8f8e1919; 679 unit tests pass; theme, dialog, toast and tooltip suites pass in Chromium; 4,829 token reads become 0 |
 | 03 | Look up the Theme only when a place changes | task | open | 01, 02 | — |
 | 04 | Checkpoint: Theme and overlays | checkpoint | open | 01, 02, 03 | — |
-| 05 | Test the collections of today in browser suites | task | open | — | — |
-| 06 | Check Radios without a group once per change | task | open | 05 | — |
+| 05 | Test the collections of today in browser suites | task | resolved | — | cbe38ca84, merged in ac6fc5422; radio 12 of 12 and checkbox-group 4 of 4 in both engines; tabs check passes |
+| 06 | Check Radios without a group once per change | task | resolved | 05 | 3da7019d9, merged in 3a34395a1; radio 14 of 14 in Chromium; 679 unit tests pass |
 | 07 | Order the members of Radio Group, Checkbox Group and Segmented Control once | task | open | 05, 06 | — |
 | 08 | Update only the Tabs that change | task | open | 05, 06 | — |
 | 09 | Update only the Steps that change | task | open | — | — |
@@ -41,7 +41,7 @@ No public interface, appearance or specification changes.
 | 12 | Update only the members that change in Tree View, Timeline, Breadcrumbs and Pin Input | task | open | — | — |
 | 13 | Checkpoint: collections | checkpoint | open | 05, 06, 07, 08, 09, 10, 11, 12 | — |
 | 14 | Repaint accessible names only when their source changes | task | open | — | — |
-| 15 | Keep style rules once per layout component class | task | open | — | — |
+| 15 | Keep style rules once per layout component class | task | resolved | — | e447648ac, merged in f3d5b66c6; 679 unit tests pass, no type error |
 | 16 | Ignore equal responsive values | task | open | 15 | — |
 | 17 | Measure stacks and Groups in one shared step | task | open | — | — |
 | 18 | Render texts only when the language changes: shared bases | task | open | — | — |

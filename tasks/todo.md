@@ -9,9 +9,9 @@ Every task: runs start only through the gate script of the [plan](plan.md#effort
 **Description:** Add a browser suite for Theme with every case that is right in the release: nested, late, moved and removed Themes; named, renamed, removed, manual and forwarded slots; open and closed shadow roots; another document; overlays that follow their opener; parts that are defined before their owner (Command Menu, Steps, Dialog Close, Menu Item). The cases come from the audit and from the review, issues 1 to 5. Cases that fail in the release go into the task that corrects them.
 
 **Acceptance criteria:**
-- [ ] The suite passes on unchanged product code in Chromium and WebKit.
-- [ ] Each of the review cases B1, B3 to B5, C1, C2, D1, E1, E2, O1 and each late definition of issue 1 is a named case.
-- [ ] The case for custom tokens uses a real Theme token, for example `--ds-gray-1000`.
+- [x] The suite passes on unchanged product code in Chromium and WebKit.
+- [x] Each of the review cases B1, B3 to B5, C1, C2, D1, E1, E2, O1 and each late definition of issue 1 is a named case.
+- [x] The case for custom tokens uses a real Theme token, for example `--ds-gray-1000`.
 
 **Verification:** `ACME_COMPONENT_SUITES=theme bun scripts/component-browser-checks.ts`
 
@@ -24,9 +24,9 @@ Every task: runs start only through the gate script of the [plan](plan.md#effort
 **Description:** A closed Menu Content and an empty Toast Viewport stop watching their ancestors and read no tokens. They keep the tokens of their last opening, because a Dialog that a Menu Item opened reads them. An open overlay reads its tokens again only when an attribute of an ancestor or its path changes, not for each new child of an ancestor.
 
 **Acceptance criteria:**
-- [ ] One added component beside 10 closed Menus and an empty Toast Viewport causes no token read. Today 10 closed Menus cause 13,170 reads.
-- [ ] Custom tokens reach an open Menu, a submenu and a Toast until the exit animation ends, and a Dialog that a Menu Item opened keeps them when the Menu closes.
-- [ ] Opening and closing a Menu renders each Menu Item as often as today.
+- [x] One added component beside 10 closed Menus and an empty Toast Viewport causes no token read. Today 10 closed Menus cause 13,170 reads.
+- [x] Custom tokens reach an open Menu, a submenu and a Toast until the exit animation ends, and a Dialog that a Menu Item opened keeps them when the Menu closes.
+- [x] Opening and closing a Menu renders each Menu Item as often as today.
 
 **Verification:** the theme, dialog, toast and tooltip suites; `bun test` for Menu, Toast and the overlay theme.
 
@@ -61,8 +61,8 @@ Every task: runs start only through the gate script of the [plan](plan.md#effort
 **Description:** Turn the archived checks of 2026-09-21 for Radio and Checkbox Group into suites, and close the gaps that the evidence lists in part 2: order after a move, slotted members, one tab entry, required and validity, form association, and the order of moved Tabs.
 
 **Acceptance criteria:**
-- [ ] Each row "Must stay true" of the evidence has at least one named case that passes on unchanged product code in both engines.
-- [ ] The archived cases that the evidence names are in the suites, and no other archived case.
+- [x] Each row "Must stay true" of the evidence has at least one named case that passes on unchanged product code in both engines.
+- [x] The archived cases that the evidence names are in the suites, and no other archived case.
 
 **Verification:** `ACME_COMPONENT_SUITES=radio,checkbox-group bun scripts/component-browser-checks.ts`, and the tabs check.
 
@@ -75,9 +75,9 @@ Every task: runs start only through the gate script of the [plan](plan.md#effort
 **Description:** Add one function to `shared/composed-tree.ts` that sorts members into document order and builds one ancestor path per member. One pass for Radios of one name orders them once and computes required, checked and the tab entry once. It informs the other Radios only when one of these values changed. A Radio that leaves clears the stored values. The question "is it visible?" uses `checkVisibility`, with today's way for browsers without it.
 
 **Acceptance criteria:**
-- [ ] 40 new Radios of one name need at most 5 % of today's 959,706 order comparisons.
-- [ ] 10 new Radios cause one layout. Today 10.
-- [ ] The radio suite passes.
+- [x] 40 new Radios of one name need at most 5 % of today's 959,706 order comparisons.
+- [x] 10 new Radios cause one layout. Today 10.
+- [x] The radio suite passes.
 
 **Verification:** the radio suite; `bun test` for Radio, native-form and roving-tabindex.
 
@@ -201,9 +201,9 @@ Every task: runs start only through the gate script of the [plan](plan.md#effort
 **Description:** Attribute names, keys and validators of the style inputs move from each element to its class. The document is an argument of the check. State, subscription and start attributes stay with the element. The [evidence](../docs/verification/component-performance/responsive-values.md), part 3, lists which part belongs where.
 
 **Acceptance criteria:**
-- [ ] Two Boxes use the same rules, and a subclass with its own properties or display modes gets its own rules.
-- [ ] No class data refers to an element, so the first Box of a page can be collected.
-- [ ] The existing tests for style inputs, adoption and nonces pass without a change.
+- [x] Two Boxes use the same rules, and a subclass with its own properties or display modes gets its own rules.
+- [x] No class data refers to an element, so the first Box of a page can be collected.
+- [x] The existing tests for style inputs, adoption and nonces pass without a change.
 
 **Verification:** `bun test` for the style input and style renderer tests; the browser check for scoped registration.
 
