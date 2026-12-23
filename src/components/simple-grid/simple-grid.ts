@@ -2,13 +2,16 @@ import { property } from "lit/decorators.js";
 import { AcmeGridLayoutElement } from "../../shared/grid-layout-element";
 import { atomState } from "../../shared/atom-state";
 import type { ResponsiveInput } from "../../shared/responsive";
-import { copyResponsiveInput, parseResponsiveAttribute } from "../../shared/responsive-input";
+import { copyResponsiveInput, equalResponsiveInput, parseResponsiveAttribute } from "../../shared/responsive-input";
 import { isColumnCount, isMinimumWidth, minimumTrack, simpleGridTracks } from "../../shared/simple-grid-sizing";
 import type { StyleInputKey } from "../../shared/style-input-schema";
 
 /** Equal columns or automatically fitted minimum-width columns, using native grid layout. */
 export class AcmeSimpleGrid extends AcmeGridLayoutElement {
-  @atomState() private sizing: Readonly<{ columns: ResponsiveInput<number>; minimum: ResponsiveInput<string | number> }> = Object.freeze({ columns: undefined, minimum: undefined });
+  @atomState(undefined, { compare: equalResponsiveInput }) private sizing: Readonly<{ columns: ResponsiveInput<number>; minimum: ResponsiveInput<string | number> }> = Object.freeze({
+    columns: undefined,
+    minimum: undefined,
+  });
   /** Positive column counts. Omission leaves native implicit grid behavior. */
   @property({ noAccessor: true })
   get columns(): ResponsiveInput<number> {

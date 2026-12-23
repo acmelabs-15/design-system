@@ -1,9 +1,10 @@
 import { createAtom, type ReadonlyAtom } from "@tanstack/lit-store";
 import { isPlainRecord } from "./plain-record";
+import { equalResponsiveInput } from "./responsive-input";
 
 export type StyleInputValue = string | number | boolean | null | undefined | readonly StyleInputValue[] | { readonly [key: string]: StyleInputValue };
-type StyleInputValidator = (value: unknown) => StyleInputValue;
-type StyleInputValidators = Readonly<Record<string, StyleInputValidator>>;
+type StyleInputValidator<Context> = (value: unknown, context: Context) => StyleInputValue;
+type StyleInputValidators<Context = never> = Readonly<Record<string, StyleInputValidator<Context>>>;
 type StyleInputKey<Validators extends StyleInputValidators> = keyof Validators & string;
 type ReadonlyStyleInput<Value> = Value extends object ? { readonly [Key in keyof Value]: ReadonlyStyleInput<Value[Key]> } : Value;
 type StyleInputEntry<Validators extends StyleInputValidators> = {
@@ -25,14 +26,14 @@ function freezeValue<Value extends StyleInputValue>(value: Value, visited = new 
 /**
  * Owns canonical style values in declaration order. Validators normalize and copy their inputs.
  * Callers supply previous helper-owned keys; this layer does not own directives or DOM attributes.
+ * Many elements can share one validators object, so each check receives the context of its own element.
  */
-export function createOrderedStyleInputs<Validators extends StyleInputValidators>(definitions: Validators) {
+export function createOrderedStyleInputs<Validators extends StyleInputValidators<Context>, Context = undefined>(validators: Validators, context?: Context) {
   type Key = StyleInputKey<Validators>;
   type Entry = StyleInputEntry<Validators>;
   type StoredEntry = readonly [Key, Exclude<StyleInputValue, undefined>];
-  const validators = Object.freeze({ ...definitions });
   const state = createAtom<readonly StoredEntry[]>(Object.freeze([]), {
-    compare: (previous, next) => previous.length === next.length && previous.every((entry, index) => entry[0] === next[index][0] && Object.is(entry[1], next[index][1])),
+    compare: (previous, next) => previous.length === next.length && previous.every((entry, index) => entry[0] === next[index][0] && equalResponsiveInput(entry[1], next[index][1])),
   });
   // Validators establish each key's value type; freezing gives the public view its readonly shape.
   const entries = createAtom(() => state.get()) as unknown as ReadonlyAtom<readonly Entry[]>;
@@ -45,7 +46,7 @@ export function createOrderedStyleInputs<Validators extends StyleInputValidators
     if (value === undefined) {
       return undefined;
     }
-    const normalized = validators[key](value);
+    const normalized = validators[key](value, context as Context);
     return normalized === undefined ? undefined : Object.freeze([key, freezeValue(normalized)] as const);
   };
 

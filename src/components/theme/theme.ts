@@ -108,8 +108,8 @@ export class AcmeTheme extends AcmeElement {
     const root = this.themeContext.parentSource.get() === undefined;
     this.toggleAttribute("data-acme-theme-reset", root || authored.theme !== undefined);
     this.toggleAttribute("data-acme-appearance-boundary", root || authored.theme !== undefined || authored.appearance !== undefined);
-    this.setAttribute("data-acme-appearance", effective.resolvedAppearance);
-    this.setAttribute("data-acme-density", effective.density);
+    this.writeAttribute("data-acme-appearance", effective.resolvedAppearance);
+    this.writeAttribute("data-acme-density", effective.density);
     this.toggleAttribute("data-acme-density-boundary", root || authored.density !== undefined);
     const definition = getTheme(effective.theme);
     // Only a defining boundary writes named overrides. Omitted nested scopes inherit local CSS.
@@ -129,6 +129,13 @@ export class AcmeTheme extends AcmeElement {
       this.overrideText = text;
       this.overrides = text ? unsafeCSS(themeOverrideSelector + "{" + text + "}") : undefined;
       applyStaticStyles(this.renderRoot as ShadowRoot, this.scopedStyles);
+    }
+  }
+
+  /** Open overlays read their tokens again after each write, so an equal value is not written. */
+  private writeAttribute(name: string, value: string): void {
+    if (this.getAttribute(name) !== value) {
+      this.setAttribute(name, value);
     }
   }
 

@@ -4,7 +4,7 @@ import { sharedCss } from "../../base";
 import { toastSurfaceCss } from "../../generated/components/toast/toast-surface.styles";
 import { atomState } from "../../shared/atom-state";
 import { composedContains, deepActiveElement } from "../../shared/composed-tree";
-import { message, messageCatalogs } from "../../shared/messages";
+import { message, MessageUpdates } from "../../shared/messages";
 import { readMotionSpring } from "../../shared/motion-spring";
 import { hasOwnedOverlay } from "../../shared/overlay-coordination";
 import { Places } from "../../shared/places";
@@ -72,7 +72,7 @@ export class AcmeToast extends AcmeSemanticElement {
     return !!this.entry && this.geometry.visible && (this.binding.current?.view.get().active ?? true);
   }
   private readonly entriesSource = new StoreSelector(this, () => this.runtime?.entries);
-  private readonly messages = new StoreSelector(this, () => messageCatalogs);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   private readonly places = new Places(this, { places: [""] });
   @atomState() private ready = false;
   @atomState() private naturalHeight = 0;

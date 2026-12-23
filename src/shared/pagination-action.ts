@@ -4,9 +4,8 @@ import { actionContent } from "./action-content";
 import { AcmeActionElement } from "./action-element";
 import { atomState } from "./atom-state";
 import { deepActiveElement } from "./composed-tree";
-import { message, messageCatalogs } from "./messages";
+import { message, MessageUpdates } from "./messages";
 import { PaginationBinding } from "./pagination-context";
-import { StoreSelector } from "./store-connection";
 /** Native action/link rendering shared by page and relative-page controls.
  * @acmeDefault variant "tertiary"
  * @csspart item - Native page navigation action.
@@ -18,7 +17,7 @@ export abstract class AcmePaginationAction extends AcmeActionElement {
     super();
     this.binding = new PaginationBinding(this, { target: () => this.control, page: () => this.destination });
   }
-  private readonly messageUpdates = new StoreSelector(this, () => messageCatalogs);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   protected get destination(): number | undefined {
     return this.binding?.current?.view.get()[this.direction === "previous" ? "previous" : "next"];
   }

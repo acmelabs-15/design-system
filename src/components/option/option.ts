@@ -1,5 +1,5 @@
 import { ContextConsumer } from "@lit/context";
-import { createAtom } from "@tanstack/lit-store";
+import { createAtom, shallow } from "@tanstack/lit-store";
 import { html } from "lit";
 import { property } from "lit/decorators.js";
 import { AcmeElement, sharedCss } from "../../base";
@@ -73,11 +73,15 @@ export class AcmeOption extends AcmeElement {
       this.requestUpdate();
     },
   });
-  private readonly projection = createAtom(() => {
-    const owner = this.binding.get().owner;
-    owner?.revision.get();
-    return owner?.presentation(this.partRecord) ?? { selected: false, highlighted: false, disabled: true, hidden: false };
-  });
+  /** Compares what the option shows, so an owner change renders only the options that it affects. */
+  private readonly projection = createAtom(
+    () => {
+      const owner = this.binding.get().owner;
+      owner?.revision.get();
+      return { owned: Boolean(owner), ...(owner?.presentation(this.partRecord) ?? { selected: false, highlighted: false, disabled: true, hidden: false }) };
+    },
+    { compare: shallow },
+  );
   private readonly updates = new StoreSelector(this, () => this.projection);
   private observer?: MutationObserver;
   private read = () => {
@@ -146,7 +150,7 @@ export class AcmeOption extends AcmeElement {
   }
   protected updated() {
     const state = this.projection.get();
-    this.internals.role = this.binding.get().owner ? "option" : null;
+    this.internals.role = state.owned ? "option" : null;
     this.internals.ariaLabel = this.label ?? this.text;
     this.internals.ariaDescription = this.description || null;
     this.internals.ariaSelected = String(state.selected);

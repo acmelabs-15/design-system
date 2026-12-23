@@ -14,7 +14,7 @@ import { SpringValue } from "./spring-value";
 import { readMotionSpring } from "./motion-spring";
 import { Typeahead } from "./typeahead";
 import { registerTextControl, submitImplicitly } from "./implicit-submit";
-import { composedContains, deepActiveElement } from "./composed-tree";
+import { composedContains, composedOrder, composedParent, deepActiveElement } from "./composed-tree";
 import { createInheritedAppearance } from "./inherited-appearance";
 import { GroupMemberController, groupMemberStyles } from "./group-member";
 import { optionalString } from "./attributes";
@@ -23,9 +23,8 @@ import { sharedCss, boolish } from "../base";
 import { textControlCss } from "../generated/shared/text-control.styles";
 import { singleLineControlCss } from "../generated/shared/single-line-control.styles";
 import { optionControlCss } from "../generated/shared/option-control.styles";
-import { selectionOrder } from "./selection-member";
 import { ComposedParticipants } from "./composed-participants";
-import { message, messageCatalogs } from "./messages";
+import { message, MessageUpdates } from "./messages";
 
 const empty: readonly string[] = Object.freeze([]);
 /** Shared popup and native-form mechanics; public families expose their own value shape. */
@@ -73,8 +72,7 @@ export abstract class AcmeOptionControl extends AcmeFormElement<readonly string[
   }
   protected readonly appearance = createInheritedAppearance({ size: { supported: ["small", "medium", "large"] as const, defaultValue: "medium" } });
   private readonly appearanceUpdates = new StoreSelector(this, () => this.appearance.effective);
-  private readonly messages = new StoreSelector(this, () => messageCatalogs);
-  private readonly localeUpdates = new StoreSelector(this, () => this.themeContext.scope.effective);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   private text(key: string, fallback: string): string {
     return message(this.themeContext.scope.effective.get().locale, key, fallback);
   }
@@ -105,9 +103,7 @@ export abstract class AcmeOptionControl extends AcmeFormElement<readonly string[
   private readonly ordered = createAtom(() => {
     void this.structureVersion;
     return Object.freeze(
-      [...this.members].sort((a, b) =>
-        this.editable ? (a.host === b.host ? 0 : a.host.compareDocumentPosition(b.host) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1) : selectionOrder({ host: a.host }, { host: b.host }),
-      ),
+      this.editable ? [...this.members].sort((a, b) => (a.host === b.host ? 0 : a.host.compareDocumentPosition(b.host) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1)) : composedOrder(this.members),
     );
   });
   private readonly valueCounts = createAtom(() => {
@@ -131,6 +127,11 @@ export abstract class AcmeOptionControl extends AcmeFormElement<readonly string[
     metadata: this.members.map((part) => [part.value(), part.text(), part.disabled(), part.section()]),
   }));
   private readonly ownerUpdates = new StoreSelector(this, () => this.presentation);
+  /** The options that show, found once for each owner change and read by every option. */
+  private readonly shown = createAtom(() => {
+    this.presentation.get();
+    return new Set(this.visibleOptions);
+  });
   private readonly owner: OptionOwner = {
     revision: this.presentation,
     register: (part) => {
@@ -152,9 +153,9 @@ export abstract class AcmeOptionControl extends AcmeFormElement<readonly string[
     },
     presentation: (part) => ({
       selected: this.validPart(part) && this.selectedValues.includes(part.value() ?? ""),
-      highlighted: this.open && this.active === part,
+      highlighted: this.open && this.presentation.get().active === part,
       disabled: this.nativeForm.effectiveDisabled || part.disabled() || !this.validPart(part),
-      hidden: !this.visibleOptions.includes(part),
+      hidden: !this.shown.get().has(part),
     }),
     choose: (part) => this.choose(part),
     highlight: (part) => this.highlight(part),
@@ -167,6 +168,8 @@ export abstract class AcmeOptionControl extends AcmeFormElement<readonly string[
     find: (element) => (this.editable ? undefined : optionPartFor(element)),
     boundary: isOptionBoundary,
     slots: () => Array.from(this.renderRoot?.querySelectorAll<HTMLSlotElement>("[part=list] slot") ?? []),
+    // The text of the trigger is in a slot too, and each selection changes it.
+    ownSlotsOnly: true,
     changed: () => {
       this.structureVersion++;
     },
@@ -308,7 +311,7 @@ export abstract class AcmeOptionControl extends AcmeFormElement<readonly string[
         if (node.nodeType === 1 && (node as HTMLElement).hidden) {
           return false;
         }
-        node = (node.nodeType === 1 ? (node as Element).assignedSlot : null) ?? node.parentNode ?? (node.nodeType === 11 && "host" in node ? (node as ShadowRoot).host : null);
+        node = composedParent(node);
       }
       return true;
     });

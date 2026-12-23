@@ -6,9 +6,8 @@ import { tocCss } from "../../generated/components/toc/toc.styles";
 import { atomState } from "../../shared/atom-state";
 import { optionalString } from "../../shared/attributes";
 import { discoverHeadingTargets, headingTargetsChanged } from "../../shared/heading-targets";
-import { message, messageCatalogs } from "../../shared/messages";
+import { message, MessageUpdates } from "../../shared/messages";
 import { AcmeSemanticElement } from "../../shared/semantic-element";
-import { StoreSelector } from "../../shared/store-connection";
 import { copyTocItems, selectTocCurrent, type TocItem } from "../../shared/toc-model";
 
 export type { TocItem } from "../../shared/toc-model";
@@ -102,8 +101,7 @@ export class AcmeToc extends AcmeSemanticElement {
   get current(): string | undefined {
     return this.currentId;
   }
-  private readonly localeUpdates = new StoreSelector(this, () => this.themeContext.scope.effective);
-  private readonly messageUpdates = new StoreSelector(this, () => messageCatalogs);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   private sourceRoot?: Document | ShadowRoot | Element;
   private eventRoot?: Document | ShadowRoot;
   private scrollTarget?: EventTarget;

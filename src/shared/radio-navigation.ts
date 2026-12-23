@@ -1,10 +1,12 @@
 import { createAtom } from "@tanstack/lit-store";
 import type { ReactiveController, ReactiveElement } from "lit";
-import { selectionOrder, type SelectionMember } from "./selection-member";
-import { RovingTabindex } from "./roving-tabindex";
+import { composedOrder } from "./composed-tree";
+import { insideMembers, selectionMember, type SelectionMember } from "./selection-member";
+import { isReachable, RovingTabindex } from "./roving-tabindex";
 import { delegateToolbarKey, registerKeyboardCollection, toolbarKeyboardOwner } from "./keyboard-delegation";
 
 type Options = Readonly<{ members(): readonly SelectionMember[]; value(): string | undefined; disabled(): boolean; loop(): boolean; synchronize(): void }>;
+const reaches = (member: SelectionMember) => !member.disabled() && isReachable(member.target());
 const arrows = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"]);
 /** One tab-entry and arrow-key owner for an explicit radio collection. */
 export class RadioNavigation implements ReactiveController {
@@ -13,6 +15,8 @@ export class RadioNavigation implements ReactiveController {
   private resize?: ResizeObserver;
   private mutation?: MutationObserver;
   private observed = new Set<HTMLElement>();
+  /** The members that the keys reached in the last pass. */
+  private reached = new Set<SelectionMember>();
   private release?: () => void;
   constructor(
     private host: ReactiveElement,
@@ -28,17 +32,18 @@ export class RadioNavigation implements ReactiveController {
     });
     host.addController(this);
   }
-  private available() {
-    return [...this.options.members()].sort(selectionOrder).filter((member) => {
-      const target = member.target();
-      return !member.disabled() && target.isConnected && target.getClientRects().length > 0 && target.ownerDocument.defaultView!.getComputedStyle(target).visibility === "visible";
-    });
+  private available(ordered: readonly SelectionMember[] = composedOrder(this.options.members())) {
+    return ordered.filter(reaches);
   }
-  target() {
-    const members = this.available();
+  private entry(members: readonly SelectionMember[]) {
     return members.find((member) => member.value() === this.options.value())?.target() ?? members[0]?.target();
   }
-  synchronize = () => {
+  /** The tab entry. A group pass gives its ordered members. */
+  target(ordered?: readonly SelectionMember[]) {
+    return this.entry(this.available(ordered));
+  }
+  /** A group pass gives its ordered members. Every other call orders them itself. */
+  synchronize = (ordered?: readonly SelectionMember[]) => {
     if (!this.host.isConnected) {
       return;
     }
@@ -60,7 +65,10 @@ export class RadioNavigation implements ReactiveController {
     if (toolbarKeyboardOwner(this.host)) {
       return;
     }
-    const target = this.options.disabled() ? undefined : this.target();
+    const enabled = this.options.disabled() ? [] : (ordered ?? composedOrder(members)).filter((member) => !member.disabled()),
+      available = this.available(enabled);
+    this.reached = new Set(available);
+    const target = this.entry(available) ?? this.entry(enabled.filter((member) => !member.host.hidden));
     for (const member of members) {
       const control = member.target();
       const index = control === target ? 0 : -1;
@@ -70,7 +78,20 @@ export class RadioNavigation implements ReactiveController {
     }
     if (target !== this.stop.get().target) {
       this.stop.set({ target });
-      this.options.synchronize();
+      // A running group pass goes on with the new entry. Every other call starts one.
+      if (!ordered) {
+        this.options.synchronize();
+      }
+    }
+  };
+  /** The content of a member changes its size often. Only a box that appears or disappears can change the tab entry. */
+  private resized = (entries: readonly ResizeObserverEntry[]) => {
+    const changed = entries.some(({ target }) => {
+      const member = target === this.host ? undefined : selectionMember(target);
+      return !member || reaches(member) !== this.reached.has(member);
+    });
+    if (changed) {
+      this.synchronize();
     }
   };
   private keydown = (event: KeyboardEvent) => {
@@ -92,9 +113,13 @@ export class RadioNavigation implements ReactiveController {
   };
   hostConnected() {
     this.host.addEventListener("keydown", this.keydown);
-    this.resize = new ResizeObserver(this.synchronize);
+    this.resize = new ResizeObserver(this.resized);
     this.resize.observe(this.host);
-    this.mutation = new MutationObserver(this.synchronize);
+    this.mutation = new MutationObserver((records) => {
+      if (!insideMembers(records, this.host)) {
+        this.synchronize();
+      }
+    });
     this.mutation.observe(this.host, { subtree: true, attributes: true, attributeFilter: ["hidden", "inert", "style", "class", "dir"] });
     this.release = registerKeyboardCollection(this.host, () => this.available().map((member) => member.target()));
     this.synchronize();
@@ -109,6 +134,7 @@ export class RadioNavigation implements ReactiveController {
     this.mutation?.disconnect();
     this.mutation = undefined;
     this.observed.clear();
+    this.reached.clear();
     this.release?.();
     this.release = undefined;
     this.stop.set({});

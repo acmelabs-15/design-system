@@ -14,7 +14,7 @@ import { flowDiagramConfiguration } from "../../shared/flow-configuration";
 import { flowNodePartFor, type FlowNodePart } from "../../shared/flow-node-binding";
 import { SpringValue } from "../../shared/spring-value";
 import { readMotionSpring } from "../../shared/motion-spring";
-import { message, messageCatalogs } from "../../shared/messages";
+import { message, MessageUpdates } from "../../shared/messages";
 import { StoreSelector } from "../../shared/store-connection";
 
 export type { FlowNode, FlowEdge, FlowPort } from "../../shared/flow-data";
@@ -116,7 +116,7 @@ export class AcmeFlowDiagram extends AcmeElement {
     return outgoing;
   });
   private readonly engine = new FlowLayout();
-  private readonly messages = new StoreSelector(this, () => messageCatalogs);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   private readonly configuration = new StoreSelector(this, () => flowDiagramConfiguration);
   private readonly motionX = new SpringValue(
     this,

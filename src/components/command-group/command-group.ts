@@ -44,7 +44,11 @@ export class AcmeCommandGroup extends AcmeElement {
   connectedCallback() {
     super.connectedCallback();
     this.read();
-    this.observer = new MutationObserver(this.read);
+    // A replaced heading with the same text needs a new slot assignment.
+    this.observer = new MutationObserver(() => {
+      this.read();
+      this.requestUpdate();
+    });
     this.observer.observe(this, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["slot"] });
   }
   disconnectedCallback() {

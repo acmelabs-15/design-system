@@ -1,5 +1,7 @@
-import { createAtom } from "@tanstack/lit-store";
+import { createAtom, type ReadonlyAtom } from "@tanstack/lit-store";
+import type { ReactiveControllerHost } from "lit";
 import { isPlainRecord } from "./plain-record";
+import { StoreSelector } from "./store-connection";
 
 export type Messages = Readonly<Record<string, string>>;
 const catalogs = createAtom<ReadonlyMap<string, Messages>>(new Map<string, Messages>());
@@ -44,4 +46,19 @@ export function message(locale: string | undefined, key: string, fallback: strin
     name = at < 0 ? "" : name.slice(0, at);
   }
   return fallback;
+}
+
+/** Renders a component again when a message catalog or the locale of its Theme scope changes. Another change of the scope renders nothing. */
+export class MessageUpdates {
+  private readonly subscriptions: readonly object[];
+  constructor(host: ReactiveControllerHost, scope: ReadonlyAtom<Readonly<{ locale?: string }>>) {
+    this.subscriptions = [
+      new StoreSelector(host, () => messageCatalogs),
+      new StoreSelector(
+        host,
+        () => scope,
+        ({ locale }) => locale,
+      ),
+    ];
+  }
 }

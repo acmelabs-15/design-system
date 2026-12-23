@@ -20,7 +20,7 @@ import {
   type ResizableState,
   type ResizeHandleInfo,
 } from "../../shared/resizable-context";
-import { message, messageCatalogs } from "../../shared/messages";
+import { message, MessageUpdates } from "../../shared/messages";
 import { resizableCss } from "../../generated/components/resizable/resizable.styles";
 
 export type { Layout as ResizableLayout } from "../../shared/resizable-layout";
@@ -193,8 +193,7 @@ export class AcmeResizable extends AcmeSemanticElement {
     state: this.current.get(),
   }));
   private readonly updates = new StoreSelector(this, () => this.projection);
-  private readonly localeUpdates = new StoreSelector(this, () => this.themeContext.scope.effective);
-  private readonly messageUpdates = new StoreSelector(this, () => messageCatalogs);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   private readonly participants = new ComposedParticipants(this, {
     owner: this.owner,
     parts: () => this.members.get(),

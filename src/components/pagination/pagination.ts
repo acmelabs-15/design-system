@@ -9,7 +9,7 @@ import { atomState } from "../../shared/atom-state";
 import { numberAttribute } from "../../shared/attributes";
 import { ComposedParticipants } from "../../shared/composed-participants";
 import { composedContains, deepActiveElement } from "../../shared/composed-tree";
-import { message, messageCatalogs } from "../../shared/messages";
+import { message, MessageUpdates } from "../../shared/messages";
 import { type PaginationOwner, type PaginationPart, type PaginationView, paginationContext, paginationPartFor } from "../../shared/pagination-context";
 import { paginationRange, paginationState } from "../../shared/pagination-model";
 import { Places } from "../../shared/places";
@@ -116,7 +116,7 @@ export class AcmePagination extends AcmeSemanticElement {
   };
   private readonly provider = new ContextProvider(this, { context: paginationContext, initialValue: this.owner });
   private readonly updates = new StoreSelector(this, () => this.view);
-  private readonly messages = new StoreSelector(this, () => messageCatalogs);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   private readonly participants = new ComposedParticipants(this, {
     owner: this.owner,
     parts: () => this.parts.get(),

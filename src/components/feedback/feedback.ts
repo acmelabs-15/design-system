@@ -4,9 +4,8 @@ import { boolish, sharedCss } from "../../base";
 import { feedbackFormCss } from "../../generated/components/feedback/feedback-form.styles";
 import { atomState } from "../../shared/atom-state";
 import { type FeedbackTopic, type FeedbackValue, feedbackTopics, feedbackValue } from "../../shared/feedback-data";
-import { message, messageCatalogs } from "../../shared/messages";
+import { message, MessageUpdates } from "../../shared/messages";
 import { AcmeSemanticElement } from "../../shared/semantic-element";
-import { StoreSelector } from "../../shared/store-connection";
 import type { AcmeInput } from "../input/input";
 import type { AcmeTextarea } from "../textarea/textarea";
 
@@ -82,7 +81,7 @@ export class AcmeFeedback extends AcmeSemanticElement {
     this.pending = false;
   }
   private initial: FeedbackValue = feedbackValue(undefined);
-  private readonly messages = new StoreSelector(this, () => messageCatalogs);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   private text(key: string, fallback: string) {
     return message(this.themeContext.scope.effective.get().locale, "feedback." + key, fallback);
   }

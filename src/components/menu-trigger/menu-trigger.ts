@@ -27,8 +27,7 @@ export class AcmeMenuTrigger extends AcmeActionElement {
       }
     });
   }
-  protected synchronizeControl() {
-    super.synchronizeControl();
+  protected semanticUpdated() {
     this.control?.setAttribute("aria-haspopup", "menu");
     this.control?.setAttribute("aria-expanded", String(this.menu?.owner?.state.get().open ?? false));
   }

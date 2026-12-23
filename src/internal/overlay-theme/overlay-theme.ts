@@ -5,6 +5,10 @@ import { atomState } from "../../shared/atom-state";
 import { composedParent } from "../../shared/composed-tree";
 import type { ThemeSource } from "../../shared/theme-context";
 import { densityTokenDefinitions, themeOverrideSelector, themeTokenDefinitions } from "../../shared/theme-tokens";
+
+/** The load event of a style sheet stays inside its shadow root, so its arrival counts as a change of tokens. */
+const isStyleSheet = (node: Node): boolean => node.nodeName === "STYLE" || node.nodeName === "LINK";
+
 /** Carries a complete scope and its public CSS tokens into an owned overlay.
  * @internal
  */
@@ -36,6 +40,21 @@ export class AcmeOverlayTheme extends AcmeTheme {
     this.refresh();
     this.requestUpdate("reference");
   }
+  @atomState() private inUse = true;
+  /** False while the overlay is closed. It then does no work and keeps its tokens. A Dialog that a Menu Item opened reads them, and has them read again first. */
+  @property({ noAccessor: true, attribute: false }) get active(): boolean {
+    return this.inUse;
+  }
+  set active(value: boolean) {
+    if (value === this.inUse) {
+      return;
+    }
+    this.inUse = value;
+    this.stopWatching();
+    this.observe();
+    this.refresh();
+    this.requestUpdate("active", !value);
+  }
   private transferred?: CSSResult;
   private text = "";
   private observer?: MutationObserver;
@@ -44,27 +63,29 @@ export class AcmeOverlayTheme extends AcmeTheme {
   protected get scopedStyles() {
     return this.transferred ? [...super.scopedStyles, this.transferred] : super.scopedStyles;
   }
-  private observe() {
+  /** Watches the path to the reference, and tells whether that path is new. */
+  private observe(): boolean {
     const reference = this.referenceElement;
-    if (!this.isConnected || !reference?.isConnected) {
-      return;
+    if (!this.inUse || !this.isConnected || !reference?.isConnected) {
+      return false;
     }
     const nodes: Node[] = [];
     for (let node: Node | null = reference; node; node = composedParent(node)) {
       nodes.push(node);
     }
     if (nodes.length === this.nodes.length && nodes.every((node, i) => node === this.nodes[i])) {
-      return;
+      return false;
     }
     this.stopWatching();
     this.nodes = nodes;
-    this.observer = new MutationObserver(() => {
+    this.observer = new MutationObserver((records) => {
       if (!reference.isConnected) {
         this.stopWatching();
         return;
       }
-      this.observe();
-      this.refresh();
+      if (this.observe() || records.some((record) => record.type === "attributes" || [...record.addedNodes, ...record.removedNodes].some(isStyleSheet))) {
+        this.refresh();
+      }
     });
     for (const node of nodes) {
       if (node.nodeType === 1) {
@@ -76,6 +97,7 @@ export class AcmeOverlayTheme extends AcmeTheme {
     this.window = reference.ownerDocument.defaultView ?? undefined;
     this.window?.addEventListener("resize", this.refresh);
     this.window?.document.addEventListener("load", this.refresh, true);
+    return true;
   }
   private stopWatching() {
     this.observer?.disconnect();
@@ -87,9 +109,20 @@ export class AcmeOverlayTheme extends AcmeTheme {
   }
   refresh = () => {
     const reference = this.referenceElement;
-    if (reference && !reference.isConnected) {
+    if (!this.inUse || (reference && !reference.isConnected)) {
       return;
     }
+    // From the outermost one inwards, because each closed overlay inherits from the ones around it.
+    for (const node of [...this.nodes].reverse()) {
+      if (node instanceof AcmeOverlayTheme && !node.inUse) {
+        node.read();
+      }
+    }
+    this.read();
+  };
+  /** Transfers the tokens that the reference has now. */
+  private read() {
+    const reference = this.referenceElement;
     const buffer = this.ownerDocument.createElement("span").style;
     if (reference) {
       const view = reference.ownerDocument.defaultView;
@@ -116,7 +149,7 @@ export class AcmeOverlayTheme extends AcmeTheme {
     this.text = text;
     this.transferred = text ? unsafeCSS(themeOverrideSelector + "{" + text + "}") : undefined;
     this.refreshScopedStyles();
-  };
+  }
   connectedCallback() {
     super.connectedCallback();
     this.observe();

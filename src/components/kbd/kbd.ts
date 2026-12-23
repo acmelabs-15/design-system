@@ -3,8 +3,7 @@ import { property } from "lit/decorators.js";
 import { AcmeTypographyElement } from "../../shared/typography-element";
 import { atomState } from "../../shared/atom-state";
 import { keyLabel } from "../../shared/key-labels";
-import { messageCatalogs } from "../../shared/messages";
-import { StoreSelector } from "../../shared/store-connection";
+import { MessageUpdates } from "../../shared/messages";
 import { kbdStructureCss } from "../../generated/components/kbd/kbd-structure.styles";
 
 /** A native key cap. Named keys are presentation, never shortcut registration.
@@ -39,8 +38,7 @@ export class AcmeKbd extends AcmeTypographyElement {
     this.authoredKeys = owned;
     this.requestUpdate("keys", previous);
   }
-  private readonly messages = new StoreSelector(this, () => messageCatalogs);
-  private readonly localeChanges = new StoreSelector(this, () => this.themeContext.scope.effective);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   attributeChangedCallback(name: string, previous: string | null, value: string | null): void {
     if (name === "keys") {
       try {

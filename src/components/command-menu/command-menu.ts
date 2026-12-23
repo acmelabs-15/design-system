@@ -12,7 +12,7 @@ import { commandContext, commandPartFor, isCommandBoundary, registerCommandBound
 import { rankCommands, type CommandMenuFilter, type SearchableCommand } from "../../shared/command-ranking";
 import { Places } from "../../shared/places";
 import { optionalString } from "../../shared/attributes";
-import { message, messageCatalogs } from "../../shared/messages";
+import { message, MessageUpdates } from "../../shared/messages";
 import type { DialogReason } from "../../shared/dialog-context";
 import type { AcmeDialog } from "../dialog/dialog";
 import type { AcmeInput } from "../input/input";
@@ -139,6 +139,8 @@ export class AcmeCommandMenu extends AcmeElement {
   private readonly ranked = createAtom(() => Object.freeze(rankCommands(this.entries.get(), this.query, this.filter)));
   private readonly visible = createAtom(() => this.ranked.get().map((entry) => entry.part));
   private readonly state = createAtom(() => ({ open: this.open, active: this.highlighted.get().part, visible: this.visible.get() }));
+  /** The items that a user can select, found once for each change and read by every item. */
+  private readonly selectable = createAtom(() => new Set(this.enabled()));
   private readonly owner: CommandOwner = {
     state: this.state,
     register: (part) => {
@@ -146,14 +148,13 @@ export class AcmeCommandMenu extends AcmeElement {
       return () => this.parts.set((parts) => parts.filter((p) => p !== part));
     },
     highlight: (part) => this.highlight(part),
-    canSelect: (part) => this.enabled().includes(part),
+    canSelect: (part) => this.selectable.get().has(part),
     select: (part) => this.select(part),
   };
   private readonly provider = new ContextProvider(this, { context: commandContext, initialValue: this.owner });
   private readonly updates = new StoreSelector(this, () => this.state);
   private readonly rankingUpdates = new StoreSelector(this, () => this.ranked);
-  private readonly localeUpdates = new StoreSelector(this, () => this.themeContext.scope.effective);
-  private readonly messageUpdates = new StoreSelector(this, () => messageCatalogs);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   private readonly participants = new ComposedParticipants(this, {
     owner: this.owner,
     parts: () => this.parts.get(),

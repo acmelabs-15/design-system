@@ -1,7 +1,7 @@
 import { property } from "lit/decorators.js";
 import { AcmeResponsiveElement } from "./responsive-element";
 import { atomState } from "./atom-state";
-import { copyResponsiveInput, parseResponsiveAttribute } from "./responsive-input";
+import { copyResponsiveInput, equalResponsiveInput, parseResponsiveAttribute } from "./responsive-input";
 import type { ResponsiveInput } from "./responsive";
 import { isAuthoredStyleScalar, isStyleScalar, type StyleInputKey, type StyleScalar } from "./style-input-schema";
 import { ResponsiveStyleRenderer } from "./style-renderer";
@@ -17,7 +17,7 @@ const attributes = { weight: "fontWeight", color: "color", "text-align": "textAl
 /** Shared text styling and clipping. Components retain their own native meaning and size vocabulary. */
 export abstract class AcmeTypographyElement extends AcmeResponsiveElement {
   static styles = [sharedCss, typographyCss];
-  @atomState() private textStyles: Readonly<Partial<Record<TypographyKey, ResponsiveInput<string | number>>>> = Object.freeze({});
+  @atomState(undefined, { compare: equalResponsiveInput }) private textStyles: Readonly<Partial<Record<TypographyKey, ResponsiveInput<string | number>>>> = Object.freeze({});
   @atomState() private clamp?: number;
   @atomState()
   @property({ type: Boolean, reflect: true, noAccessor: true })

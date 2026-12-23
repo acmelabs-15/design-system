@@ -2,9 +2,12 @@ import type { ReadonlyAtom } from "@tanstack/lit-store";
 import type { ReactiveController, ReactiveElement } from "lit";
 import type { AppearanceDefaults } from "./inherited-appearance";
 import { groupParticipant, groupParticipantChange, type GroupMemberController, type GroupEdges, type GroupMemberLayout } from "./group-member";
+import { cancelLayout, scheduleLayout, type LayoutStep } from "./layout-batch";
 
 type Options = { root(): HTMLElement | null; nodes(): readonly Node[]; defaults: ReadonlyAtom<AppearanceDefaults>; attached(): boolean; outline(): boolean; grow(): boolean };
 const noFrame: GroupEdges = Object.freeze({ top: false, right: false, bottom: false, left: false });
+/** The layout of a member that is neither joined nor grows. */
+const plain: GroupMemberLayout = Object.freeze({ joined: false, grow: false, vertical: false, rtl: false, first: true, last: true, overlap: 0, frame: noFrame });
 const pixels = (value: string) => Math.max(0, Number.parseFloat(value) || 0);
 const transparent = (color: string) => color === "transparent" || /^(?:rgba|hsla)\(.*,[\s]*0(?:\.0*)?\)$/.test(color) || /\/\s*0(?:\.0*)?\)$/.test(color);
 
@@ -17,7 +20,7 @@ export class GroupLayout implements ReactiveController {
   private targets = new Set<Element>();
   private root?: HTMLElement;
   private cleanup: (() => void)[] = [];
-  private frame?: { view: Window; id: number };
+  private view?: Window;
   private orderWarning = false;
   constructor(
     private host: ReactiveElement,
@@ -57,33 +60,38 @@ export class GroupLayout implements ReactiveController {
     }
   }
   schedule = (): void => {
-    if (!this.connected || this.frame) {
+    if (!this.connected) {
       return;
     }
     const view = this.host.ownerDocument.defaultView;
     if (!view) {
       return;
     }
-    this.frame = {
-      view,
-      id: view.requestAnimationFrame(() => {
-        this.frame = undefined;
-        this.measure();
-      }),
-    };
+    this.view = view;
+    scheduleLayout(view, this, () => this.measure());
   };
-  private measure(): void {
+  /** Reads the members and their borders, then writes their layouts. The outline then reads the boxes that they give. */
+  private measure(): LayoutStep | null {
     const root = this.root,
       view = this.host.ownerDocument.defaultView;
     if (!this.connected || !root || !view) {
-      return;
+      return null;
     }
     this.refresh();
-    const style = view.getComputedStyle(root),
-      vertical = style.flexDirection.startsWith("column"),
-      rtl = style.direction === "rtl";
     const joined = this.options.attached(),
       grow = this.options.grow(),
+      outline = joined && this.options.outline();
+    if (!joined && !grow) {
+      this.orderWarning = false;
+      return () => {
+        for (const member of this.participants) {
+          member.present(this, plain);
+        }
+      };
+    }
+    const style = view.getComputedStyle(root),
+      vertical = style.flexDirection.startsWith("column"),
+      rtl = style.direction === "rtl",
       runs: GroupMemberController[][] = [];
     let run: GroupMemberController[] = [];
     const close = () => {
@@ -92,7 +100,6 @@ export class GroupLayout implements ReactiveController {
       }
       run = [];
     };
-    const visible = new Set<GroupMemberController>();
     let reordered = false;
     for (const node of this.options.nodes()) {
       if (node.nodeType === 3) {
@@ -117,7 +124,6 @@ export class GroupLayout implements ReactiveController {
       if (css.order !== "0") {
         reordered = true;
       }
-      visible.add(member);
       run.push(member);
     }
     close();
@@ -125,11 +131,6 @@ export class GroupLayout implements ReactiveController {
       console.warn(this.host.localName, "Attached members use DOM order; CSS order is not supported.");
     }
     this.orderWarning = joined && reordered;
-    for (const member of this.participants) {
-      if (!visible.has(member)) {
-        member.present(this, { joined: false, grow: false, vertical, rtl, first: true, last: true, overlap: 0, frame: noFrame });
-      }
-    }
     const layouts = new Map<GroupMemberController, GroupMemberLayout>();
     for (const group of runs) {
       for (let index = 0; index < group.length; index++) {
@@ -137,11 +138,19 @@ export class GroupLayout implements ReactiveController {
           border = member.borders(),
           before = group[index - 1]?.borders();
         const overlap = joined && before ? Math.min(vertical ? before.bottom : rtl ? before.left : before.right, vertical ? border.top : rtl ? border.right : border.left) : 0;
-        const layout = { joined, grow, vertical, rtl, first: index === 0, last: index === group.length - 1, overlap, frame: member.layout.get()?.frame ?? noFrame };
-        member.present(this, layout);
-        layouts.set(member, layout);
+        // Without an outline no member keeps a frame. With one, the old frame stays until the boxes are read.
+        layouts.set(member, { joined, grow, vertical, rtl, first: index === 0, last: index === group.length - 1, overlap, frame: (outline && member.layout.get()?.frame) || noFrame });
       }
     }
+    return () => {
+      for (const member of this.participants) {
+        member.present(this, layouts.get(member) ?? plain);
+      }
+      return outline ? () => this.frames(view, layouts) : null;
+    };
+  }
+  /** Finds the members at the painted edges of the outline. */
+  private frames(view: Window, layouts: ReadonlyMap<GroupMemberController, GroupMemberLayout>): LayoutStep {
     const hostStyle = view.getComputedStyle(this.host),
       bounds = this.host.getBoundingClientRect();
     const scaleX = pixels(hostStyle.width) > 0 ? bounds.width / pixels(hostStyle.width) : 1,
@@ -154,9 +163,9 @@ export class GroupLayout implements ReactiveController {
       bottom: widths.bottom > 0 && !transparent(hostStyle.borderBottomColor),
       left: widths.left > 0 && !transparent(hostStyle.borderLeftColor),
     };
-    for (const [member, layout] of layouts) {
+    const framed = [...layouts].map(([member, layout]): [GroupMemberController, GroupMemberLayout] => {
       let frame = noFrame;
-      if (joined && this.options.outline() && member.surface) {
+      if (member.surface) {
         const rectangle = member.surface.getBoundingClientRect();
         frame = {
           top: painted.top && Math.abs(rectangle.top - inner.top) < 0.5 * scaleY,
@@ -165,8 +174,13 @@ export class GroupLayout implements ReactiveController {
           left: painted.left && Math.abs(rectangle.left - inner.left) < 0.5 * scaleX,
         };
       }
-      member.present(this, { ...layout, frame });
-    }
+      return [member, { ...layout, frame }];
+    });
+    return () => {
+      for (const [member, layout] of framed) {
+        member.present(this, layout);
+      }
+    };
   }
   hostConnected(): void {
     this.connected = true;
@@ -197,10 +211,8 @@ export class GroupLayout implements ReactiveController {
   }
   hostDisconnected(): void {
     this.connected = false;
-    if (this.frame) {
-      this.frame.view.cancelAnimationFrame(this.frame.id);
-      this.frame = undefined;
-    }
+    cancelLayout(this.view, this);
+    this.view = undefined;
     this.host.removeEventListener(groupParticipantChange, this.changed);
     this.host.removeEventListener("slotchange", this.changed);
     this.root?.removeEventListener("slotchange", this.changed);

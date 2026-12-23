@@ -5,8 +5,7 @@ import { sharedCss } from "../../base";
 import { AcmeSemanticElement } from "../../shared/semantic-element";
 import { stepContext, StepsBinding, type StepsPart } from "../../shared/steps-context";
 import { stepTriggerCss } from "../../generated/components/step-trigger/step-trigger.styles";
-import { message, messageCatalogs } from "../../shared/messages";
-import { StoreSelector } from "../../shared/store-connection";
+import { message, MessageUpdates } from "../../shared/messages";
 /** The native tab button for its enclosing Step.
  * @slot - The step label.
  * @slot indicator - Optional noninteractive indicator content.
@@ -16,8 +15,7 @@ import { StoreSelector } from "../../shared/store-connection";
  */
 export class AcmeStepTrigger extends AcmeSemanticElement {
   static styles = [sharedCss, stepTriggerCss];
-  private readonly localeUpdates = new StoreSelector(this, () => this.themeContext.scope.effective);
-  private readonly messageUpdates = new StoreSelector(this, () => messageCatalogs);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   private readonly item = createAtom<{ part?: StepsPart }>({});
   private readonly consumer = new ContextConsumer(this, {
     context: stepContext,
@@ -33,7 +31,9 @@ export class AcmeStepTrigger extends AcmeSemanticElement {
   private get button() {
     return this.renderRoot?.querySelector<HTMLButtonElement>("button") ?? undefined;
   }
-  private readonly binding = new StepsBinding(this, { kind: "trigger", value: () => this.key, disabled: () => this.item.get().part?.disabled() ?? true, target: () => this.button });
+  private readonly binding = new StepsBinding(this, { kind: "trigger", value: () => this.key, disabled: () => this.item.get().part?.disabled() ?? true, target: () => this.button }, () =>
+    this.item.get().part?.currentOwner(),
+  );
   private get disabled() {
     return !this.binding.current?.valid(this.key) || this.binding.record.disabled() || this.item.get().part?.currentOwner() !== this.binding.current;
   }

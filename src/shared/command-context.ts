@@ -1,5 +1,5 @@
 import { ContextConsumer, createContext } from "@lit/context";
-import { createAtom, type ReadonlyAtom } from "@tanstack/lit-store";
+import { createAtom, shallow, type ReadonlyAtom } from "@tanstack/lit-store";
 import type { ReactiveElement } from "lit";
 import { StoreSelector } from "./store-connection";
 
@@ -32,6 +32,8 @@ export class CommandBinding {
   readonly record: CommandPart;
   private release?: () => void;
   private readonly consumer: ContextConsumer<typeof commandContext, ReactiveElement>;
+  /** What the part shows of its menu. Only a change here renders it. */
+  readonly presentation: ReadonlyAtom<{ active: boolean; selectable: boolean }>;
   private readonly updates: StoreSelector<unknown>;
   constructor(
     private host: ReactiveElement,
@@ -52,8 +54,14 @@ export class CommandBinding {
         host.requestUpdate();
       },
     });
-    const state = createAtom(() => this.current?.state.get());
-    this.updates = new StoreSelector(host, () => state);
+    this.presentation = createAtom(
+      () => {
+        const owner = this.current;
+        return { active: owner?.state.get().active === this.record, selectable: !!owner?.canSelect(this.record) };
+      },
+      { compare: shallow },
+    );
+    this.updates = new StoreSelector(host, () => this.presentation);
     host.addController({
       hostDisconnected: () => {
         this.release?.();

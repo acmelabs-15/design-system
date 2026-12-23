@@ -123,6 +123,55 @@ try {
           console.log(engine, variant, orientation, "PASS");
         }
       }
+      // A moved tab: arrow keys and panels follow the new order, not the order of arrival.
+      await page.goto(server.url.href);
+      await page.locator("acme-tab button").first().waitFor();
+      await page.locator("acme-tabs").evaluate((tabs: AcmeTabs) => {
+        tabs.activation = "automatic";
+        const tab = Object.assign(document.createElement("acme-tab"), { value: "log", textContent: "Log" });
+        tabs.append(tab, Object.assign(document.createElement("acme-tab-panel"), { slot: "panels", value: "log", textContent: "Build log" }));
+      });
+      await page.locator("acme-tab button").nth(2).waitFor();
+      await page.locator("acme-tabs").evaluate((tabs: AcmeTabs) => tabs.prepend(tabs.querySelectorAll("acme-tab")[2]));
+      await page.locator("acme-tab button").nth(1).click();
+      const moved = [];
+      for (const key of ["ArrowLeft", "ArrowLeft", "ArrowRight", "ArrowRight"]) {
+        await page.keyboard.press(key);
+        moved.push(
+          await page.evaluate(() => ({
+            focused: document.activeElement?.closest("acme-tab")?.value,
+            panels: [...document.querySelectorAll("acme-tab-panel")].filter((panel) => panel.checkVisibility()).map((panel) => panel.value),
+          })),
+        );
+      }
+      assert.deepEqual(
+        moved,
+        ["log", "output", "log", "source"].map((value) => ({ focused: value, panels: [value] })),
+        `${engine}: arrow keys and panels must follow a moved tab`,
+      );
+      console.log(engine, "moved tab", "PASS");
+      // The content of a closed details returns with its old size, so no observer reports it.
+      const entries = await page.evaluate(async () => {
+        const frames = () =>
+          new Promise<void>((resolve) => {
+            requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+          });
+        const tabs = document.querySelector("acme-tabs")!,
+          details = document.createElement("details");
+        details.open = true;
+        tabs.replaceWith(details);
+        details.append(tabs);
+        await frames();
+        details.open = false;
+        await frames();
+        tabs.value = "output";
+        await frames();
+        details.open = true;
+        await frames();
+        return [...tabs.querySelectorAll("acme-tab")].filter((tab) => tab.shadowRoot!.querySelector("button")!.tabIndex === 0).map((tab) => tab.value);
+      });
+      assert.deepEqual(entries, ["output"], `${engine}: a closed details keeps the tab entry of its Tabs`);
+      console.log(engine, "closed details", "PASS");
       assert.deepEqual(errors, []);
     } finally {
       await browser.close();

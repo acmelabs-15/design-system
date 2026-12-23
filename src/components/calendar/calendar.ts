@@ -14,7 +14,7 @@ import { deepActiveElement, composedContains } from "../../shared/composed-tree"
 import { DateFormatter, toCalendarDate, startOfMonth, getDayOfWeek, today, getLocalTimeZone, type CalendarDate } from "../../shared/date";
 import { calendarEndpoint, calendarEdit, calendarGrid, calendarValue, calendarSnapshot, type CalendarValue, type CalendarMode, type CalendarPreset } from "../../shared/calendar-value";
 import { optionalString } from "../../shared/attributes";
-import { message, messageCatalogs } from "../../shared/messages";
+import { message, MessageUpdates } from "../../shared/messages";
 import { createInheritedAppearance } from "../../shared/inherited-appearance";
 import { GroupMemberController, groupMemberStyles } from "../../shared/group-member";
 import { sharedCss, boolish } from "../../base";
@@ -238,8 +238,7 @@ export class AcmeCalendar extends AcmeFormElement<CalendarValue> {
   private surface?: HTMLDialogElement;
   private restoreFocus = true;
   private focusPending = false;
-  private readonly themeChanges = new StoreSelector(this, () => this.themeContext.scope.effective);
-  private readonly catalogChanges = new StoreSelector(this, () => messageCatalogs);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   private get zone() {
     return this.timeZone ?? getLocalTimeZone();
   }

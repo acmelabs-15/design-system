@@ -1,5 +1,5 @@
 import { ContextConsumer, createContext } from "@lit/context";
-import { createAtom, type ReadonlyAtom } from "@tanstack/lit-store";
+import { createAtom, shallow, type ReadonlyAtom } from "@tanstack/lit-store";
 import type { ReactiveElement } from "lit";
 import { StoreSelector } from "./store-connection";
 
@@ -24,6 +24,14 @@ export class TimelineBinding {
   private release?: () => void;
   private consumer: ContextConsumer<typeof timelineContext, ReactiveElement>;
   private updates: StoreSelector<unknown>;
+  /** What the member shows of the Timeline. Only a change here renders it. */
+  readonly shows = createAtom(
+    () => {
+      const view = this.current?.view.get();
+      return { orientation: view?.orientation ?? "vertical", last: !view || view.members.at(-1) === this.record };
+    },
+    { compare: shallow },
+  );
   constructor(private host: ReactiveElement) {
     this.record = { host, currentOwner: () => this.current, reconnect: () => this.reconnect() };
     members.set(host, this.record);
@@ -39,8 +47,7 @@ export class TimelineBinding {
         this.release = owner.register(this.record);
       },
     });
-    const view = createAtom(() => this.current?.view.get());
-    this.updates = new StoreSelector(host, () => view);
+    this.updates = new StoreSelector(host, () => this.shows);
     host.addController({
       hostDisconnected: () => {
         this.release?.();

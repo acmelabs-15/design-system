@@ -25,13 +25,16 @@ export type NativeFormOptions<Value, Extra> = Readonly<{
   normalize(value: Value): Value;
   normalizeDefault?(value: Value): Value;
   extra?(): Extra;
+  /** Readies the extra values once for each pass, for work whose result must not outlive the pass. */
+  prepare?(extra: Extra): Extra;
   serialize(state: NativeFormState<Value>, extra: Extra): NativeFormValue;
   participates?(state: NativeFormState<Value>, extra: Extra): boolean;
   changed?(reason: FormUpdateReason): void;
   restoration?(state: NativeFormState<Value>, extra: Extra): NativeFormValue;
   restore?(value: string | File | FormData, mode: "restore" | "autocomplete"): Value;
   validate?(state: NativeFormState<Value>, extra: Extra): NativeFormValidation;
-  target?(): HTMLElement | undefined;
+  /** A pass gives its extra values. Outside a pass there are none. */
+  target?(extra?: Extra): HTMLElement | undefined;
   synchronize?(state: NativeFormState<Value>, extra: Extra, reason: FormUpdateReason): void;
 }>;
 
@@ -186,7 +189,8 @@ export class NativeFormController<Value, Extra = undefined> implements ReactiveC
     try {
       do {
         this.pendingSync = false;
-        const { state, extra, context } = this.tracked.get();
+        const { state, extra: current, context } = this.tracked.get();
+        const extra = this.options.prepare ? this.options.prepare(current) : current;
         this.options.synchronize?.(context.disabled ? { ...state, disabled: true } : state, extra, reason);
         if (this.pendingSync) {
           continue;
@@ -199,7 +203,7 @@ export class NativeFormController<Value, Extra = undefined> implements ReactiveC
         const value = this.options.serialize(state, extra);
         this.internals.setFormValue(value, this.options.restoration ? this.options.restoration(state, extra) : value);
         const validation = state.customValidity ? { flags: { customError: true }, message: state.customValidity } : (this.options.validate?.(state, extra) ?? { flags: {}, message: "" });
-        this.internals.setValidity(validation.flags, validation.message, Object.values(validation.flags).some(Boolean) ? this.options.target?.() : undefined);
+        this.internals.setValidity(validation.flags, validation.message, Object.values(validation.flags).some(Boolean) ? this.options.target?.(extra) : undefined);
       } while (this.pendingSync);
     } finally {
       this.syncing = false;

@@ -8,7 +8,7 @@ import { toastViewportCss } from "../../generated/components/toast-viewport/toas
 import { atomState } from "../../shared/atom-state";
 import { ComposedParticipants } from "../../shared/composed-participants";
 import { composedContains, deepActiveElement } from "../../shared/composed-tree";
-import { message, messageCatalogs } from "../../shared/messages";
+import { message, MessageUpdates } from "../../shared/messages";
 import { AcmeSemanticElement } from "../../shared/semantic-element";
 import { StoreSelector } from "../../shared/store-connection";
 import { type ToastGeometry, type ToastOwner, type ToastPart, type ToastPlacement, type ToastView, toastContext, toastPartFor } from "../../shared/toast-context";
@@ -126,7 +126,7 @@ export class AcmeToastViewport extends AcmeSemanticElement {
   private readonly provider = new ContextProvider(this, { context: toastContext, initialValue: this.owner });
   private readonly updates = new StoreSelector(this, () => this.view);
   private readonly entryUpdates = new StoreSelector(this, () => this.runtime?.entries);
-  private readonly messages = new StoreSelector(this, () => messageCatalogs);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   private readonly participants = new ComposedParticipants(this, {
     owner: this.owner,
     parts: () => this.parts.get(),
@@ -377,7 +377,7 @@ export class AcmeToastViewport extends AcmeSemanticElement {
   render() {
     const view = this.view.get(),
       entries = view.active ? (this.runtime?.entries.get() ?? []) : [];
-    return html`<div part="root"><acme-overlay-theme density="normal" .source=${this.themeContext.scope.effective} .reference=${this}><div part="viewport" popover="manual" tabindex="-1" data-placement=${this.placement} data-expanded=${String(view.expanded)} @pointerenter=${(
+    return html`<div part="root"><acme-overlay-theme density="normal" .source=${this.themeContext.scope.effective} .active=${entries.length > 0} .reference=${this}><div part="viewport" popover="manual" tabindex="-1" data-placement=${this.placement} data-expanded=${String(view.expanded)} @pointerenter=${(
       event: PointerEvent,
     ) => {
       if (event.pointerType !== "touch") {

@@ -10,8 +10,7 @@ import { optionalString } from "../../shared/attributes";
 import { Interaction } from "../../shared/interaction";
 import { SpringValue } from "../../shared/spring-value";
 import { readMotionSpring } from "../../shared/motion-spring";
-import { message, messageCatalogs } from "../../shared/messages";
-import { StoreSelector } from "../../shared/store-connection";
+import { message, MessageUpdates } from "../../shared/messages";
 import { sliderStructureCss } from "../../generated/components/slider/slider-structure.styles";
 import { sliderBounds, sliderConfigurationValid, sliderMove, sliderNormalize, sliderSnapshot, sameSliderValues, type SliderConfiguration } from "./slider-values";
 
@@ -54,8 +53,7 @@ export class AcmeSlider extends AcmeFormElement<readonly number[], Configuration
   private readonly controls: HTMLInputElement[] = [];
   private readonly interactions: Interaction[] = [];
   private readonly constraint = this.ownerDocument.createElement("input");
-  private readonly messages = new StoreSelector(this, () => messageCatalogs);
-  private readonly localeUpdates = new StoreSelector(this, () => this.themeContext.scope.effective);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   private readonly indicator = new SpringValue(
     this,
     () => (this.focused >= 0 || this.gesture ? 1 : 0),
@@ -218,8 +216,8 @@ export class AcmeSlider extends AcmeFormElement<readonly number[], Configuration
         input.setAttribute("aria-orientation", config.orientation);
         const ownName = this.thumbLabels[index] || (state.value.length === 1 ? this.ariaLabel : null);
         input.setAttribute("aria-label", ownName || this.thumbName(index));
-        input.ariaLabelledByElements = state.value.length === 1 && !ownName ? (this.ariaLabelledByElements ?? [...(super.semanticDefaults.labelledByElements ?? [])]) : null;
-        input.ariaDescribedByElements = [...(super.semanticDefaults.describedByElements ?? []), ...(this.ariaDescribedByElements ?? [])];
+        input.ariaLabelledByElements = state.value.length === 1 && !ownName ? (this.semanticReferences("aria-labelledby") ?? [...(super.semanticDefaults.labelledByElements ?? [])]) : null;
+        input.ariaDescribedByElements = [...(super.semanticDefaults.describedByElements ?? []), ...(this.semanticReferences("aria-describedby") ?? [])];
       }
     },
     validate: (state, config) => this.validation(state.value, config),

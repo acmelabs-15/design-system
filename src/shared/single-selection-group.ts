@@ -4,10 +4,11 @@ import { sharedCss } from "../base";
 import { AcmeFormElement, nativeValidation } from "./native-form-element";
 import { NativeFormController } from "./native-form";
 import { StoreSelector } from "./store-connection";
-import { SelectionRegistry, selectionOrder, type SelectionOwner, type SelectionMember } from "./selection-member";
+import { SelectionRegistry, type SelectionOwner, type SelectionMember } from "./selection-member";
+import { composedOrder } from "./composed-tree";
 import { RadioNavigation } from "./radio-navigation";
 import { optionalString } from "./attributes";
-import { message, messageCatalogs } from "./messages";
+import { message, MessageUpdates } from "./messages";
 
 type Members = readonly SelectionMember[];
 const valueOf = (value: string | undefined) => {
@@ -37,7 +38,7 @@ export abstract class AcmeSingleSelectionGroup extends AcmeFormElement<string | 
     return this.registry.members.get();
   }
   private readonly constraint = this.ownerDocument.createElement("input");
-  private readonly messages = new StoreSelector(this, () => messageCatalogs);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   private readonly context = createAtom(() => Object.freeze({ disabled: this.nativeForm.effectiveDisabled, invalid: false, size: this.collectionSize }), {
     compare: (a, b) => a.disabled === b.disabled && a.size === b.size,
   });
@@ -66,6 +67,7 @@ export abstract class AcmeSingleSelectionGroup extends AcmeFormElement<string | 
       }
       return this.members;
     },
+    prepare: composedOrder,
     serialize: (state, members) => (state.value !== undefined && members.some((member) => member.value() === state.value && !member.disabled()) ? state.value : null),
     restoration: (state) => JSON.stringify({ value: state.value ?? null }),
     restore: (value) => {
@@ -79,7 +81,7 @@ export abstract class AcmeSingleSelectionGroup extends AcmeFormElement<string | 
         return undefined;
       }
     },
-    target: () => this.navigation?.target() ?? this.semanticTarget,
+    target: (members) => this.navigation?.target(members) ?? this.semanticTarget,
     synchronize: (state, members) => {
       for (const member of members) {
         member.synchronize();
@@ -89,7 +91,7 @@ export abstract class AcmeSingleSelectionGroup extends AcmeFormElement<string | 
       this.constraint.required = state.required || members.some((member) => member.required());
       this.constraint.checked = state.value !== undefined && members.some((member) => member.value() === state.value);
       this.constraint.disabled = state.disabled || state.platformDisabled;
-      this.navigation?.synchronize();
+      this.navigation?.synchronize(members);
     },
     validate: (state, members) => {
       if (state.disabled || state.platformDisabled) {
@@ -99,7 +101,7 @@ export abstract class AcmeSingleSelectionGroup extends AcmeFormElement<string | 
       if (values.some((value) => !value) || new Set(values).size !== values.length) {
         return { flags: { customError: true }, message: message(this.themeContext.scope.effective.get().locale, "radioGroup.values", "Each option needs a unique nonempty value.") };
       }
-      for (const member of [...members].sort(selectionOrder)) {
+      for (const member of members) {
         if (member.disabled()) {
           continue;
         }

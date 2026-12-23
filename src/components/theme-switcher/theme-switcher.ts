@@ -3,8 +3,7 @@ import { property } from "lit/decorators.js";
 import { sharedCss } from "../../base";
 import { AcmeSemanticElement } from "../../shared/semantic-element";
 import { atomState } from "../../shared/atom-state";
-import { StoreSelector } from "../../shared/store-connection";
-import { message, messageCatalogs } from "../../shared/messages";
+import { message, MessageUpdates } from "../../shared/messages";
 import { optionalString } from "../../shared/attributes";
 import type { ThemeAppearance } from "../../shared/theme-scope";
 import { themeSwitcherStructureCss } from "../../generated/components/theme-switcher/theme-switcher-structure.styles";
@@ -44,8 +43,7 @@ export class AcmeThemeSwitcher extends AcmeSemanticElement {
     this.requestUpdate("size", old);
   }
   @atomState() @property({ type: Boolean, noAccessor: true }) disabled = false;
-  private readonly messages = new StoreSelector(this, () => messageCatalogs);
-  private readonly themeUpdates = new StoreSelector(this, () => this.themeContext.scope.effective);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   private text(key: string, fallback: string) {
     return message(this.themeContext.scope.effective.get().locale, "themeSwitcher." + key, fallback);
   }

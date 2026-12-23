@@ -1,3 +1,4 @@
+import { createAtom, shallow } from "@tanstack/lit-store";
 import { html } from "lit";
 import { property } from "lit/decorators.js";
 import { repeat } from "lit/directives/repeat.js";
@@ -110,11 +111,35 @@ export class AcmeCombobox extends AcmeOptionControl {
     this.active = this.enabled[0];
     this.dispatchEvent(new CustomEvent("acme-input", { bubbles: true, composed: true, detail: { value: this.inputValue } }));
   }
+  private get available(): readonly OptionPart[] {
+    return super.visibleOptions.filter((part) => part.host.parentNode === this);
+  }
+  private readonly candidates = createAtom(() => this.available, { compare: shallow });
+  /** One ranking for each change of the query, the filter or the options. An error stays with its ranking, because an atom throws only once. */
+  private readonly ranking = createAtom((): { available: readonly OptionPart[]; ranked: readonly OptionPart[] } | { available: readonly OptionPart[]; error: unknown } => {
+    const available = this.candidates.get();
+    try {
+      return { available, ranked: this.rank(available) };
+    } catch (error) {
+      return { available, error };
+    }
+  });
   protected get visibleOptions(): readonly OptionPart[] {
-    const available = super.visibleOptions.filter((part) => part.host.parentNode === this);
+    const available = this.available;
     if (!this.filtering) {
       return available;
     }
+    const ranking = this.ranking.get();
+    // An option can hide or move before the owner hears of it.
+    if (!shallow(ranking.available, available)) {
+      return this.rank(available);
+    }
+    if ("error" in ranking) {
+      throw ranking.error;
+    }
+    return ranking.ranked;
+  }
+  private rank(available: readonly OptionPart[]): readonly OptionPart[] {
     const options = available.map((part) => part.host as AcmeOption);
     const ranked = this.filter
       ? this.filter(Object.freeze(options), this.queryValue)

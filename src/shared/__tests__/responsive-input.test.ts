@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { runInNewContext } from "node:vm";
-import { copyResponsiveInput, parseResponsiveAttribute } from "../responsive-input";
+import { copyResponsiveInput, equalResponsiveInput, parseResponsiveAttribute } from "../responsive-input";
 
 const scalar = (value: unknown): value is string | number =>
   (typeof value === "number" && [0, 0.5, 2, 4].includes(value)) || (typeof value === "string" && ["4px", "var(--gap)", "[main] 1fr [end]", "none"].includes(value));
@@ -87,5 +87,54 @@ describe("responsive authored snapshots", () => {
     expect(Object.isFrozen(success.value)).toBe(true);
     expect(Object.isFrozen(failed)).toBe(true);
     expect(Object.isFrozen(failed.diagnostic)).toBe(true);
+  });
+});
+
+describe("equal responsive values", () => {
+  test.each([
+    [2, 2],
+    ["4px", "4px"],
+    [undefined, undefined],
+    [
+      [0, null, 4],
+      [0, null, 4],
+    ],
+    [
+      { compact: 2, expanded: 4 },
+      { compact: 2, expanded: 4 },
+    ],
+  ])("equal content is equal: %j", (previous, next) => {
+    expect(equalResponsiveInput(previous, next)).toBe(true);
+  });
+
+  test.each([
+    [2, "2"],
+    [2, [2]],
+    [undefined, {}],
+    [[2], { 0: 2 }],
+    [
+      [2, 4],
+      [2, 4, 4],
+    ],
+    [
+      [2, 4],
+      [4, 2],
+    ],
+    [{ compact: 2 }, { compact: 4 }],
+    [{ compact: 2 }, { medium: 2 }],
+    [{ compact: 2 }, { compact: 2, expanded: 4 }],
+    [
+      { compact: 2, expanded: 4 },
+      { expanded: 4, compact: 2 },
+    ],
+  ])("different content or order is not equal: %j and %j", (previous, next) => {
+    expect(equalResponsiveInput(previous, next)).toBe(false);
+  });
+
+  test("a skipped position is compared with the value at the same position", () => {
+    const skipped: number[] = [];
+    skipped[1] = 4;
+    expect(equalResponsiveInput(skipped, [2, 4])).toBe(false);
+    expect(equalResponsiveInput(skipped, [undefined, 4])).toBe(true);
   });
 });

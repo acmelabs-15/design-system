@@ -7,7 +7,7 @@ import { atomState } from "../../shared/atom-state";
 import { optionalString } from "../../shared/attributes";
 import { chartDefinition } from "../../shared/chart-definition";
 import { ChartSurface } from "../../shared/chart-surface";
-import { message, messageCatalogs } from "../../shared/messages";
+import { message, MessageUpdates } from "../../shared/messages";
 import { StoreSelector } from "../../shared/store-connection";
 /** Compact measured values. Omitted label makes the graphic decorative.
  * @csspart root - Sparkline container.
@@ -68,7 +68,7 @@ export class AcmeSparkline extends AcmeElement {
     }),
   );
   private readonly updates = new StoreSelector(this, () => this.prepared);
-  private readonly messages = new StoreSelector(this, () => messageCatalogs);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   private readonly plot = new ChartSurface(
     this,
     () => this.renderRoot?.querySelector<HTMLElement>("[part=root]") ?? undefined,

@@ -5,11 +5,10 @@ import { meterCss } from "../../generated/components/meter/meter.styles";
 import { atomState } from "../../shared/atom-state";
 import { numberAttribute, optionalString } from "../../shared/attributes";
 import { type MeterSize, meterArcs, resolveMeter } from "../../shared/measurement";
-import { message, messageCatalogs } from "../../shared/messages";
+import { message, MessageUpdates } from "../../shared/messages";
 import { readMotionSpring } from "../../shared/motion-spring";
 import { AcmeSemanticElement } from "../../shared/semantic-element";
 import { SpringValue } from "../../shared/spring-value";
-import { StoreSelector } from "../../shared/store-connection";
 
 export type { MeterSize } from "../../shared/measurement";
 /** Circular measurement with native meter semantics only when a value is known.
@@ -54,8 +53,7 @@ export class AcmeMeter extends AcmeSemanticElement {
     },
     () => readMotionSpring(this, "standard", "spatial", "default"),
   );
-  private readonly localeUpdates = new StoreSelector(this, () => this.themeContext.scope.effective);
-  private readonly messageUpdates = new StoreSelector(this, () => messageCatalogs);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   private diagnostic = "";
   protected get semanticTarget() {
     return this.renderRoot?.querySelector<HTMLElement>("[data-semantic]") ?? undefined;

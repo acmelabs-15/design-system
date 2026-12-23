@@ -12,7 +12,7 @@ import { atomState } from "../../shared/atom-state";
 import { StoreSelector } from "../../shared/store-connection";
 import { highlighter, langOf } from "../../shared/highlight";
 import { RootStyles } from "../../shared/root-styles";
-import { message, messageCatalogs } from "../../shared/messages";
+import { message, MessageUpdates } from "../../shared/messages";
 import { markdownStructureCss } from "../../generated/components/markdown/markdown-structure.styles";
 import { markdownLightCss } from "../../generated/components/markdown/markdown-light.styles";
 
@@ -37,7 +37,7 @@ export class AcmeMarkdown extends AcmeElement {
   private readonly outputSlot = this.ownerDocument.createElement("slot");
   private readonly prose = this.ownerDocument.createElement("div");
   private readonly lightStyles = new RootStyles(this, [markdownLightCss]);
-  private readonly messages = new StoreSelector(this, () => messageCatalogs);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   @atomState() private fragmentPrefix = this.identity;
   private readonly parsed = createAtom(() => {
     try {

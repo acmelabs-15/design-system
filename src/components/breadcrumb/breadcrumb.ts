@@ -25,8 +25,6 @@ export class AcmeBreadcrumb extends AcmeElement {
     }
   }
   render() {
-    const members = this.binding.current?.members.get(),
-      last = members?.at(-1) === this.binding.record;
     return html`<li part="item">${
       this.href
         ? html`<a part="link" href=${this.disabled ? nothing : this.href} role=${this.disabled ? "link" : nothing} target=${this.target || nothing} rel=${this.rel || nothing} aria-current=${this.current ? "page" : nothing} aria-disabled=${this.disabled ? "true" : nothing} @click=${(
@@ -37,7 +35,7 @@ export class AcmeBreadcrumb extends AcmeElement {
             }
           }}><slot></slot></a>`
         : html`<span part="link" aria-current=${this.current ? "page" : nothing} aria-disabled=${this.disabled ? "true" : nothing}><slot></slot></span>`
-    }<span part="separator" aria-hidden="true" ?hidden=${last || !members}><slot name="separator"><acme-chevron-right-icon size="16px"></acme-chevron-right-icon></slot></span></li>`;
+    }<span part="separator" aria-hidden="true" ?hidden=${this.binding.last.get()}><slot name="separator"><acme-chevron-right-icon size="16px"></acme-chevron-right-icon></slot></span></li>`;
   }
 }
 declare global {

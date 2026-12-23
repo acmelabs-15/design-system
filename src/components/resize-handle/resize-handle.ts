@@ -1,4 +1,4 @@
-import { message, messageCatalogs } from "../../shared/messages";
+import { message, MessageUpdates } from "../../shared/messages";
 import { createAtom } from "@tanstack/lit-store";
 import { StoreSelector } from "../../shared/store-connection";
 import { html } from "lit";
@@ -57,8 +57,7 @@ export class AcmeResizeHandle extends AcmeSemanticElement {
   });
   private readonly naming = createAtom(() => ({ label: this.info?.before?.host.ariaLabel, labels: this.info?.before?.host.ariaLabelledByElements }));
   private readonly namingUpdates = new StoreSelector(this, () => this.naming);
-  private readonly localeUpdates = new StoreSelector(this, () => this.themeContext.scope.effective);
-  private readonly messageUpdates = new StoreSelector(this, () => messageCatalogs);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   private shareFormatter?: { locale: string; value: Intl.NumberFormat };
   private valueText() {
     const locale = this.themeContext.scope.effective.get().locale ?? "en-US";

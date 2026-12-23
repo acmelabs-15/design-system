@@ -3,6 +3,7 @@ import { html, nothing } from "lit";
 import { property, query } from "lit/decorators.js";
 import { AcmeElement, sharedCss } from "../../base";
 import { atomState } from "../../shared/atom-state";
+import { cancelLayout, scheduleLayout } from "../../shared/layout-batch";
 import { middleTruncateCss } from "../../generated/components/middle-truncate/middle-truncate.styles";
 
 /** Graphemes, so a cut never splits a surrogate pair or a combining sequence. */
@@ -107,40 +108,6 @@ const offsetsIn = (el: Node, range: Range): { start: number; end: number } | nul
   }
 };
 
-/** Resize work is batched per frame: every instance reads its width first, then every instance measures, so no read follows a write. */
-type Batch = { pending: Map<object, () => (() => void) | null>; frame?: number };
-const batches = new WeakMap<Window, Batch>();
-const schedule = (view: Window, key: object, read: () => (() => void) | null) => {
-  let batch = batches.get(view);
-  if (!batch) {
-    batch = { pending: new Map() };
-    batches.set(view, batch);
-  }
-  batch.pending.set(key, read);
-  if (batch.frame !== undefined) {
-    return;
-  }
-  batch.frame = view.requestAnimationFrame(() => {
-    batch.frame = undefined;
-    const reads = [...batch.pending.values()];
-    batch.pending.clear();
-    for (const measure of reads.map((read) => read())) {
-      measure?.();
-    }
-  });
-};
-const unschedule = (view: Window | undefined, key: object) => {
-  const batch = view && batches.get(view);
-  if (!batch) {
-    return;
-  }
-  batch.pending.delete(key);
-  if (!batch.pending.size && batch.frame !== undefined) {
-    view!.cancelAnimationFrame(batch.frame);
-    batch.frame = undefined;
-  }
-};
-
 /**
  * Middle truncate: keeps the head and the tail of `value` around one ellipsis glyph, cut to the
  * width of the container (a resize or a font load re-measures). The root is an inline grid: a
@@ -165,7 +132,6 @@ export class AcmeMiddleTruncate extends AcmeElement {
   private widths = new Map<string, number>();
   private cacheKey = "";
   private last: { avail: number; typography: string; value: string } | null = null;
-  private readonly key = {};
 
   connectedCallback() {
     super.connectedCallback();
@@ -190,7 +156,7 @@ export class AcmeMiddleTruncate extends AcmeElement {
     this.ro = undefined;
     this.view?.removeEventListener("resize", this.queue);
     this.fonts?.removeEventListener?.("loadingdone", this.fontsChanged);
-    unschedule(this.view, this.key);
+    cancelLayout(this.view, this);
     this.view = undefined;
     this.fonts = undefined;
   }
@@ -220,7 +186,7 @@ export class AcmeMiddleTruncate extends AcmeElement {
     if (!this.view || !this.isConnected) {
       return;
     }
-    schedule(this.view, this.key, () => {
+    scheduleLayout(this.view, this, () => {
       const r = this.read();
       return r === null ? null : () => this.measure(r);
     });

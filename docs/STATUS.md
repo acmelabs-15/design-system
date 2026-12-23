@@ -1,16 +1,18 @@
 # Project status
 
-Updated 2026-12-22. This file is the sole current handoff for the repository.
+Updated 2026-12-23. This file is the sole current handoff for the repository.
 
 ## Current work
 
-On 2026-12-22 Peter selects brain as the only workflow plugin ([DEC-171](decisions/DEC-171-brain-only-workflow.md)). The settings, the agent instructions and the maintainer workflow specification follow it.
+No plan is active. The component performance work is built, reviewed and verified in [pull request 33](https://github.com/acmelabs-15/design-system/pull/33): one added, changed or removed component makes only the affected components work. [Research 25](research/25-component-performance.md#result-2026-12-23) holds the numbers and the behavior that a release note must name. The [plan](../tasks/done/component-performance/plan.md) and its [tasks](../tasks/done/component-performance/todo.md) are archived.
 
-Peter asked on 2026-12-19 for much faster CI. The [plan](../tasks/plan.md) and [tasks](../tasks/todo.md) hold the parts. Parallel jobs, the build cache, checks without Firefox and shared checks without repeated builds are merged ([pull request 17](https://github.com/acmelabs-15/design-system/pull/17)); a ruleset requires `verify` for main. So is the move to Bun 1.5 ([decision 0118](decisions/0118-bun-build.md), [pull request 18](https://github.com/acmelabs-15/design-system/pull/18)). The reuse of job results ([decision 0119](decisions/0119-reuse-job-results.md), [pull request 19](https://github.com/acmelabs-15/design-system/pull/19)) is merged too. The publish job uploads packages in the order of their dependencies ([pull request 21](https://github.com/acmelabs-15/design-system/pull/21)), a tag reuses the results of its commit ([pull request 23](https://github.com/acmelabs-15/design-system/pull/23)), and the site deploys by itself after a release ([decision 0120](decisions/0120-site-follows-npm.md)). All parts are complete. [Release 0.3.5](releases/0.3.5.md) is published, with the fixes of Checkbox Card and Radio Card.
+[Release 0.3.5](releases/0.3.5.md) is the latest release. It does not contain this work.
+
+Brain is the only workflow plugin since 2026-12-22 ([DEC-171](decisions/DEC-171-brain-only-workflow.md)). On the same day Peter stopped the move of these records to brain's current layout ([pull request 32](https://github.com/acmelabs-15/design-system/pull/32), closed). The records stay in this layout until Peter decides otherwise. `brain plan` and `brain status` cannot read it.
 
 ## Next step
 
-Peter starts `/brain:setup-brain` to move this workspace to brain's current layout. After that, the component performance work continues on the local branch `claude/component-performance`; its plan waits for his approval.
+Peter decides on a release with the performance work.
 
 ## Red checks
 
@@ -18,10 +20,13 @@ None. The dependency audit passes with reviewed exceptions for `tar`, `http-cach
 
 ## Working tree
 
+The worktree `design-system-performance` holds the branch of the component performance work. The worktrees `design-system-performance-1` and `design-system-performance-2` beside it belong to its building agents. No agent works there now. They and the local branches `build/T12`, `build/T16` to `build/T19` and `build/review` can go after the merge. The ignored folder `.artifacts/component-performance` of the first worktree holds the working notes and the probe scripts of the audit.
+
 The uncommitted changes that stood in the main checkout since 2026-10-22 are saved on the local branch `backup/main-checkout-2026-12-22`. Peter decides what to keep.
 
 ## Pending for Peter
 
+- Whether a release carries the component performance work, and with which version number.
 - On 2026-10-27 Peter asks that questions use the `ask-user-question:ask-user-question` skill. [AGENTS.md](../AGENTS.md) still names `brain:ask-user-question`; changing that file is his decision.
 - On 2026-10-27, with Peter's approval, `Bash(gh release:*)` moves from `deny` to `ask` in his global `~/.claude/settings.json`, so each `gh release` command now asks first.
 
@@ -36,6 +41,8 @@ These maintenance issues do not become resolved merely because later checks pass
 - [Dependency disposition review](../.scratch/maintenance/issues/004-advisory-review-deadline.md): the next review is due 2027-01-20.
 - [Bun lockfile entries for bundled dependencies](../.scratch/maintenance/issues/006-bun-bundled-dependency-lock.md): Bun records versions it never installs; revisit with issue 004.
 - [Build folder in the published manifest](../.scratch/maintenance/issues/008-build-path-in-package.md): harmless for consumers; a fix changes published bytes.
+- [Dialog from a Menu Item in Safari](../.scratch/maintenance/issues/016-dialog-from-a-menu-item-in-safari.md) keeps old colors after a change of the Theme, and [older walks over the page](../.scratch/maintenance/issues/017-walks-and-form-control-names.md) can loop in a form with special control names. Release 0.3.5 has both.
+- [Late name and description references](../.scratch/maintenance/issues/011-late-name-references.md), [Field label and help text](../.scratch/maintenance/issues/012-field-label-and-help.md), [styleInputs without effect](../.scratch/maintenance/issues/013-style-inputs-without-effect.md) and [performance findings outside the plan](../.scratch/maintenance/issues/014-performance-work-not-planned.md): found by the audit of 2026-12-22.
 
 ## Runtime and authorization
 
@@ -49,7 +56,7 @@ The verified local browser runtime is:
 
 These paths are machine-specific. Verify them before use. The [verification guide](agents/verification.md) owns check policy and dependency order.
 
-Peter's 2026-10-27 approvals covered release 0.3.3 only: its local work, the held-Pages publication order and the final records PR. They grant nothing for any other publication. On 2026-12-19 he approved the CI work of tasks 1 to 4 and task 6. On 2026-12-19 he also approved release 0.3.4 and pull request 21. That approval covers no other publication. On 2026-12-19 he approved release 0.3.5, which he published with the tag, and the workflow change that ends the manual pause of the site. On 2026-12-19 he approved the fix of the audit findings as a pull request; it changes no package and needs no release.
+Peter's 2026-10-27 approvals covered release 0.3.3 only: its local work, the held-Pages publication order and the final records PR. They grant nothing for any other publication. On 2026-12-19 he approved the CI work of tasks 1 to 4 and task 6. On 2026-12-19 he also approved release 0.3.4 and pull request 21. That approval covers no other publication. On 2026-12-19 he approved release 0.3.5, which he published with the tag, and the workflow change that ends the manual pause of the site. On 2026-12-19 he approved the fix of the audit findings as a pull request; it changes no package and needs no release. On 2026-12-22 he approved the component performance plan with local commits and two extra worktrees, without a push. On the same day Peter allowed the main session to clear a later checkpoint itself when every item passes in a fresh run; the [plan](../tasks/done/component-performance/plan.md#decisions) holds the rule. On 2026-12-23 Peter approved the push of that work and one pull request, without its merge.
 
 ## Product checkpoint
 

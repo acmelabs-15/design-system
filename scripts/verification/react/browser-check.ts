@@ -11,6 +11,7 @@ declare const window: Window &
     originalChild: Element | null;
     retained: HTMLElement;
     refCounts: () => { attached: number; cleaned: number };
+    updates: string[];
   };
 import assert from "node:assert/strict";
 import { browserEngines } from "../engines";
@@ -240,6 +241,37 @@ try {
         window.retained.dispatchEvent(new CustomEvent("acme-input", { detail: { value: "late" } }));
       });
       assert.equal(await page.evaluate(() => window.events()), 0);
+    });
+    await check("new equal values update no Box, Text or Simple Grid", async () => {
+      const settle = () =>
+        page.evaluate(async () => {
+          for (const element of document.querySelectorAll<HTMLElementTagNameMap["acme-box"]>("acme-box, acme-text, acme-simple-grid")) {
+            await element.updateComplete;
+          }
+        });
+      for (const form of ["object", "scalar"] as const) {
+        await page.goto(server.url.href);
+        await page.waitForFunction(() => window.ref?.current?.updateComplete);
+        await page.evaluate((form) => window.values(form), form);
+        await settle();
+        await page.evaluate(() => {
+          window.updates = [];
+          for (const element of document.querySelectorAll<any>("acme-box, acme-text, acme-simple-grid")) {
+            const update = element.update;
+            element.update = (changed: unknown) => {
+              window.updates.push(element.localName);
+              update.call(element, changed);
+            };
+          }
+        });
+        await page.evaluate((form) => window.values(form), form);
+        await settle();
+        assert.deepEqual(await page.evaluate(() => window.updates), [], form);
+        // A changed value proves that the count sees an update of each element.
+        await page.evaluate((form) => window.values(form, 3), form);
+        await settle();
+        assert.deepEqual(await page.evaluate(() => [...new Set(window.updates)].sort()), ["acme-box", "acme-simple-grid", "acme-text"], form);
+      }
     });
     reports.push({ engine, checks, errors });
     await browser.close();

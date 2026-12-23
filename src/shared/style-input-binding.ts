@@ -44,13 +44,13 @@ function snapshot(inputs: StyleInputs): Patch {
 }
 
 /** Connects the actual target instance, independent of its registry or current document. */
-export function attachStyleInputTarget(target: Element, apply: Apply, keys?: readonly string[]): void {
+export function attachStyleInputTarget(target: Element, apply: Apply, keys?: readonly string[] | ReadonlySet<string>): void {
   const binding = targetBinding(target);
   if (binding.apply) {
     throw new TypeError("A style input controller is already attached to this target");
   }
   binding.apply = apply;
-  binding.keys = keys && new Set(keys);
+  binding.keys = keys instanceof Set ? keys : keys && new Set(keys);
   try {
     if (binding.pending.size) {
       apply(Object.fromEntries(binding.pending), []);

@@ -4,8 +4,7 @@ import { AcmeSemanticElement } from "../../shared/semantic-element";
 import { sharedCss } from "../../base";
 import { atomState } from "../../shared/atom-state";
 import { optionalString } from "../../shared/attributes";
-import { message, messageCatalogs } from "../../shared/messages";
-import { StoreSelector } from "../../shared/store-connection";
+import { message, MessageUpdates } from "../../shared/messages";
 import { ScrollPartBinding } from "../../shared/scroll-area-context";
 import { scrollButtonCss } from "../../generated/components/scroll-button/scroll-button.styles";
 /** An optional native button for moving its Scroll Area.
@@ -50,8 +49,7 @@ export class AcmeScrollButton extends AcmeSemanticElement {
     this.requestUpdate("step", previous);
   }
   private readonly binding = new ScrollPartBinding(this, { kind: "button", element: () => this.button });
-  private readonly localeUpdates = new StoreSelector(this, () => this.themeContext.scope.effective);
-  private readonly messageUpdates = new StoreSelector(this, () => messageCatalogs);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   private get button() {
     return this.renderRoot?.querySelector<HTMLElement>("acme-button") ?? undefined;
   }

@@ -128,3 +128,38 @@ test("active descendants and autocomplete reach the native semantic root", async
   host.removeAttribute("aria-autocomplete");
   expect(root(host).hasAttribute("aria-autocomplete")).toBe(false);
 });
+
+test("components of one root share one watcher, which ends with its last component", async () => {
+  const Original = globalThis.MutationObserver;
+  const active = new Set<MutationObserver>();
+  let started = 0;
+  globalThis.MutationObserver = class extends Original {
+    observe(target: Node, options?: MutationObserverInit) {
+      if (options?.attributeFilter?.includes("for")) {
+        active.add(this);
+        started++;
+      }
+      super.observe(target, options);
+    }
+    disconnect() {
+      active.delete(this);
+      super.disconnect();
+    }
+  };
+  try {
+    document.body.innerHTML = '<semantic-probe></semantic-probe><semantic-probe aria-labelledby="name"></semantic-probe><semantic-probe aria-describedby="help"></semantic-probe>';
+    const [plain, first, second] = [...document.querySelectorAll<SemanticProbe>("semantic-probe")];
+    await Promise.all([plain.updateComplete, first.updateComplete, second.updateComplete]);
+    expect(started).toBe(1);
+    first.remove();
+    expect(active.size).toBe(1);
+    second.removeAttribute("aria-describedby");
+    expect(active.size).toBe(0);
+    document.body.append(first);
+    expect(active.size).toBe(1);
+    first.remove();
+    expect(active.size).toBe(0);
+  } finally {
+    globalThis.MutationObserver = Original;
+  }
+});

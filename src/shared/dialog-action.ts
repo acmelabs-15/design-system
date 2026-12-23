@@ -2,8 +2,7 @@ import { html } from "lit";
 import { AcmeActionElement } from "./action-element";
 import { actionContent } from "./action-content";
 import { DialogBinding, type DialogPart } from "./dialog-context";
-import { message, messageCatalogs } from "./messages";
-import { StoreSelector } from "./store-connection";
+import { message, MessageUpdates } from "./messages";
 /** Native action behavior shared by dialog triggers and explicit close controls.
  * @acmeDefault variant "secondary"
  */
@@ -13,8 +12,7 @@ export abstract class AcmeDialogAction extends AcmeActionElement {
     super();
     this.binding = new DialogBinding(this, kind, () => this.control);
   }
-  private readonly localeUpdates = new StoreSelector(this, () => this.themeContext.scope.effective);
-  private readonly messageUpdates = new StoreSelector(this, () => messageCatalogs);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   protected get fallbackAppearance() {
     return { variant: "secondary" };
   }

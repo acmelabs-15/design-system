@@ -4,7 +4,7 @@ import { sharedCss } from "../../base";
 import { AcmeResponsiveElement } from "../../shared/responsive-element";
 import { atomState } from "../../shared/atom-state";
 import { RootStyles } from "../../shared/root-styles";
-import { copyResponsiveInput, parseResponsiveAttribute } from "../../shared/responsive-input";
+import { copyResponsiveInput, equalResponsiveInput, parseResponsiveAttribute } from "../../shared/responsive-input";
 import { numericTokenKeys, type NumericTokenKey } from "../../shared/numeric-tokens";
 import type { ResponsiveInput } from "../../shared/responsive";
 import { ResponsiveStyleRenderer } from "../../shared/style-renderer";
@@ -20,7 +20,7 @@ const spacingToken = (value: unknown): value is NumericTokenKey => typeof value 
 export class AcmeList extends AcmeResponsiveElement {
   static styles = [sharedCss, listStructureCss];
   @atomState() @property({ noAccessor: true, reflect: true, useDefault: true }) marker: "native" | "none" | "custom" = "native";
-  @atomState() private currentSpacing: ResponsiveInput<NumericTokenKey>;
+  @atomState(undefined, { compare: equalResponsiveInput }) private currentSpacing: ResponsiveInput<NumericTokenKey>;
   @property({ noAccessor: true }) get spacing(): ResponsiveInput<NumericTokenKey> {
     return this.currentSpacing;
   }

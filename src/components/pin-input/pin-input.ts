@@ -4,7 +4,7 @@ import { Places } from "../../shared/places";
 import { pinInputContext, pinFieldPartFor, registerPinInputBoundary, isPinInputBoundary, type PinInputOwner, type PinFieldPart, type PinPresentation } from "../../shared/pin-input-context";
 import { sharedCss } from "../../base";
 import { optionalString } from "../../shared/attributes";
-import { message, messageCatalogs } from "../../shared/messages";
+import { message, MessageUpdates } from "../../shared/messages";
 import { pinInputStructureCss } from "../../generated/components/pin-input/pin-input-structure.styles";
 import { html, nothing } from "lit";
 import { property } from "lit/decorators.js";
@@ -29,8 +29,7 @@ export type { PinInputType } from "../../shared/pin-value";
 export class AcmePinInput extends AcmeReadOnlyFormElement<readonly string[], Extra> {
   static styles = [sharedCss, pinInputStructureCss];
   static shadowRootOptions = { ...AcmeReadOnlyFormElement.shadowRootOptions, delegatesFocus: true };
-  private readonly messages = new StoreSelector(this, () => messageCatalogs);
-  private readonly localeUpdates = new StoreSelector(this, () => this.themeContext.scope.effective);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   private text(key: string, fallback: string) {
     return message(this.themeContext.scope.effective.get().locale, key, fallback);
   }

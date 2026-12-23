@@ -3,7 +3,7 @@ import { property } from "lit/decorators.js";
 import { AcmeFlexLayoutElement } from "../../shared/flex-layout-element";
 import { atomState } from "../../shared/atom-state";
 import { optionalString } from "../../shared/attributes";
-import { copyResponsiveInput, mapResponsiveInput, parseResponsiveAttribute } from "../../shared/responsive-input";
+import { copyResponsiveInput, equalResponsiveInput, mapResponsiveInput, parseResponsiveAttribute } from "../../shared/responsive-input";
 import type { ResponsiveInput } from "../../shared/responsive";
 import type { StyleInputKey } from "../../shared/style-input-schema";
 import type { AppearanceDefaults } from "../../shared/inherited-appearance";
@@ -23,7 +23,7 @@ const orientationValue = (value: unknown): value is GroupOrientation => value ==
  */
 export class AcmeGroup extends AcmeFlexLayoutElement {
   static styles = [...AcmeFlexLayoutElement.styles, groupStructureCss];
-  @atomState() private authoredOrientation: ResponsiveInput<GroupOrientation>;
+  @atomState(undefined, { compare: equalResponsiveInput }) private authoredOrientation: ResponsiveInput<GroupOrientation>;
   /** @default "horizontal" */
   @property({ noAccessor: true })
   get orientation(): Exclude<ResponsiveInput<GroupOrientation>, undefined> {

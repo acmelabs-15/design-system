@@ -3,8 +3,7 @@ import { property } from "lit/decorators.js";
 import { AcmeTextControl, type TextNativeControl } from "./text-control";
 import { Places, PLACES } from "./places";
 import { atomState } from "./atom-state";
-import { StoreSelector } from "./store-connection";
-import { message, messageCatalogs } from "./messages";
+import { message, MessageUpdates } from "./messages";
 import { registerTextControl, submitImplicitly } from "./implicit-submit";
 import { singleLineControlCss } from "../generated/shared/single-line-control.styles";
 
@@ -49,8 +48,7 @@ export abstract class AcmeSingleLineControl extends AcmeTextControl {
     return PLACES;
   }
   protected readonly places = new Places(this, { places: this.trackedPlaces });
-  private readonly messages = new StoreSelector(this, () => messageCatalogs);
-  private readonly localeUpdates = new StoreSelector(this, () => this.themeContext.scope.effective);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   protected text(key: string, fallback: string) {
     return message(this.themeContext.scope.effective.get().locale, key, fallback);
   }

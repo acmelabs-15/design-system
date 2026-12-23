@@ -5,10 +5,11 @@ import { sharedCss } from "../../base";
 import { AcmeFormElement, nativeValidation } from "../../shared/native-form-element";
 import { NativeFormController, type NativeFormState } from "../../shared/native-form";
 import { atomState } from "../../shared/atom-state";
-import { StoreSelector } from "../../shared/store-connection";
-import { SelectionRegistry, selectionOrder, type SelectionOwner, type SelectionMember } from "../../shared/selection-member";
+import { SelectionRegistry, type SelectionOwner, type SelectionMember } from "../../shared/selection-member";
+import { composedOrder } from "../../shared/composed-tree";
+import { isReachable } from "../../shared/roving-tabindex";
 import { optionalString } from "../../shared/attributes";
-import { message, messageCatalogs } from "../../shared/messages";
+import { message, MessageUpdates } from "../../shared/messages";
 import { checkboxGroupStructureCss } from "../../generated/components/checkbox-group/checkbox-group-structure.styles";
 
 const values = (value: readonly string[]): readonly string[] => {
@@ -42,8 +43,7 @@ export class AcmeCheckboxGroup extends AcmeFormElement<readonly string[], Member
     return this.registry.members.get();
   }
   private readonly constraint = this.ownerDocument.createElement("input");
-  private readonly messageChanges = new StoreSelector(this, () => messageCatalogs);
-  private readonly locale = new StoreSelector(this, () => this.themeContext.scope.effective);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   private readonly context = createAtom(() => Object.freeze({ disabled: this.nativeForm.effectiveDisabled, invalid: this.invalid, size: this.size }), {
     compare: (a, b) => a.disabled === b.disabled && a.invalid === b.invalid && a.size === b.size,
   });
@@ -70,6 +70,7 @@ export class AcmeCheckboxGroup extends AcmeFormElement<readonly string[], Member
       }
       return this.registered;
     },
+    prepare: composedOrder,
     serialize: (state, members) => {
       const data = new FormData();
       if (state.name) {
@@ -81,10 +82,7 @@ export class AcmeCheckboxGroup extends AcmeFormElement<readonly string[], Member
     },
     restoration: (state) => JSON.stringify(state.value),
     restore: (value) => (typeof value === "string" ? fromAttribute(value) : Object.freeze([])),
-    target: () => {
-      const target = this.enabled()[0]?.target();
-      return target?.isConnected ? target : this.semanticTarget;
-    },
+    target: (members = composedOrder(this.registered)) => members.find((member) => !member.disabled() && isReachable(member.target()))?.target() ?? this.semanticTarget,
     synchronize: (state, members) => {
       for (const member of members) {
         member.synchronize();
@@ -130,20 +128,7 @@ export class AcmeCheckboxGroup extends AcmeFormElement<readonly string[], Member
   }
   private successful(state: NativeFormState<readonly string[]>, members: Members) {
     const selected = new Set(state.value);
-    return [
-      ...new Set(
-        [...members]
-          .sort(selectionOrder)
-          .filter((member) => !member.disabled() && selected.has(member.value()))
-          .map((member) => member.value()),
-      ),
-    ];
-  }
-  private enabled() {
-    return [...this.registered].sort(selectionOrder).filter((member) => {
-      const target = member.target();
-      return !member.disabled() && target.isConnected && target.getClientRects().length > 0 && target.ownerDocument.defaultView!.getComputedStyle(target).visibility === "visible";
-    });
+    return [...new Set(members.filter((member) => !member.disabled() && selected.has(member.value())).map((member) => member.value()))];
   }
   protected get semanticTarget() {
     return this.renderRoot?.querySelector<HTMLElement>("[part=root]") ?? undefined;

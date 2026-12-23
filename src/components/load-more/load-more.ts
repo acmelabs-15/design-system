@@ -1,8 +1,7 @@
 import { html } from "lit";
 import { AcmeActionElement } from "../../shared/action-element";
 import { actionContent } from "../../shared/action-content";
-import { message, messageCatalogs } from "../../shared/messages";
-import { StoreSelector } from "../../shared/store-connection";
+import { message, MessageUpdates } from "../../shared/messages";
 /** Requests more results. The application owns loading and the result collection.
  * @acmeDefault variant "secondary"
  * @slot - Action label, with a localized Load More fallback.
@@ -11,8 +10,7 @@ import { StoreSelector } from "../../shared/store-connection";
  * @fires {CustomEvent<{action:"load-more"}>} acme-request - A user requests more results.
  */
 export class AcmeLoadMore extends AcmeActionElement {
-  private readonly localeUpdates = new StoreSelector(this, () => this.themeContext.scope.effective);
-  private readonly messageUpdates = new StoreSelector(this, () => messageCatalogs);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   protected get fallbackAppearance() {
     return { variant: "secondary" };
   }

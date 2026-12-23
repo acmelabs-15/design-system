@@ -4,10 +4,9 @@ import { AcmeElement, sharedCss } from "../../base";
 import { statSurfaceCss } from "../../generated/shared/stat-surface.styles";
 import { atomState } from "../../shared/atom-state";
 import { numberAttribute, optionalString } from "../../shared/attributes";
-import { message, messageCatalogs } from "../../shared/messages";
+import { message, MessageUpdates } from "../../shared/messages";
 import { numberOptionsSnapshot } from "../../shared/number-options";
 import { StatBinding } from "../../shared/stat-context";
-import { StoreSelector } from "../../shared/store-connection";
 /** A change whose direction and favorable meaning are explicitly separate.
  * @slot - Authored change text instead of formatted value.
  * @csspart root - Change definition.
@@ -54,8 +53,7 @@ export class AcmeStatChange extends AcmeElement {
     this.requestUpdate("formatOptions", previous);
   }
   private readonly binding = new StatBinding(this);
-  private readonly localeUpdates = new StoreSelector(this, () => this.themeContext.scope.effective);
-  private readonly messageUpdates = new StoreSelector(this, () => messageCatalogs);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   private indicator() {
     return this.direction === "up"
       ? html`<acme-arrow-upward-icon size="1em"></acme-arrow-upward-icon>`

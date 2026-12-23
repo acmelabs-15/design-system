@@ -11,8 +11,8 @@ import { ComposedParticipants } from "../../shared/composed-participants";
 import { RovingTabindex } from "../../shared/roving-tabindex";
 import { deepActiveElement, composedContains } from "../../shared/composed-tree";
 import { focusAvailable } from "../../shared/focus-recovery";
-import { message, messageCatalogs } from "../../shared/messages";
-import { stepsContext, stepsPartFor, isStepsBoundary, registerStepsBoundary, type StepsOwner, type StepsPart, type StepsView } from "../../shared/steps-context";
+import { message, MessageUpdates } from "../../shared/messages";
+import { stepsContext, stepsPartFor, isStepsBoundary, registerStepsBoundary, type StepsOwner, type StepPosition, type StepsPart, type StepsView } from "../../shared/steps-context";
 import { stepsCss } from "../../generated/components/steps/steps.styles";
 /** Coordinates a named sequence of interactive steps and application-owned validation.
  * @slot - Step members.
@@ -69,7 +69,20 @@ export class AcmeSteps extends AcmeSemanticElement {
       .filter((part) => part.kind === "item")
       .sort((a, b) => (a.host.compareDocumentPosition(b.host) & Node.DOCUMENT_POSITION_PRECEDING ? 1 : -1))
       .map((part) => ({ part, value: part.value(), disabled: part.disabled(), completed: part.completed?.() }));
-    return { value: this.value, linear: this.linear, orientation: this.orientation, items, parts, focused: this.focused.get().part };
+    // One pass collects what each part asks for, so that no part searches the sequence.
+    const positions = new Map<string, StepPosition>();
+    items.forEach(({ value, completed }, index) => {
+      const known = positions.get(value);
+      positions.set(value, known ? { ...known, count: known.count + 1 } : { index, count: 1, completed });
+    });
+    const counterparts = new Map<string, StepsPart>();
+    for (const part of parts) {
+      const key = `${part.kind} ${part.value()}`;
+      if (!counterparts.has(key)) {
+        counterparts.set(key, part);
+      }
+    }
+    return { value: this.value, linear: this.linear, orientation: this.orientation, items, parts, positions, counterparts, focused: this.focused.get().part };
   });
   /** Number of registered steps. */
   get count(): number {
@@ -85,14 +98,11 @@ export class AcmeSteps extends AcmeSemanticElement {
       this.parts.set((parts) => [...parts, part]);
       return () => this.parts.set((parts) => parts.filter((p) => p !== part));
     },
-    index: (value) => this.view.get().items.findIndex((item) => item.value === value),
-    valid: (value) => !!value.trim() && this.view.get().items.filter((item) => item.value === value).length === 1,
+    index: (value) => this.view.get().positions.get(value)?.index ?? -1,
+    valid: (value) => !!value.trim() && this.view.get().positions.get(value)?.count === 1,
     current: (value) => this.owner.valid(value) && this.owner.index(value) === this.value,
-    complete: (value) => {
-      const item = this.view.get().items.find((item) => item.value === value);
-      return this.owner.valid(value) && (item?.completed ?? this.owner.index(value) < this.value);
-    },
-    counterpart: (kind, value) => this.parts.get().find((part) => part.kind === kind && part.value() === value),
+    complete: (value) => this.owner.valid(value) && (this.view.get().positions.get(value)?.completed ?? this.owner.index(value) < this.value),
+    counterpart: (kind, value) => this.view.get().counterparts.get(`${kind} ${value}`),
     tabindex: (part) => (this.entry() === part ? 0 : -1),
     focus: (part) => {
       this.focused.set({ part });
@@ -103,8 +113,7 @@ export class AcmeSteps extends AcmeSemanticElement {
   };
   private readonly provider = new ContextProvider(this, { context: stepsContext, initialValue: this.owner });
   private readonly updates = new StoreSelector(this, () => this.view);
-  private readonly localeUpdates = new StoreSelector(this, () => this.themeContext.scope.effective);
-  private readonly messageUpdates = new StoreSelector(this, () => messageCatalogs);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   private readonly participants = new ComposedParticipants(this, {
     owner: this.owner,
     parts: () => this.parts.get(),
@@ -130,17 +139,48 @@ export class AcmeSteps extends AcmeSemanticElement {
     super();
     registerStepsBoundary(this);
   }
-  private available() {
-    return this.view.get().items.flatMap((item) => {
-      const part = this.owner.counterpart("trigger", item.value),
-        target = part?.target();
-      return !item.disabled && this.owner.valid(item.value) && (!this.linear || this.owner.current(item.value)) && part && target && isFocusable(target, { getShadowRoot: true }) ? [part] : [];
-    });
+  /** The trigger of a step, when the keys can reach it. */
+  private reachable(item: StepsView["items"][number] | undefined) {
+    if (!item || item.disabled || !this.owner.valid(item.value) || (this.linear && !this.owner.current(item.value))) {
+      return;
+    }
+    const part = this.owner.counterpart("trigger", item.value),
+      target = part?.target();
+    return target && isFocusable(target, { getShadowRoot: true }) ? part : undefined;
   }
+  private available() {
+    return this.view.get().items.flatMap((item) => this.reachable(item) ?? []);
+  }
+  /** Each trigger asks for this, so it looks at single steps before it walks the sequence. */
   private entry() {
-    const available = this.available(),
+    const { items } = this.view.get(),
       focused = this.focused.get().part;
-    return focused && available.includes(focused) ? focused : (available.find((part) => this.owner.current(part.value())) ?? available[0]);
+    if (focused && this.reachable(items[this.owner.index(focused.value())]) === focused) {
+      return focused;
+    }
+    const current = this.reachable(items[this.value]);
+    // A linear sequence offers no step but the current one.
+    if (current || this.linear) {
+      return current;
+    }
+    for (const item of items) {
+      const part = this.reachable(item);
+      if (part) {
+        return part;
+      }
+    }
+  }
+  /** A trigger can render before another one becomes reachable, so the check waits for all of them. */
+  private async repairTabEntry() {
+    const triggers = this.parts.get().filter((part) => part.kind === "trigger");
+    await Promise.all(triggers.map((part) => part.host.updateComplete));
+    const entry = this.entry();
+    for (const part of triggers) {
+      const button = part.target();
+      if (button && button.tabIndex !== (part === entry ? 0 : -1)) {
+        part.host.requestUpdate();
+      }
+    }
   }
   private destination(part: StepsPart): number | undefined {
     if (this.value > this.count || !this.count) {
@@ -221,9 +261,7 @@ export class AcmeSteps extends AcmeSemanticElement {
       console.warn(this.localName, { code: issue });
     }
     this.diagnostic = issue;
-    for (const part of this.parts.get()) {
-      part.host.requestUpdate();
-    }
+    void this.repairTabEntry();
   }
   connectedCallback() {
     super.connectedCallback();

@@ -46,6 +46,7 @@ export class AcmeMenu extends AcmeElement {
   @atomState() @property({ useDefault: true, noAccessor: true }) placement: Placement = "bottom-start";
   @atomState() @property({ useDefault: true, noAccessor: true, type: Number, attribute: "side-offset" }) sideOffset = 4;
   private readonly state = createAtom(() => ({ open: this.open }));
+  private readonly active = createAtom(() => this.open || this.presence.phase.get() !== "closed");
   private readonly owner = this.createOwner();
   private readonly provider = new ContextProvider(this, { context: menuContext, initialValue: this.owner });
   private readonly parentConnection = new MenuConnection(this, "root");
@@ -171,6 +172,7 @@ export class AcmeMenu extends AcmeElement {
     return {
       host,
       state: this.state,
+      active: this.active,
       get contentElement() {
         return host.content;
       },
