@@ -43,7 +43,7 @@ export class AcmeCheckboxGroup extends AcmeFormElement<readonly string[], Member
     return this.registry.members.get();
   }
   private readonly constraint = this.ownerDocument.createElement("input");
-  private readonly messageUpdates = new MessageUpdates(this);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   private readonly context = createAtom(() => Object.freeze({ disabled: this.nativeForm.effectiveDisabled, invalid: this.invalid, size: this.size }), {
     compare: (a, b) => a.disabled === b.disabled && a.invalid === b.invalid && a.size === b.size,
   });

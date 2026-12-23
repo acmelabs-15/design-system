@@ -1,3 +1,4 @@
+import { composedParent } from "./composed-tree";
 /** Cooperative boundary for collections embedded in a Toolbar. */
 const toolbars = new WeakMap<Element, HTMLElement>();
 const collections = new WeakMap<Element, () => readonly HTMLElement[]>();
@@ -21,11 +22,7 @@ export function registerKeyboardCollection(host: Element, targets: () => readonl
 export const keyboardCollection = (host: Element) => collections.get(host);
 export const delegatedKeyboardOwner = (event: KeyboardEvent) => delegated.get(event);
 export function toolbarKeyboardOwner(host: Element): HTMLElement | undefined {
-  for (
-    let node: Node | null = host;
-    node;
-    node = (node.nodeType === 1 ? (node as Element).assignedSlot : null) ?? node.parentNode ?? (node.nodeType === 11 && "host" in node ? (node as ShadowRoot).host : null)
-  ) {
+  for (let node: Node | null = host; node; node = composedParent(node)) {
     if (node.nodeType !== 1) {
       continue;
     }

@@ -8,7 +8,10 @@ import type { StyleInputKey } from "../../shared/style-input-schema";
 
 /** Equal columns or automatically fitted minimum-width columns, using native grid layout. */
 export class AcmeSimpleGrid extends AcmeGridLayoutElement {
-  @atomState() private sizing: Readonly<{ columns: ResponsiveInput<number>; minimum: ResponsiveInput<string | number> }> = Object.freeze({ columns: undefined, minimum: undefined });
+  @atomState(undefined, { compare: equalResponsiveInput }) private sizing: Readonly<{ columns: ResponsiveInput<number>; minimum: ResponsiveInput<string | number> }> = Object.freeze({
+    columns: undefined,
+    minimum: undefined,
+  });
   /** Positive column counts. Omission leaves native implicit grid behavior. */
   @property({ noAccessor: true })
   get columns(): ResponsiveInput<number> {
@@ -17,9 +20,6 @@ export class AcmeSimpleGrid extends AcmeGridLayoutElement {
   set columns(value: ResponsiveInput<number>) {
     const columns = copyResponsiveInput(value, isColumnCount),
       previous = this.columns;
-    if (equalResponsiveInput(previous, columns)) {
-      return;
-    }
     this.sizing = Object.freeze({ ...this.sizing, columns });
     this.requestUpdate("columns", previous);
   }
@@ -31,9 +31,6 @@ export class AcmeSimpleGrid extends AcmeGridLayoutElement {
   set minChildWidth(value: ResponsiveInput<string | number>) {
     const minimum = copyResponsiveInput(value, isMinimumWidth),
       previous = this.minChildWidth;
-    if (equalResponsiveInput(previous, minimum)) {
-      return;
-    }
     this.sizing = Object.freeze({ ...this.sizing, minimum });
     this.requestUpdate("minChildWidth", previous);
   }

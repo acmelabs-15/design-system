@@ -25,6 +25,8 @@ export type RovingOptions = {
 
 /** Whether the keys can reach an item: it has a box and is visible. `checkVisibility` answers without a layout.
  * Its second option is the older name of the first one.
+ * Nothing in a closed `details` is reachable, and its content returns with the old size, so no observer reports it. A collection
+ * without a reachable item therefore keeps its tab entry on an enabled one.
  */
 export function isReachable(item: HTMLElement): boolean {
   if (typeof item.checkVisibility === "function") {

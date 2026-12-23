@@ -140,14 +140,17 @@ export class AcmeTabs extends AcmeSemanticElement {
   private list() {
     return this.renderRoot?.querySelector<HTMLElement>("[part=list]");
   }
+  private isEnabled(member: TabPart) {
+    return !this.disabled && member.owner() === this.owner && !!member.value() && !member.disabled();
+  }
   /** Whether the user can focus and select this tab. */
-  private available(member: TabPart) {
+  private isAvailable(member: TabPart) {
     const target = member.target();
-    return !this.disabled && member.owner() === this.owner && !!member.value() && !member.disabled() && !!target && isReachable(target);
+    return this.isEnabled(member) && !!target && isReachable(target);
   }
   /** The buttons that the keys can reach, in document order. */
   private targets() {
-    return composedOrder(this.registry.members.get().filter((member) => member.kind === "tab" && this.available(member))).flatMap((member) => member.target() ?? []);
+    return composedOrder(this.registry.members.get().filter((member) => member.kind === "tab" && this.isAvailable(member))).flatMap((member) => member.target() ?? []);
   }
   private inspect(ordered: readonly TabPart[]): Findings {
     const tabs = new Map<string, TabPart>(),
@@ -162,7 +165,8 @@ export class AcmeTabs extends AcmeSemanticElement {
     const value = this.value ?? "",
       tab = tabs.get(value),
       focused = this.focused.get().member;
-    const entry = [focused, tab].find((member) => member && this.available(member)) ?? ordered.find((member) => member.kind === "tab" && this.available(member));
+    const first = (accepts: (member: TabPart) => boolean) => [focused, tab].find((member) => member && accepts(member)) ?? ordered.find((member) => member.kind === "tab" && accepts(member));
+    const entry = first((member) => this.isAvailable(member)) ?? first((member) => this.isEnabled(member));
     return { tabs, panels, tab, panel: tab && panels.get(value), entry };
   }
   private synchronize() {
@@ -215,7 +219,7 @@ export class AcmeTabs extends AcmeSemanticElement {
     }
   }
   private select(member: TabPart) {
-    if (!this.available(member) || this.value === member.value()) {
+    if (!this.isAvailable(member) || this.value === member.value()) {
       return;
     }
     this.selection.set(Object.freeze({ value: member.value(), initialized: true }));
@@ -224,7 +228,7 @@ export class AcmeTabs extends AcmeSemanticElement {
     this.dispatchEvent(new CustomEvent<{ value: string }>("acme-change", { detail: { value: member.value() }, bubbles: true, composed: true }));
   }
   private focusedPart(member: TabPart) {
-    if (!this.available(member)) {
+    if (!this.isAvailable(member)) {
       return;
     }
     this.focused.set({ member });
@@ -305,7 +309,7 @@ export class AcmeTabs extends AcmeSemanticElement {
     this.addEventListener("focusout", this.focusout);
     this.observer = new ResizeObserver(() => this.synchronize());
     this.mutation = new MutationObserver((records) => {
-      if (records.every((record) => this.registry.insidePanel(record.target.parentNode))) {
+      if (this.registry.insidePanels(records)) {
         return;
       }
       this.synchronize();

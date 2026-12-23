@@ -15,7 +15,7 @@ import { message, MessageUpdates } from "../../shared/messages";
  */
 export class AcmeStepTrigger extends AcmeSemanticElement {
   static styles = [sharedCss, stepTriggerCss];
-  private readonly messageUpdates = new MessageUpdates(this);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   private readonly item = createAtom<{ part?: StepsPart }>({});
   private readonly consumer = new ContextConsumer(this, {
     context: stepContext,

@@ -38,7 +38,7 @@ export abstract class AcmeSingleSelectionGroup extends AcmeFormElement<string | 
     return this.registry.members.get();
   }
   private readonly constraint = this.ownerDocument.createElement("input");
-  private readonly messageUpdates = new MessageUpdates(this);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   private readonly context = createAtom(() => Object.freeze({ disabled: this.nativeForm.effectiveDisabled, invalid: false, size: this.collectionSize }), {
     compare: (a, b) => a.disabled === b.disabled && a.size === b.size,
   });

@@ -35,7 +35,7 @@ export class AcmeBreadcrumb extends AcmeElement {
             }
           }}><slot></slot></a>`
         : html`<span part="link" aria-current=${this.current ? "page" : nothing} aria-disabled=${this.disabled ? "true" : nothing}><slot></slot></span>`
-    }<span part="separator" aria-hidden="true" ?hidden=${this.binding.end.get()}><slot name="separator"><acme-chevron-right-icon size="16px"></acme-chevron-right-icon></slot></span></li>`;
+    }<span part="separator" aria-hidden="true" ?hidden=${this.binding.last.get()}><slot name="separator"><acme-chevron-right-icon size="16px"></acme-chevron-right-icon></slot></span></li>`;
   }
 }
 declare global {

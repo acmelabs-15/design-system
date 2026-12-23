@@ -101,7 +101,7 @@ export class AcmeToc extends AcmeSemanticElement {
   get current(): string | undefined {
     return this.currentId;
   }
-  private readonly messageUpdates = new MessageUpdates(this);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   private sourceRoot?: Document | ShadowRoot | Element;
   private eventRoot?: Document | ShadowRoot;
   private scrollTarget?: EventTarget;

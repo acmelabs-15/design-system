@@ -113,7 +113,7 @@ export class AcmeSteps extends AcmeSemanticElement {
   };
   private readonly provider = new ContextProvider(this, { context: stepsContext, initialValue: this.owner });
   private readonly updates = new StoreSelector(this, () => this.view);
-  private readonly messageUpdates = new MessageUpdates(this);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   private readonly participants = new ComposedParticipants(this, {
     owner: this.owner,
     parts: () => this.parts.get(),

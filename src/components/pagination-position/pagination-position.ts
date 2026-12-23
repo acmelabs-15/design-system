@@ -9,7 +9,7 @@ import { PaginationBinding } from "../../shared/pagination-context";
 export class AcmePaginationPosition extends AcmeElement {
   static styles = [sharedCss, paginationPartsCss];
   private readonly binding = new PaginationBinding(this, { target: () => this.renderRoot?.querySelector<HTMLElement>("[part=position]") ?? undefined });
-  private readonly messageUpdates = new MessageUpdates(this);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   render() {
     const view = this.binding.current?.view.get();
     if (!view) {

@@ -1,6 +1,6 @@
 import { batch, createAtom, type ReadonlyAtom } from "@tanstack/lit-store";
 import type { ReactiveController, ReactiveElement } from "lit";
-import { composedParent } from "./composed-tree";
+import { changedInside, composedParent } from "./composed-tree";
 
 export const selectionMemberChange = "acme-internal-selection-member";
 export type SelectionContext = Readonly<{ disabled: boolean; invalid: boolean; size?: string }>;
@@ -87,15 +87,7 @@ export class SelectionConnection implements ReactiveController {
 }
 /** Whether every change lies inside a member, where it cannot change the members of the host or whether the keys reach them. */
 export function insideMembers(records: readonly MutationRecord[], host: Element): boolean {
-  return records.every((record) => {
-    // An attribute of the member itself counts for the host. A child of the member does not.
-    for (let node = record.type === "attributes" ? record.target.parentNode : record.target; node && node !== host; node = node.parentNode) {
-      if (members.has(node as Element)) {
-        return true;
-      }
-    }
-    return false;
-  });
+  return records.every((record) => changedInside(record, host, (node) => members.has(node as Element)));
 }
 
 /** Discovers explicit participants through public slots and owns their membership lifetime. */

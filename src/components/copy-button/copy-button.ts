@@ -43,7 +43,7 @@ export class AcmeCopyButton extends AcmeActionElement {
   }
   @atomState() private done = false;
   private readonly content = new Places(this, { places: [""] });
-  private readonly messageUpdates = new MessageUpdates(this);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   private timer?: { view: Window; id: number };
   private generation = 0;
   get copied(): boolean {

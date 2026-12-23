@@ -18,7 +18,7 @@ export class AcmeDisabledWall extends AcmeSemanticElement {
   static styles = [sharedCss, disabledWallStructureCss];
   @atomState() @property({ noAccessor: true, type: Boolean, reflect: true }) disabled = false;
   @atomState() @property({ noAccessor: true, useDefault: true }) reason = "";
-  private readonly messageUpdates = new MessageUpdates(this);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   private recoverFocus = false;
   protected willUpdate() {
     const content = this.renderRoot?.querySelector<HTMLElement>("[part=content]");

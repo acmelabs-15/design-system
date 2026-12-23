@@ -22,7 +22,7 @@ export abstract class AcmeIconElement extends AcmeElement {
   @atomState() @property({ noAccessor: true, converter: optionalString }) label?: string;
   private readonly configuration = new StoreSelector(this, () => iconDefaults);
   private readonly assets = new StoreSelector(this, () => this.artwork.available);
-  private readonly messageUpdates = new MessageUpdates(this);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   private readonly dimensions = new ResponsiveStyleRenderer(this, responsiveStyleDelivery, {
     root: () => (this.renderRoot?.nodeType === 11 ? (this.renderRoot as ShadowRoot) : undefined),
     state: () => ({

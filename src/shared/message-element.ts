@@ -42,7 +42,7 @@ export abstract class AcmeMessageElement extends AcmeSemanticElement {
   @atomState() @property({ noAccessor: true, type: Boolean }) dismissible = false;
   @atomState() @property({ noAccessor: true, useDefault: true }) heading = "";
   private readonly places = new Places(this, { places: ["heading", "start", "end", "actions"] });
-  private readonly messageUpdates = new MessageUpdates(this);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   private dismiss = () => {
     this.dispatchEvent(new CustomEvent("acme-request", { detail: Object.freeze({ action: "dismiss" }), bubbles: true, composed: true, cancelable: true }));
   };

@@ -53,7 +53,7 @@ export class AcmeSlider extends AcmeFormElement<readonly number[], Configuration
   private readonly controls: HTMLInputElement[] = [];
   private readonly interactions: Interaction[] = [];
   private readonly constraint = this.ownerDocument.createElement("input");
-  private readonly messageUpdates = new MessageUpdates(this);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   private readonly indicator = new SpringValue(
     this,
     () => (this.focused >= 0 || this.gesture ? 1 : 0),

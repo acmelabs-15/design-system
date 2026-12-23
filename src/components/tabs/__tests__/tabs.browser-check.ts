@@ -150,6 +150,28 @@ try {
         `${engine}: arrow keys and panels must follow a moved tab`,
       );
       console.log(engine, "moved tab", "PASS");
+      // The content of a closed details returns with its old size, so no observer reports it.
+      const entries = await page.evaluate(async () => {
+        const frames = () =>
+          new Promise<void>((resolve) => {
+            requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+          });
+        const tabs = document.querySelector("acme-tabs")!,
+          details = document.createElement("details");
+        details.open = true;
+        tabs.replaceWith(details);
+        details.append(tabs);
+        await frames();
+        details.open = false;
+        await frames();
+        tabs.value = "output";
+        await frames();
+        details.open = true;
+        await frames();
+        return [...tabs.querySelectorAll("acme-tab")].filter((tab) => tab.shadowRoot!.querySelector("button")!.tabIndex === 0).map((tab) => tab.value);
+      });
+      assert.deepEqual(entries, ["output"], `${engine}: a closed details keeps the tab entry of its Tabs`);
+      console.log(engine, "closed details", "PASS");
       assert.deepEqual(errors, []);
     } finally {
       await browser.close();

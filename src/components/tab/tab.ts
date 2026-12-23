@@ -97,7 +97,8 @@ export class AcmeTab extends AcmeSemanticElement {
   private synchronize() {
     const button = this.button,
       presentation = this.presentation.get();
-    if (!button || this.painted === presentation) {
+    // A Toolbar writes the tab entry of its buttons too.
+    if (!button || (this.painted === presentation && button.tabIndex === presentation.tabindex)) {
       return;
     }
     this.painted = presentation;

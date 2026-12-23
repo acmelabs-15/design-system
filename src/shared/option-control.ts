@@ -14,7 +14,7 @@ import { SpringValue } from "./spring-value";
 import { readMotionSpring } from "./motion-spring";
 import { Typeahead } from "./typeahead";
 import { registerTextControl, submitImplicitly } from "./implicit-submit";
-import { composedContains, composedOrder, deepActiveElement } from "./composed-tree";
+import { composedContains, composedOrder, composedParent, deepActiveElement } from "./composed-tree";
 import { createInheritedAppearance } from "./inherited-appearance";
 import { GroupMemberController, groupMemberStyles } from "./group-member";
 import { optionalString } from "./attributes";
@@ -72,7 +72,7 @@ export abstract class AcmeOptionControl extends AcmeFormElement<readonly string[
   }
   protected readonly appearance = createInheritedAppearance({ size: { supported: ["small", "medium", "large"] as const, defaultValue: "medium" } });
   private readonly appearanceUpdates = new StoreSelector(this, () => this.appearance.effective);
-  private readonly messageUpdates = new MessageUpdates(this);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   private text(key: string, fallback: string): string {
     return message(this.themeContext.scope.effective.get().locale, key, fallback);
   }
@@ -311,7 +311,7 @@ export abstract class AcmeOptionControl extends AcmeFormElement<readonly string[
         if (node.nodeType === 1 && (node as HTMLElement).hidden) {
           return false;
         }
-        node = (node.nodeType === 1 ? (node as Element).assignedSlot : null) ?? node.parentNode ?? (node.nodeType === 11 && "host" in node ? (node as ShadowRoot).host : null);
+        node = composedParent(node);
       }
       return true;
     });

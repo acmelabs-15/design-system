@@ -13,7 +13,7 @@ export abstract class AcmeStepsAction extends AcmeActionElement {
     super();
     this.binding = new StepsBinding(this, { kind: direction, value: () => "", disabled: () => this.disabled, target: () => this.control });
   }
-  private readonly messageUpdates = new MessageUpdates(this);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   protected get fallbackAppearance() {
     return { variant: "secondary" };
   }

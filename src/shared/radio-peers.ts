@@ -55,14 +55,13 @@ export class RadioPeers implements ReactiveController {
     return items.filter((item) => !item.peer.member.disabled() && isReachable(item.peer.member.target()));
   }
   private inspect(items: RadioPeers[]): Findings {
-    const visible = this.visible(items);
-    let entry: RadioPeers | undefined = visible.find((item) => item.peer.checked()) ?? visible[0];
-    if (!entry) {
-      // Before the first render no radio is visible, so the first enabled one is the tab entry.
-      const enabled = items.filter((item) => !item.peer.member.disabled());
-      entry = enabled.every((item) => !item.peer.member.target().isConnected) ? enabled[0] : undefined;
-    }
-    return { required: items.some((item) => item.peer.required()), checked: items.some((item) => item.peer.checked()), entry };
+    const visible = this.visible(items),
+      candidates = visible.length ? visible : items.filter((item) => !item.peer.member.disabled());
+    return {
+      required: items.some((item) => item.peer.required()),
+      checked: items.some((item) => item.peer.checked()),
+      entry: candidates.find((item) => item.peer.checked()) ?? candidates[0],
+    };
   }
   /** Informs only the radios for which a value changed. */
   private inform(items: RadioPeers[]) {
@@ -112,15 +111,15 @@ export class RadioPeers implements ReactiveController {
         scopes.set(key.root, entries);
       }
       entries.add(this);
-      const current = this.list();
+      const items = this.list();
       if (this.peer.checked()) {
-        for (const item of current) {
+        for (const item of items) {
           if (item !== this && item.peer.checked()) {
             item.peer.setChecked(false);
           }
         }
       }
-      this.inform(current);
+      this.inform(items);
     } finally {
       this.updating = false;
     }

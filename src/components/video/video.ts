@@ -106,7 +106,7 @@ export class AcmeVideo extends AcmeResponsiveElement {
     state: () => ({ inputs: this.dimensions.entries.get(), target: this.responsiveTarget, container: this.responsiveContainer }),
   });
   private readonly media = this.ownerDocument.createElement("video");
-  private readonly messageUpdates = new MessageUpdates(this);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   @atomState() private ready = false;
   @atomState() private userPaused = false;
   @atomState() private failed = false;

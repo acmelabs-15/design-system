@@ -49,7 +49,7 @@ export class AcmeScrollButton extends AcmeSemanticElement {
     this.requestUpdate("step", previous);
   }
   private readonly binding = new ScrollPartBinding(this, { kind: "button", element: () => this.button });
-  private readonly messageUpdates = new MessageUpdates(this);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   private get button() {
     return this.renderRoot?.querySelector<HTMLElement>("acme-button") ?? undefined;
   }

@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { html, LitElement } from "lit";
 import { bindThemeContext, ThemeContextController } from "../theme-context";
+import { hideBehind } from "./form-names";
 
 class ThemeConsumer extends LitElement {
   theme = new ThemeContextController(this);
@@ -173,4 +174,27 @@ test("a supplied complete scope resets inherited names and can resume DOM inheri
   expect(child.theme.scope.effective.get().locale).toBe("fr-CA");
   parent.remove();
   source.remove();
+});
+
+test("a Theme that arrives around a form reaches the components in it and after it, whatever the names of its controls are", async () => {
+  const parent = provider(),
+    form = document.createElement("form"),
+    control = document.createElement("input"),
+    inside = consumer(),
+    after = consumer();
+  form.append(control, inside);
+  document.body.append(form, after);
+  hideBehind(control, form, "firstElementChild", "nextElementSibling", "parentElement");
+  parent.theme.scope.setAuthored({ theme: "brand" });
+  // The components are in the page before their Theme, so the Theme looks for them.
+  const place = document.createElement("div");
+  document.body.append(place);
+  place.append(form, after);
+  await settle();
+  parent.append(place);
+  document.body.append(parent);
+  await settle();
+  expect(inside.theme.scope.effective.get().theme).toBe("brand");
+  expect(after.theme.scope.effective.get().theme).toBe("brand");
+  parent.remove();
 });

@@ -90,7 +90,7 @@ export class AcmeAvatarGroup extends AcmeElement {
   }
   @atomState() @property({ noAccessor: true, type: Boolean }) reverse = false;
   @atomState() @property({ noAccessor: true, useDefault: true }) overlap = "auto";
-  private readonly messageUpdates = new MessageUpdates(this);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   render() {
     const total = this.members.length + this.extra;
     const overflows = this.extra > 0 || (this.limit > 0 && total > this.limit);

@@ -53,7 +53,7 @@ export class AcmeStatChange extends AcmeElement {
     this.requestUpdate("formatOptions", previous);
   }
   private readonly binding = new StatBinding(this);
-  private readonly messageUpdates = new MessageUpdates(this);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   private indicator() {
     return this.direction === "up"
       ? html`<acme-arrow-upward-icon size="1em"></acme-arrow-upward-icon>`

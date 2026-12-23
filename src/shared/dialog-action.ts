@@ -12,7 +12,7 @@ export abstract class AcmeDialogAction extends AcmeActionElement {
     super();
     this.binding = new DialogBinding(this, kind, () => this.control);
   }
-  private readonly messageUpdates = new MessageUpdates(this);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   protected get fallbackAppearance() {
     return { variant: "secondary" };
   }

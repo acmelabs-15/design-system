@@ -43,7 +43,7 @@ export class AcmeShow extends AcmeElement {
     this.fallbackRenderer = value;
     this.requestUpdate("renderFallback", previous);
   }
-  private readonly messageUpdates = new MessageUpdates(this);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   private readonly content = new OwnedContent(this);
   private readonly fallback = new OwnedContent(this, { slot: "fallback" });
   private contentManaged = false;

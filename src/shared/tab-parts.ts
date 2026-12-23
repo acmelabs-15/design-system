@@ -1,4 +1,4 @@
-import { composedParent } from "./composed-tree";
+import { changedInside, composedParent, isInside } from "./composed-tree";
 import { guardSelectionChanges } from "./selection-member";
 import { createAtom, type ReadonlyAtom, batch } from "@tanstack/lit-store";
 import type { ReactiveController, ReactiveElement } from "lit";
@@ -35,6 +35,7 @@ export interface TabPart {
 }
 const participants = new WeakMap<Element, TabPart>(),
   owners = new WeakSet<Element>();
+const isPanel = (node: Node): boolean => participants.get(node as Element)?.kind === "panel";
 const changed = "acme-internal-tab-part";
 /** One explicit part registration, independent of markup selectors and class identity. */
 export class TabConnection implements ReactiveController {
@@ -92,14 +93,9 @@ export class TabRegistry implements ReactiveController {
     guardSelectionChanges(host);
     host.addController(this);
   }
-  /** Whether a node is content of a panel. Such content never holds a member of this owner. */
-  insidePanel(node: Node | null): boolean {
-    for (let current = node; current && current !== this.host; current = current.parentNode) {
-      if (participants.get(current as Element)?.kind === "panel") {
-        return true;
-      }
-    }
-    return false;
+  /** Whether every change lies inside a panel. Its content never holds a member of this owner, but its own slot concerns its membership. */
+  insidePanels(records: readonly MutationRecord[]): boolean {
+    return records.every((record) => changedInside(record, this.host, isPanel));
   }
   private belongs(member: TabPart) {
     let slot = "";
@@ -204,13 +200,12 @@ export class TabRegistry implements ReactiveController {
     this.owner.synchronize();
   };
   private slotted = (event: Event) => {
-    if (!this.insidePanel(event.target as Node)) {
+    if (!isInside(event.target as Node, this.host, isPanel)) {
       this.scan();
     }
   };
   private mutated = (records: MutationRecord[]) => {
-    // New children of a panel are its content. A new slot of the panel itself concerns its membership.
-    if (records.some((record) => !this.insidePanel(record.type === "childList" ? record.target : record.target.parentNode))) {
+    if (!this.insidePanels(records)) {
       this.scan();
     }
   };

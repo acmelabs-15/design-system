@@ -46,7 +46,7 @@ export class AcmeAvatar extends AcmeElement {
   @atomState() @property({ noAccessor: true, useDefault: true }) shape: "circle" | "square" = "circle";
   @atomState() @property({ noAccessor: true, type: Boolean }) loading = false;
   @atomState() @property({ noAccessor: true, converter: optionalString }) width?: string;
-  private readonly messageUpdates = new MessageUpdates(this);
+  private readonly messageUpdates = new MessageUpdates(this, this.themeContext.scope.effective);
   private readonly dimensions = new ResponsiveStyleRenderer(this, responsiveStyleDelivery, {
     root: () => (this.renderRoot?.nodeType === 11 ? (this.renderRoot as ShadowRoot) : undefined),
     state: () => ({ inputs: [["width", this.width]] }),

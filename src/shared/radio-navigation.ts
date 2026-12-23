@@ -65,9 +65,10 @@ export class RadioNavigation implements ReactiveController {
     if (toolbarKeyboardOwner(this.host)) {
       return;
     }
-    const available = this.options.disabled() ? [] : this.available(ordered);
+    const enabled = this.options.disabled() ? [] : (ordered ?? composedOrder(members)).filter((member) => !member.disabled()),
+      available = this.available(enabled);
     this.reached = new Set(available);
-    const target = this.entry(available);
+    const target = this.entry(available) ?? this.entry(enabled);
     for (const member of members) {
       const control = member.target();
       const index = control === target ? 0 : -1;
@@ -77,7 +78,10 @@ export class RadioNavigation implements ReactiveController {
     }
     if (target !== this.stop.get().target) {
       this.stop.set({ target });
-      this.options.synchronize();
+      // A running group pass goes on with the new entry. Every other call starts one.
+      if (!ordered) {
+        this.options.synchronize();
+      }
     }
   };
   /** The content of a member changes its size often. Only a box that appears or disappears can change the tab entry. */
